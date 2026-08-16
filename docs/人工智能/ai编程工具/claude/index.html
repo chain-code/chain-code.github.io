@@ -1,0 +1,6195 @@
+<!DOCTYPE html>
+<html lang="zh-cn" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Claude Code 是一个跑在终端里的&quot;AI 编程伙伴&quot;。它不是 ChatGPT 那种聊天框，而是一个有工具权限的 agent：能读文件、改文件、跑命令、起子任务。
+你和它打交道有两条路：
+临时对话：直接和它说话，它当场做事； 持久配置：通过项目里的 CLAUDE.md、.claude/、AGENTS.md 等文件，让它在所有未来会话里都遵守你的规则。 项目里 Claude 相关文件全景 # GoldenEyes/ ├── CLAUDE.md # ★ Claude Code 硬约定文件名 ├── AGENTS.md # ★ 业内 AGENT 元约定(Codex/各 Agent CLI 通用) ├── ARCHITECTURE.md # 本项目自定:架构速查(被 CLAUDE.md 强引用) │ ├── .claude/ # ★ Claude Code 硬约定目录 │ ├── settings.local.json # ★ 硬约定文件名(本机私人,gitignored) │ ├── commands/ │ │ └── goldeneyes-harness.md # 硬约定:文件名 = slash command 名 │ └── skills/ │ └── goldeneyes-harness-request/ │ ├── SKILL.">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#343a40">
+<meta name="color-scheme" content="light dark"><meta property="og:title" content="claude" />
+<meta property="og:description" content="Claude Code 是一个跑在终端里的&quot;AI 编程伙伴&quot;。它不是 ChatGPT 那种聊天框，而是一个有工具权限的 agent：能读文件、改文件、跑命令、起子任务。
+你和它打交道有两条路：
+临时对话：直接和它说话，它当场做事； 持久配置：通过项目里的 CLAUDE.md、.claude/、AGENTS.md 等文件，让它在所有未来会话里都遵守你的规则。 项目里 Claude 相关文件全景 # GoldenEyes/ ├── CLAUDE.md # ★ Claude Code 硬约定文件名 ├── AGENTS.md # ★ 业内 AGENT 元约定(Codex/各 Agent CLI 通用) ├── ARCHITECTURE.md # 本项目自定:架构速查(被 CLAUDE.md 强引用) │ ├── .claude/ # ★ Claude Code 硬约定目录 │ ├── settings.local.json # ★ 硬约定文件名(本机私人,gitignored) │ ├── commands/ │ │ └── goldeneyes-harness.md # 硬约定:文件名 = slash command 名 │ └── skills/ │ └── goldeneyes-harness-request/ │ ├── SKILL." />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://chain-code.github.io/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/claude/" /><meta property="article:section" content="docs" />
+
+
+<title>claude | Soulmate</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/favicon.png" >
+<link rel="stylesheet" href="/book.min.f8de3645fe00591b41524aee174e19edd98a22255a2930a0cdc82a94835ba387.css" integrity="sha256-&#43;N42Rf4AWRtBUkruF04Z7dmKIiVaKTCgzcgqlINbo4c=" crossorigin="anonymous">
+  <script defer src="/flexsearch.min.js"></script>
+  <script defer src="/en.search.min.9894200e33a0a93d2af6254dc561cb07c10757b39840774a8eba2434712d8feb.js" integrity="sha256-mJQgDjOgqT0q9iVNxWHLB8EHV7OYQHdKjrokNHEtj&#43;s=" crossorigin="anonymous"></script>
+<!--
+Made with Book Theme
+https://github.com/alex-shpak/hugo-book
+-->
+  
+</head>
+<body dir="ltr">
+  <input type="checkbox" class="hidden toggle" id="menu-control" />
+  <input type="checkbox" class="hidden toggle" id="toc-control" />
+  <main class="container flex">
+    <aside class="book-menu">
+      <div class="book-menu-content">
+        
+  <nav>
+<h2 class="book-brand">
+  <a class="flex align-center" href="/"><img src="/logo.png" alt="Logo" /><span>Soulmate</span>
+  </a>
+</h2>
+
+
+<div class="book-search">
+  <input type="text" id="book-search-input" placeholder="Search" aria-label="Search" maxlength="64" data-hotkeys="s/" />
+  <div class="book-search-spinner hidden"></div>
+  <ul id="book-search-results"></ul>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+
+
+  
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-074eed0fb8c6f9d99dfeff898388792f" class="toggle"  />
+    <label for="section-074eed0fb8c6f9d99dfeff898388792f" class="flex justify-between">
+      <a role="button" class="">计算机基础</a>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>操作系统</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E5%9F%BA%E7%A1%80/" class="">操作系统基础</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E7%89%9B%E5%AE%A2%E5%85%AB%E8%82%A1/" class="">牛客八股</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E9%97%AE%E9%A2%98%E6%80%BB%E7%BB%93&#43;%E7%AD%94%E6%A1%88/" class="">问题总结&#43;答案</a>
+  
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>计算机网络</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/localhost%E4%B8%8E127.0.0.1/" class="">localhost与127.0.0.1</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" class="">计算机网络基础</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>数据结构与算法</span>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>LeetCode刷题</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/leetcode%E5%88%B7%E9%A2%98/2021-10-14-golang%E5%8A%9B%E6%89%A3%E5%88%B7%E9%A2%98%E4%B8%80/" class="">golang力扣刷题（一）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/leetcode%E5%88%B7%E9%A2%98/%E6%AF%8F%E6%97%A5%E4%B8%80%E9%A2%98%E4%B8%80/" class="">每日一题（一）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/leetcode%E5%88%B7%E9%A2%98/%E7%BC%96%E7%A8%8B%E9%A2%98/" class="">编程题</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/leetcode%E5%88%B7%E9%A2%98/2021-11-04-golang%E5%8A%9B%E6%89%A3%E5%88%B7%E9%A2%98%E4%BA%8C/" class="">golang力扣刷题（二）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/leetcode%E5%88%B7%E9%A2%98/%E5%BF%85%E5%88%B7top101/" class="">必刷top101</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>算法总结</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/%E7%AE%97%E6%B3%95%E6%80%BB%E7%BB%93/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84-go/" class="">数据结构-go</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/%E7%AE%97%E6%B3%95%E6%80%BB%E7%BB%93/%E5%B8%83%E9%9A%86%E8%BF%87%E6%BB%A4%E5%99%A8/" class="">布隆过滤器</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/%E7%AE%97%E6%B3%95%E6%80%BB%E7%BB%93/%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/" class="">算法基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/%E7%AE%97%E6%B3%95%E6%80%BB%E7%BB%93/2021-10-28-leetcode%E7%AE%97%E6%B3%95%E6%80%BB%E7%BB%93/" class="">LeetCode算法总结</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>文件解析与逆向</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%96%87%E4%BB%B6%E8%A7%A3%E6%9E%90%E4%B8%8E%E9%80%86%E5%90%91/mp4%E6%A0%BC%E5%BC%8F%E5%88%86%E6%9E%90/" class="">MP4格式分析</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%96%87%E4%BB%B6%E8%A7%A3%E6%9E%90%E4%B8%8E%E9%80%86%E5%90%91/%E6%9F%90%E8%A1%8C%E8%BD%A6%E8%AE%B0%E5%BD%95%E4%BB%AA%E8%A7%A3%E6%9E%90/" class="">某行车记录仪解析</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-a01330b7fdf6ac9265b5aa8ddaeb4445" class="toggle"  />
+    <label for="section-a01330b7fdf6ac9265b5aa8ddaeb4445" class="flex justify-between">
+      <a role="button" class="">编程语言</a>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>Go</span>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>基础</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/2021-04-07-go%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80%E4%B8%80/" class="">go语言基础（一）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/channel/" class="">Channel</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/go-%E4%B8%AD%E4%BD%BF%E7%94%A8-sync.pool-%E6%97%B6%E5%8F%AF%E8%83%BD%E9%81%87%E5%88%B0%E7%9A%84%E9%99%B7%E9%98%B1/" class="">Go 中使用 sync.Pool 时可能遇到的陷阱</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/golangci-lint/" class="">golangci-lint</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/golang%E6%8E%A7%E6%B5%81/" class="">Golang控流</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/golang%E9%99%90%E6%B5%81%E5%AE%9E%E8%B7%B5/" class="">golang限流实践</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/go%E6%B3%9B%E5%9E%8B%E4%BB%8B%E7%BB%8D/" class="">go泛型介绍</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/g%E7%9A%84%E4%BD%BF%E7%94%A8/" class="">g的使用</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/panic/" class="">panic</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/pprof/" class="">pprof</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/protobuf/" class="">ProtoBuf</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/url/" class="">URL</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E5%8C%85%E7%AE%A1%E7%90%86/" class="">包管理</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E5%8D%95%E5%85%83%E6%B5%8B%E8%AF%95/" class="">单元测试</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/io.copy/" class="">奇怪的io.copy</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E5%B8%B8%E7%94%A8%E4%B8%9A%E5%8A%A1%E4%BB%A3%E7%A0%81/" class="">常用业务代码</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E7%9B%91%E5%90%AC%E6%96%87%E4%BB%B6%E5%A4%B9%E6%96%B0%E5%A2%9E%E6%96%87%E4%BB%B6/" class="">监听文件夹新增文件</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/go%E9%81%BF%E5%9D%91%E6%8C%87%E5%8D%97/" class="">Go避坑指南</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/2021-10-26-go%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80%E4%BA%8C/" class="">go语言基础（二）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/go%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80%E4%B8%89/" class="">go语言基础（三）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/2021-12-20-benchmark%E6%B5%8B%E8%AF%95/" class="">benchmark测试</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/go%E5%AE%89%E5%85%A8%E6%8C%87%E5%8D%97/" class="">Go安全指南</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/json%E5%BA%8F%E5%88%97%E5%8C%96/" class="">Json序列化</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E4%BD%BF%E7%94%A8ollvm%E6%B7%B7%E6%B7%86hello-world/" class="">使用 Ollvm混淆 Hello World</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E7%BB%8F%E9%AA%8C%E5%88%86%E4%BA%AB%E5%90%88%E9%9B%86/" class="">经验分享合集</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/goland%E5%B8%B8%E7%94%A8%E6%8A%80%E5%B7%A7/" class="">Goland常用技巧</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>高阶</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E9%AB%98%E9%98%B6-%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80/" class="">Go高阶-语言基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E5%86%85%E5%AD%98%E5%AF%B9%E9%BD%90/" class="">Go内存对齐</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/%E5%B9%B6%E5%8F%91%E7%BC%96%E7%A8%8B/" class="">并发编程</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E9%AB%98%E9%98%B6-%E8%AF%AD%E8%A8%80%E7%B1%BB%E5%BA%93/" class="">Go高阶 语言类库</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96/" class="">go性能优化</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E9%AB%98%E9%98%B6-%E9%AB%98%E7%BA%A7%E7%89%B9%E6%80%A7/" class="">Go高阶 高级特性</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/%E6%98%93%E9%94%99%E7%BB%86%E8%8A%82/" class="">易错细节</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E8%AF%AD%E8%A8%80%E5%BA%95%E5%B1%82%E5%9F%BA%E7%A1%80/" class="">go语言底层基础</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>标准库</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/cron/" class="">cron</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/flag/" class="">Flag</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/atomic/" class="">Atomic</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/os/" class="">Os</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/strconv/" class="">Strconv</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/sort/" class="">Sort</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/strings/" class="">Strings</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/reflect/" class="">Reflect</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/context/" class="">context</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/filepath/" class="">filepath</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/math/" class="">math</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/time/" class="">Time</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/sync/" class="">Sync</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>第三方库</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93/resty/" class="">resty</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93/diskqueue/" class="">diskqueue</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93/gofpdf/" class="">gofpdf</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>面试题</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%9D%A2%E8%AF%95%E9%A2%98/%E9%9D%A2%E8%A7%86%E9%A2%98%E6%80%BB%E7%BB%93%E4%B8%80/" class="">面视题总结（一）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%9D%A2%E8%AF%95%E9%A2%98/%E9%9D%A2%E8%A7%86%E9%A2%98%E6%80%BB%E7%BB%93%E4%BA%8C/" class="">面视题总结（二）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%9D%A2%E8%AF%95%E9%A2%98/%E9%9D%A2%E8%AF%95%E9%9B%86%E9%94%A6/" class="">面试集锦</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>Python</span>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>基础</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/python%E5%86%85%E5%AD%98%E6%B3%84%E6%BC%8F%E6%8E%92%E6%9F%A5%E6%96%B9%E6%B3%95/" class="">python内存泄漏排查方法</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/python%E5%9F%BA%E7%A1%80/" class="">python基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/python%E5%AE%89%E8%A3%85/" class="">python安装</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/venv%E8%99%9A%E6%8B%9F%E7%8E%AF%E5%A2%83/" class="">venv虚拟环境</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/%E5%BC%80%E5%8F%91%E5%AE%9E%E4%BE%8B/" class="">开发实例</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/%E6%97%A5%E5%B8%B8%E5%B0%8F%E8%84%9A%E6%9C%AC/" class="">日常小脚本</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>标准库</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/argparse/" class="">argparse</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/collections/" class="">collections</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/detetime/" class="">datetime</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/decord/" class="">Decord</a>
+  
+
+        </li>
+      
+    
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/uvicorn/" class="">uvicorn</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/%E6%AD%A3%E5%88%99%E8%A1%A8%E8%BE%BE%E5%BC%8F/" class="">正则表达式</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>C&amp;C&#43;&#43;</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/c&#43;&#43;%E9%83%A8%E7%BD%B2paddleocr/" class="">C&#43;&#43;部署PaddleOCR</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/cgo/" class="">CGo</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/cgo%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98%E8%A7%A3%E5%86%B3/" class="">CGO遇到的问题解决</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/libewf%E5%BA%93%E7%BC%96%E8%AF%91/" class="">libewf库编译</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/%E4%B8%9A%E5%8A%A1%E4%BB%A3%E7%A0%81/" class="">业务代码</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/%E5%9C%A8cgo%E4%B8%AD%E9%9B%86%E6%88%90%E5%92%8C%E8%B0%83%E7%94%A8dll%E6%96%87%E4%BB%B6/" class="">在CGO中集成和调用DLL文件</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>前端</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/restfulapi/" class="">Restful API</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/vite&#43;vue%E5%BF%AB%E9%80%9F%E6%90%AD%E5%BB%BA%E9%A1%B9%E7%9B%AE/" class="">Vite&#43;Vue快速搭建项目</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/vue3/" class="">Vue3</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/vue%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA/" class="">Vue环境搭建</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/websocket/" class="">Web Socket</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/webstorm-debug/" class="">WebStorm-debug</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-b31e631947361bcc6bd542af782f5419" class="toggle"  />
+    <label for="section-b31e631947361bcc6bd542af782f5419" class="flex justify-between">
+      <a role="button" class="">数据库</a>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>关系型</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/mysql%E7%9B%B8%E5%85%B3%E9%97%AE%E9%A2%982/" class="">MySql相关问题2</a>
+  
+
+        </li>
+      
+    
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80-%E7%89%9B%E5%AE%A2/" class="">数据库基础-牛客</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/" class="">数据库基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/mysql%E7%9B%B8%E5%85%B3%E9%97%AE%E9%A2%981/" class="">MySql相关问题1</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/mysql%E9%94%81%E7%9B%B8%E5%85%B3%E6%80%BB%E7%BB%93/" class="">MySql锁相关总结</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/fts/" class="">fts</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/sqlite/" class="">Sqlite</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/2021-04-20-mysql%E5%9F%BA%E7%A1%80%E6%80%BB%E7%BB%93/" class="">MySql基础总结</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/mac%E8%BF%9E%E6%8E%A5%E6%95%B0%E6%8D%AE%E5%BA%93%E6%89%80%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98/" class="">Mac连接数据库所遇到的问题</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/sqlite%E6%95%B0%E6%8D%AE%E5%BA%93%E6%8F%92%E5%85%A5%E4%BC%98%E5%8C%96/" class="">Sqlite数据库插入优化</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>NoSQL</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/mongodb%E5%AE%89%E8%A3%85/" class="">Mongodb安装</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/redis%E9%9D%A2%E8%AF%95%E9%A2%98%E6%80%BB%E7%BB%932/" class="">Redis面试题总结2</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/2022-03-21-redis%E9%9B%86%E7%BE%A4%E6%90%AD%E5%BB%BA/" class="">Redis集群搭建</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/2022-03-20-redis%E5%9F%BA%E7%A1%80/" class="">Redis基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/2021-05-02-redis%E9%9D%A2%E8%AF%95%E6%80%BB%E7%BB%93/" class="">redis面试总结</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>向量数据库</span>
+  
+
+          
+  <ul>
+    
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>图数据库</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%9B%BE%E6%95%B0%E6%8D%AE%E5%BA%93/kuzu/" class="">kuzu</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%9B%BE%E6%95%B0%E6%8D%AE%E5%BA%93/neo4j/" class="">Neo4j</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>数据库基础</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/%E5%88%86%E5%BA%93%E5%88%86%E8%A1%A8/" class="">分库分表</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E5%BA%93%E8%A7%84%E8%8C%83%E5%8C%96/" class="">数据库规范化</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E5%BA%93%E8%AE%BE%E8%AE%A1/" class="">数据库设计</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/xorm/" class="">Xorm</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/gorm/" class="">Gorm</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/%E5%B8%B8%E8%A7%81%E6%95%B0%E6%8D%AE%E5%BA%93%E7%9A%84%E5%A4%87%E4%BB%BD%E4%B8%8E%E6%81%A2%E5%A4%8D/" class="">常见数据库的备份与恢复</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-20a918af67717636f20ffe753cafeb6b" class="toggle"  />
+    <label for="section-20a918af67717636f20ffe753cafeb6b" class="flex justify-between">
+      <a role="button" class="">后端与架构</a>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>架构基础</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/" class="">系统架构基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E6%95%B4%E4%BD%93%E6%9E%B6%E6%9E%84-ai%E7%BB%84%E4%BB%B6%E4%B8%8Emcp/" class="">demo架构</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E6%9E%B6%E6%9E%84%E6%80%BB%E8%A7%88/" class="">架构总览</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E9%9B%B6%E6%8B%B7%E8%B4%9Dzero-copy%E4%B8%8E-mmap-%E5%86%85%E5%AD%98%E6%98%A0%E5%B0%84/" class="">零拷贝（Zero-Copy）与 mmap 内存映射</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E5%BA%94%E7%94%A8%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E/" class="">项目使用</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>Web框架</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/gin%E5%8F%82%E6%95%B0%E7%BB%91%E5%AE%9A/" class="">Gin参数绑定</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/jwtcookie-%E4%B8%8E-session/" class="">JWT、Cookie 与 Session</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/swagger/" class="">Swagger</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/%E5%8A%A8%E6%80%81%E8%B7%AF%E7%94%B1%E4%B8%8E%E9%9D%99%E6%80%81%E8%B7%AF%E7%94%B1/" class="">动态路由与静态路由</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/gin%E6%A1%86%E6%9E%B6/" class="">gin框架</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/%E6%B5%81%E5%BC%8F%E6%95%B0%E6%8D%AE/" class="">流式数据</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/%E7%BE%A4%E8%81%8A%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1/" class="">群聊系统设计</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/beego%E6%A1%86%E6%9E%B6/" class="">Beego框架</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>微服务</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/consul/" class="">consul</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/grpc/" class="">Grpc</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/grpc%E6%8B%A6%E6%88%AA%E5%99%A8retry/" class="">grpc拦截器retry</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/kratos/" class="">kratos</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/traefik/" class="">traefik</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/%E5%BE%AE%E6%9C%8D%E5%8A%A1/" class="">微服务</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>消息队列</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%B6%88%E6%81%AF%E9%98%9F%E5%88%97/nats%E6%B6%88%E6%81%AF%E9%98%9F%E5%88%97/" class="">NATS消息队列</a>
+  
+
+        </li>
+      
+    
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>分布式</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%88%86%E5%B8%83%E5%BC%8F/elasticsearch%E9%9D%A2%E8%AF%95%E9%A2%98/" class="">Elastic Search面试题</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%88%86%E5%B8%83%E5%BC%8F/%E5%88%86%E5%B8%83%E5%BC%8F%E9%9D%A2%E8%AF%95%E9%A2%98/" class="">分布式面试题</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%88%86%E5%B8%83%E5%BC%8F/%E5%9C%BA%E6%99%AF%E9%A2%98/" class="">场景题</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%88%86%E5%B8%83%E5%BC%8F/%E9%AB%98%E5%B9%B6%E5%8F%91%E9%AB%98%E5%8F%AF%E7%94%A8/" class="">高并发高可用</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>设计模式</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/%E5%88%9B%E5%BB%BA%E5%9E%8B%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/" class="">创建型设计模式</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/%E7%BB%93%E6%9E%84%E5%9E%8B%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/" class="">结构型设计模式</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/%E8%A1%8C%E4%B8%BA%E5%9E%8B%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/" class="">行为型设计模式</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F%E6%89%A9%E5%B1%95/" class="">设计模式扩展</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-8ba21bf2e3c2a65f2391a20e1fdc273a" class="toggle" checked />
+    <label for="section-8ba21bf2e3c2a65f2391a20e1fdc273a" class="flex justify-between">
+      <a role="button" class="">人工智能</a>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>基础理论</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA/%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86/" class="">基础知识</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA/%E5%9F%BA%E7%A1%80%E9%97%AE%E9%A2%98/" class="">基础问题</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA/ai%E7%9F%A5%E8%AF%86%E6%99%AE%E5%8F%8A/" class="">Ai知识普及</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>计算机视觉</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/ocr%E8%AF%86%E5%88%AB/" class="">Ocr识别</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/reid%E6%95%B0%E6%8D%AE%E9%9B%86/" class="">Reid数据集</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/reid%E8%A1%8C%E4%BA%BA%E9%87%8D%E8%AF%86%E5%88%AB/" class="">Reid行人重识别</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/tracker%E7%9B%AE%E6%A0%87%E8%BF%BD%E8%B8%AA/" class="">tracker目标追踪</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/yolo-world/" class="">yolo-world</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/yolo%E5%BA%95%E5%B1%82%E5%8E%9F%E7%90%86/" class="">yolo底层原理</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/yolo%E6%95%B0%E6%8D%AE%E9%9B%86/" class="">yolo数据集</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/%E4%BA%BA%E8%84%B8%E8%AF%86%E5%88%AB/" class="">人脸识别</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/%E5%9B%BE%E5%83%8F%E5%A2%9E%E5%BC%BA%E4%BB%8B%E7%BB%8D/" class="">图像增强介绍</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/%E5%9B%BE%E5%83%8F%E8%B6%85%E5%88%86%E5%8E%9F%E7%90%86/" class="">图像超分原理</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/%E8%A7%86%E9%A2%91%E8%B6%85%E5%88%86/" class="">视频超分</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/yolov8%E5%BF%AB%E9%80%9F%E4%B8%8A%E6%89%8B&#43;%E5%AE%9E%E8%B7%B5/" class="">Yolov8快速上手 实践</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>生成式AI</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/agent-skills/" class="">agent skills</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/agent%E7%BB%8F%E5%85%B8%E8%8C%83%E5%BC%8F%E6%9E%84%E5%BB%BA/" class="">Agent经典范式构建</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/mcp%E6%9C%8D%E5%8A%A1/" class="">MCP服务</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/qwen-embedding%E6%A8%A1%E5%9E%8B/" class="">qwen-embedding模型</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/qwen2.5-vl%E6%BA%90%E7%A0%81%E9%83%A8%E7%BD%B2/" class="">Qwen2.5-vl源码部署</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/skills/" class="">skills</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/xinference%E5%9F%BA%E7%A1%80/" class="">Xinference基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/%E5%90%91%E9%87%8F%E5%85%A5%E5%BA%93%E6%B5%81%E7%A8%8B/" class="">向量入库</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/%E5%88%A9%E7%94%A8dspy%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90prompt/" class="">利用 Dspy自动生成 Prompt</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>AI编程工具</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/claude/" class="active">claude</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/cursor%E7%BB%AD%E6%9D%AF/" class="">cursor续杯</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/trae%E4%BD%BF%E7%94%A8%E5%BF%83%E5%BE%97%E5%88%86%E4%BA%AB/" class="">Trae使用心得分享</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/%E5%80%9F%E5%8A%A9ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7%E4%BB%8E%E9%9B%B6%E6%9E%84%E5%BB%BA%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%A7%86%E5%8C%96%E5%B9%B3%E5%8F%B0%E5%A4%8D%E7%9B%98-/" class="">借助AI编程工具从零构建数据可视化平台复盘</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/%E9%A1%B9%E7%9B%AE%E6%94%B6%E8%97%8F/" class="">项目收藏</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>框架与部署</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E6%A1%86%E6%9E%B6%E4%B8%8E%E9%83%A8%E7%BD%B2/opencv_cuda%E7%BC%96%E8%AF%91/" class="">Opencv Cuda编译</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E6%A1%86%E6%9E%B6%E4%B8%8E%E9%83%A8%E7%BD%B2/pytorch%E9%A3%9F%E8%B0%B1/" class="">pytorch食谱</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E6%A1%86%E6%9E%B6%E4%B8%8E%E9%83%A8%E7%BD%B2/%E5%8D%8E%E4%B8%BA%E6%98%87%E8%85%BE910b%E9%80%82%E9%85%8D%E8%AE%B0%E5%BD%95/" class="">华为昇腾910B适配记录</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E6%A1%86%E6%9E%B6%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%9B%B8%E5%85%B3%E5%B7%A5%E5%85%B7%E5%BA%93/" class="">相关工具库</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-5ee6dbeeb93d5d07b824c3368271f046" class="toggle"  />
+    <label for="section-5ee6dbeeb93d5d07b824c3368271f046" class="flex justify-between">
+      <a role="button" class="">区块链</a>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>Fabric</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2022-02-25-fabric%E7%9B%B8%E5%85%B3%E6%9C%BA%E5%88%B6%E4%B8%8E%E5%8E%9F%E7%90%86/" class="">fabric相关机制与原理</a>
+  
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>环境测试</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/fabric%E7%BD%91%E7%BB%9C%E4%B8%AD%E7%9A%84%E6%8A%A5%E9%94%99%E4%B8%80/" class="">fabric网络中的报错（一）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-03-22-fabric%E7%BD%91%E7%BB%9C%E4%B8%AD%E7%9A%84%E6%8A%A5%E9%94%99%E4%BA%8C/" class="">fabric网络中的报错（二）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-03-24-fabric%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA/" class="">fabric环境搭建</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-03-25-fabric-solo%E8%8A%82%E7%82%B9%E6%B5%8B%E8%AF%95/" class="">solo节点测试</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-03-25-fabric%E5%A4%9A%E6%9C%BA%E6%90%AD%E5%BB%BA/" class="">fabric多机搭建</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-12-20-%E9%83%A8%E7%BD%B2tape%E6%B5%8B%E8%AF%95/" class="">部署tape测试</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-05-01-%E6%89%8B%E5%8A%A8%E7%94%9F%E6%88%90ca%E8%AF%81%E4%B9%A6%E6%90%AD%E5%BB%BAfabric%E7%BD%91%E7%BB%9C/" class="">手动生成ca证书搭建fabric网络</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-03-18-centos%E5%AE%89%E8%A3%85fabric1.2/" class="">centos安装fabric1.2</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>配置文件</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/2021-05-01-cryptogen%E7%94%9F%E6%88%90%E7%9A%84%E8%AF%81%E4%B9%A6%E8%AF%A6%E8%A7%A3/" class="">cryptogen生成的证书详解</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/2021-03-30-config-yaml%E6%96%87%E4%BB%B6%E8%AF%A6%E8%A7%A3/" class="">config.yaml文件详解</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/2021-03-30-docker-compose-yaml%E6%96%87%E4%BB%B6%E8%AF%A6%E8%A7%A3/" class="">docker-compose.yaml文件详解</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/2021-03-29-configtx-yaml%E6%96%87%E4%BB%B6%E8%AF%A6%E8%A7%A3/" class="">configtx.yaml文件详解</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/2021-03-29-crypto-config-yaml%E6%96%87%E4%BB%B6%E8%AF%A6%E8%A7%A3/" class="">crypto-config.yaml文件详解</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-05-10-%E6%99%BA%E8%83%BD%E5%90%88%E7%BA%A6/" class="">智能合约</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-05-08-fabric-sdk-go%E8%AF%A6%E8%A7%A3/" class="">fabric-sdk-go详解</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-04-15-fabric-ca%E8%AF%A6%E8%A7%A3/" class="">fabric-ca详解</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2022-04-14-%E5%8D%87%E7%BA%A7%E9%93%BE%E7%A0%81/" class="">升级链码</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2022-03-25-%E5%8C%BA%E5%9D%97%E9%93%BE%E7%BD%91%E7%BB%9C%E6%B7%BB%E5%8A%A0%E7%BB%84%E7%BB%87/" class="">区块链网络添加组织</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-05-02-fabric%E6%B5%8F%E8%A7%88%E5%99%A8%E6%90%AD%E5%BB%BA/" class="">fabric浏览器搭建</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-04-17-%E5%A6%82%E4%BD%95%E5%9C%A8%E5%B7%B2%E6%9C%89%E7%BB%84%E7%BB%87%E4%B8%AD%E5%A2%9E%E5%8A%A0%E8%8A%82%E7%82%B9/" class="">如何在已有组织中增加节点</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-04-15-fabric1.4%E5%A4%9A%E9%80%9A%E9%81%93%E5%AE%9E%E9%AA%8C/" class="">Fabric1.4多通道实验</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>IPFS</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/ipfs/2021-12-05-go-ipfs-api/" class="">go-ipfs-api</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/ipfs/2021-07-12-ipfs-webui%E5%8F%AF%E8%A7%86%E5%8C%96%E5%B7%A5%E5%85%B7%E6%90%AD%E5%BB%BA/" class="">ipfs-webui可视化工具搭建</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/ipfs/2021-07-08-ipfs%E5%9F%BA%E6%9C%AC%E5%8E%9F%E7%90%86%E4%B8%80/" class="">IPFS基本原理（一）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/ipfs/2021-06-02-ipfs%E7%A7%81%E6%9C%89%E7%BD%91%E7%BB%9C%E6%90%AD%E5%BB%BA/" class="">IPFS私有网络搭建</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>共识算法</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95/%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/" class="">共识算法基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95/2022-03-26-raft%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95/" class="">Raft共识算法</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>密码学</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E5%AF%86%E7%A0%81%E5%AD%A6/2022-08-15-%E5%8C%BA%E5%9D%97%E9%93%BE%E5%AE%89%E5%85%A8%E5%9F%BA%E7%A1%80/" class="">区块链安全基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E5%AF%86%E7%A0%81%E5%AD%A6/2021-04-12-%E6%A4%AD%E5%9C%86%E6%9B%B2%E7%BA%BF%E5%8A%A0%E5%AF%86/" class="">椭圆曲线加密</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E5%AF%86%E7%A0%81%E5%AD%A6/2021-03-04-%E5%AF%86%E7%A0%81%E5%AD%A6%E5%9F%BA%E7%A1%80/" class="">密码学基础</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>比特币</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E6%AF%94%E7%89%B9%E5%B8%81/2022-02-25-%E6%AF%94%E7%89%B9%E5%B8%81%E7%9B%B8%E5%85%B3%E6%9C%BA%E5%88%B6%E4%B8%8E%E5%8E%9F%E7%90%86/" class="">比特币相关机制与原理</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-ec5b53d2dfc55170b156aa6e887421d7" class="toggle"  />
+    <label for="section-ec5b53d2dfc55170b156aa6e887421d7" class="flex justify-between">
+      <a role="button" class="">运维与部署</a>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>Docker</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/docker/docker%E5%9F%BA%E7%A1%80/" class="">Docker基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/docker/docker%E9%97%AE%E9%A2%98/" class="">Docker问题</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/docker/dockerfile/" class="">Dockerfile</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/docker/2021-04-30-docker%E5%B8%B8%E7%94%A8%E7%9F%A5%E8%AF%86%E6%80%BB%E7%BB%93/" class="">docker常用知识总结</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>Linux</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/linux/linux%E9%97%AE%E9%A2%98%E6%80%BB%E7%BB%93/" class="">Linux问题总结</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/linux/%E9%85%8D%E7%BD%AEkylinv10/" class="">配置 Kylin V10</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/linux/linux%E5%9F%BA%E7%A1%80/" class="">Linux基础</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>网络运维</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/v2ray%E8%AE%B0%E5%BD%95/" class="">V2ray记录</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/%E6%8C%82%E8%BD%BD-windows-%E5%85%B1%E4%BA%AB%E7%9B%AE%E5%BD%95%E5%88%B0-linux/" class="">挂载 Windows 共享目录到 Linux</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/%E8%8E%B7%E5%8F%96%E5%86%85%E7%BD%91%E6%B4%BB%E8%B7%83ip/" class="">获取内网活跃IP</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/%E9%80%9A%E8%BF%87%E5%AD%90%E7%BD%91%E6%8E%A9%E7%A0%81%E8%AE%A1%E7%AE%97ip%E5%9C%B0%E5%9D%80%E8%8C%83%E5%9B%B4/" class="">通过子网掩码计算IP地址范围</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/%E8%99%9A%E6%8B%9F%E7%BB%84%E7%BD%91/" class="">虚拟组网</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E6%90%AD%E5%BB%BA%E8%87%AA%E5%B7%B1%E6%B5%81%E5%AA%92%E4%BD%93%E5%BA%93/" class="">搭建自己流媒体库</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-478fdbd2c8c17df0d1fd295cdc3b3dc3" class="toggle"  />
+    <label for="section-478fdbd2c8c17df0d1fd295cdc3b3dc3" class="flex justify-between">
+      <a role="button" class="">工具与效率</a>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>开发工具</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/crontab%E4%BD%BF%E7%94%A8/" class="">crontab使用</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/goland%E8%BF%9C%E7%A8%8B%E8%B0%83%E8%AF%95linux%E4%BB%A3%E7%A0%81/" class="">Goland远程调试Linux代码</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/schtasks%E4%BD%BF%E7%94%A8/" class="">schtask使用</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/vim%E7%BC%96%E7%A8%8B%E5%B8%B8%E7%94%A8%E5%BF%AB%E6%8D%B7%E9%94%AE/" class="">Vim编程常用快捷键</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/%E5%90%8C%E6%97%B6%E4%BD%BF%E7%94%A8github%E5%92%8Cgitlab/" class="">同时使用github和gitlab</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/git%E5%9F%BA%E7%A1%80/" class="">Git基础</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>博客搭建</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%8D%9A%E5%AE%A2%E6%90%AD%E5%BB%BA/2022-08-27-%E4%B8%AA%E4%BA%BA%E5%8D%9A%E5%AE%A2%E6%90%AD%E5%BB%BAhugo/" class="">个人博客搭建Hugo</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%8D%9A%E5%AE%A2%E6%90%AD%E5%BB%BA/%E4%B8%AA%E4%BA%BA%E5%8D%9A%E5%AE%A2%E6%90%AD%E5%BB%BAhexo/" class="">个人博客搭建Hexo</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>工程规范</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%B7%A5%E7%A8%8B%E8%A7%84%E8%8C%83/%E4%BB%A3%E7%A0%81%E6%95%B4%E6%B4%81%E4%B9%8B%E9%81%93/" class="">代码整洁之道</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%B7%A5%E7%A8%8B%E8%A7%84%E8%8C%83/%E4%BB%A3%E7%A0%81%E6%B3%A8%E9%87%8A/" class="">代码注释</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <a href="/docs/%E5%BC%80%E6%BA%90%E9%A1%B9%E7%9B%AE%E6%94%B6%E8%97%8F/" class="">开源项目收藏</a>
+  
+
+          
+  <ul>
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</nav>
+
+
+
+
+  <script>(function(){var e=document.querySelector("aside .book-menu-content");addEventListener("beforeunload",function(){localStorage.setItem("menu.scrollTop",e.scrollTop)}),e.scrollTop=localStorage.getItem("menu.scrollTop")})()</script>
+
+
+ 
+      </div>
+    </aside>
+
+    <div class="book-page">
+      <header class="book-header">
+        
+  <div class="flex align-center justify-between">
+  <label for="menu-control">
+    <img src="/svg/menu.svg" class="book-icon" alt="Menu" />
+  </label>
+
+  <strong>claude</strong>
+
+  <label for="toc-control">
+    
+    <img src="/svg/toc.svg" class="book-icon" alt="Table of Contents" />
+    
+  </label>
+</div>
+
+
+  
+  <aside class="hidden clearfix">
+    
+  
+<nav id="TableOfContents">
+  <ul>
+    <li>
+      <ul>
+        <li><a href="#项目里-claude-相关文件全景">项目里 Claude 相关文件全景</a></li>
+        <li><a href="#claudemd项目规约官方约定"><code>CLAUDE.md</code>：项目规约（<strong>官方约定</strong>）</a></li>
+        <li><a href="#agentsmd"><code>AGENTS.md</code></a></li>
+        <li><a href="#architecturemd--架构速查非官方"><code>ARCHITECTURE.md</code> — 架构速查（非官方）</a>
+          <ul>
+            <li><a href="#它的作用">它的作用</a></li>
+          </ul>
+        </li>
+        <li><a href="#claude"><code>.claude</code></a>
+          <ul>
+            <li><a href="#settingslocaljson--本机权限白名单"><code>settings.local.json</code> — 本机权限白名单</a></li>
+            <li><a href="#claudecommandsnamemd--slash-command"><code>.claude/commands/&lt;name&gt;.md</code> — Slash Command</a></li>
+            <li><a href="#claudeskillsnameskillmd--项目级-skill"><code>.claude/skills/&lt;name&gt;/SKILL.md</code> — 项目级 Skill</a></li>
+            <li><a href="#harness--工程级事实数据"><code>.harness/</code> — 工程级事实数据</a></li>
+            <li><a href="#名称">名称</a></li>
+            <li><a href="#文件分类">文件分类</a></li>
+            <li><a href="#harnesscurrent-taskjson关键索引"><code>.harness/current-task.json</code>(关键索引)</a></li>
+            <li><a href="#harnesstasksindexjson任务总账"><code>.harness/tasks/index.json</code>(任务总账)</a></li>
+            <li><a href="#harnesstasksyyyy-mm-ddtypeshort-slug任务工作目录"><code>.harness/tasks/&lt;YYYY-MM-DD&gt;/&lt;type&gt;/&lt;short-slug&gt;/</code>(任务工作目录)</a></li>
+            <li><a href="#task-packageyaml-关键字段"><code>task-package.yaml</code> 关键字段</a></li>
+            <li><a href="#任务状态机本项目自定">任务状态机(本项目自定)</a></li>
+            <li><a href="#本项目未使用但官方支持">本项目未使用但官方支持</a></li>
+          </ul>
+        </li>
+        <li><a href="#一次会话如何串起来">一次会话如何串起来</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+
+
+
+  </aside>
+  
+ 
+      </header>
+
+      
+      
+  <article class="markdown"><p>Claude Code 是一个跑在终端里的&quot;AI 编程伙伴&quot;。它不是 ChatGPT 那种聊天框，而是一个<strong>有工具权限的 agent</strong>：能读文件、改文件、跑命令、起子任务。</p>
+<p>你和它打交道有两条路：</p>
+<ul>
+<li><strong>临时对话</strong>：直接和它说话，它当场做事；</li>
+<li><strong>持久配置</strong>：通过项目里的 <code>CLAUDE.md</code>、<code>.claude/</code>、<code>AGENTS.md</code> 等文件，让它在所有未来会话里都遵守你的规则。</li>
+</ul>
+<h2 id="项目里-claude-相关文件全景">
+  项目里 Claude 相关文件全景
+  <a class="anchor" href="#%e9%a1%b9%e7%9b%ae%e9%87%8c-claude-%e7%9b%b8%e5%85%b3%e6%96%87%e4%bb%b6%e5%85%a8%e6%99%af">#</a>
+</h2>
+<pre tabindex="0"><code>GoldenEyes/
+├── CLAUDE.md                        # ★ Claude Code 硬约定文件名
+├── AGENTS.md                        # ★ 业内 AGENT 元约定(Codex/各 Agent CLI 通用)
+├── ARCHITECTURE.md                  # 本项目自定:架构速查(被 CLAUDE.md 强引用)
+│
+├── .claude/                         # ★ Claude Code 硬约定目录
+│   ├── settings.local.json          # ★ 硬约定文件名(本机私人,gitignored)
+│   ├── commands/
+│   │   └── goldeneyes-harness.md    # 硬约定:文件名 = slash command 名
+│   └── skills/
+│       └── goldeneyes-harness-request/
+│           ├── SKILL.md             # ★ 硬约定文件名(必须全大写)
+│           ├── agents/
+│           │   └── claude.yaml      # 本项目自定:UI 展示信息
+│           └── references/          # 本项目自定:skill 知识库
+│               ├── code-review.md
+│               ├── functional-verification.md
+│               ├── git-workflow.md
+│               ├── problem-decomposition.md
+│               ├── research-protocol.md
+│               ├── runtime-verification.md
+│               ├── stage-checklist.md
+│               ├── task-file-contract.md
+│               ├── task-observability.md
+│               ├── task-routing.md
+│               └── uncertainty-gates.md
+│
+├── .agents/                         # 业内通用约定(Codex CLI 等读)
+│   └── skills/
+│       └── goldeneyes-harness-request/
+│           ├── SKILL.md
+│           ├── agents/
+│           └── references/          # 与 .claude/.../references 同源副本
+│
+└── .harness/                        # 本项目自定:工程级事实数据
+    ├── project-profile.yaml
+    ├── environment.yaml
+    ├── workspace-map.yaml
+    ├── runtime-topology.yaml
+    ├── glossary.yaml
+    ├── known-issues.md
+    ├── invariants.yaml
+    ├── human-gates.yaml
+    ├── current-task.json
+    ├── tasks/
+    └── ...
+</code></pre><h2 id="claudemd项目规约官方约定">
+  <code>CLAUDE.md</code>：项目规约（<strong>官方约定</strong>）
+  <a class="anchor" href="#claudemd%e9%a1%b9%e7%9b%ae%e8%a7%84%e7%ba%a6%e5%ae%98%e6%96%b9%e7%ba%a6%e5%ae%9a">#</a>
+</h2>
+<p>Claude Code 启动会话时，会<strong>自动</strong>沿着以下路径读 <code>CLAUDE.md</code> 并把内容塞进系统提示：</p>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>用途</th>
+<th>是否提交 git</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>./CLAUDE.md</code></td>
+<td>项目级约定,仓库共享</td>
+<td>✅ 提交</td>
+</tr>
+<tr>
+<td><code>./CLAUDE.local.md</code></td>
+<td>项目级<strong>个人</strong>约定</td>
+<td>❌ gitignored</td>
+</tr>
+<tr>
+<td><code>./.claude/CLAUDE.md</code></td>
+<td>等效于 <code>./CLAUDE.md</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>~/.claude/CLAUDE.md</code></td>
+<td>用户级,跨所有项目</td>
+<td>—</td>
+</tr>
+<tr>
+<td>子目录里的 <code>CLAUDE.md</code></td>
+<td>进入该子目录时按需加载</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<p><strong>官方建议</strong>:</p>
+<ul>
+<li>
+<p>单文件控制在 ~200 行(超过会增加每次会话的 context 成本)。</p>
+</li>
+<li>
+<p>可以用 <code>@path/to/file</code> 语法导入其他文件(相对/绝对路径都行)。</p>
+</li>
+<li>
+<p><code>settings.json</code> 里有 <code>claudeMdExcludes</code> 字段可排除部分文件。</p>
+</li>
+<li>
+<p>越靠前越重要（系统提示从上往下读）；</p>
+</li>
+<li>
+<p>用祈使句、列表、命令块，少写抒情文字；</p>
+</li>
+</ul>
+<h2 id="agentsmd">
+  <code>AGENTS.md</code>
+  <a class="anchor" href="#agentsmd">#</a>
+</h2>
+<p><strong>【业内通用约定】</strong> <code>AGENTS.md</code> 是 OpenAI Codex CLI 等多家 Agent 工具识别的标准文件,角色与 Claude Code 的 <code>CLAUDE.md</code> 等价。</p>
+<h2 id="architecturemd--架构速查非官方">
+  <code>ARCHITECTURE.md</code> — 架构速查（非官方）
+  <a class="anchor" href="#architecturemd--%e6%9e%b6%e6%9e%84%e9%80%9f%e6%9f%a5%e9%9d%9e%e5%ae%98%e6%96%b9">#</a>
+</h2>
+<p><strong>【本项目自定】</strong> 名称<strong>不是</strong>官方约定,Claude Code 不会自动识别这个文件名。它能进会话上下文,完全是因为 <code>CLAUDE.md</code> 第一段&quot;必读地图&quot;明确点名要求 Claude 在每次任务前读它。</p>
+<blockquote>
+<p>业内有&quot;<code>ARCHITECTURE.md</code> 作为顶层架构文档&quot;的非官方惯例(类似 <code>README.md</code>、<code>CHANGELOG.md</code>),但没有任何工具会自动加载它。要改名(比如 <code>ARCH.md</code>、<code>docs/architecture.md</code>),只需同步更新 <code>CLAUDE.md</code>、<code>AGENTS.md</code>、<code>SKILL.md</code> 里的所有引用即可。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>段</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一句话</td>
+<td>multi-repo 工作区,14+ Go 模块 + Python AI 服务</td>
+</tr>
+<tr>
+<td>顶层结构</td>
+<td>列出 <code>master/</code> <code>storageservice/</code> <code>manager/</code> <code>api/</code> <code>common/</code> <code>model/</code> 等所有子项目的角色</td>
+</tr>
+<tr>
+<td>领域与边界</td>
+<td>鉴权层、反向代理路由表、build tag 互斥矩阵、<code>go.mod replace</code>、Python 服务边界</td>
+</tr>
+<tr>
+<td>禁止事项</td>
+<td>不得静默改 <code>proxy.go</code>、不得让 server-only 进 desktop、不得提交生成产物等</td>
+</tr>
+<tr>
+<td>生成物</td>
+<td><code>.tmp-gocache/</code>、<code>master/master.exe</code>、<code>**/swagger/</code>、<code>**/coverage.out</code></td>
+</tr>
+<tr>
+<td>Workspace 与相关项目</td>
+<td>各子项目的相对路径与一句话角色</td>
+</tr>
+<tr>
+<td>核心命令图</td>
+<td><code>pull_dev.bat</code>、master 启动、各子仓 build 命令</td>
+</tr>
+<tr>
+<td>Harness 作用点</td>
+<td>任务目录、environment.yaml、workspace-map.yaml 的角色</td>
+</tr>
+</tbody>
+</table>
+<h3 id="它的作用">
+  它的作用
+  <a class="anchor" href="#%e5%ae%83%e7%9a%84%e4%bd%9c%e7%94%a8">#</a>
+</h3>
+<ul>
+<li>给每个新会话<strong>5 分钟内</strong>了解仓库轮廓的能力(否则 Claude 必须 <code>ls</code> + <code>glob</code> 才能知道有 14 个子项目)。</li>
+<li>把&quot;高风险动作&quot;(改 proxy.go、跨 build tag 复用、push 子仓)显式写出来,触发 Claude 的不确定性闸门。</li>
+<li>列出<strong>生成产物</strong>让 Claude 跳过不读不改。</li>
+</ul>
+<h2 id="claude">
+  <code>.claude</code>
+  <a class="anchor" href="#claude">#</a>
+</h2>
+<h3 id="settingslocaljson--本机权限白名单">
+  <code>settings.local.json</code> — 本机权限白名单
+  <a class="anchor" href="#settingslocaljson--%e6%9c%ac%e6%9c%ba%e6%9d%83%e9%99%90%e7%99%bd%e5%90%8d%e5%8d%95">#</a>
+</h3>
+<p><strong>【Claude Code 硬约定】</strong> 文件名固定,用途由 Claude Code 决定。完整体系:</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用域</th>
+<th>是否提交</th>
+<th>优先级(低→高,高的覆盖低的)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>~/.claude/settings.json</code></td>
+<td>用户级,跨项目</td>
+<td>—</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>./.claude/settings.json</code></td>
+<td>项目级,团队共享</td>
+<td>✅ 提交</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>./.claude/settings.local.json</code></td>
+<td>项目级,个人</td>
+<td>❌ gitignored</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>--settings &lt;file&gt;</code> CLI 标志</td>
+<td>单次会话</td>
+<td>—</td>
+<td>4</td>
+</tr>
+<tr>
+<td>企业 Managed settings</td>
+<td>不可被覆盖</td>
+<td>—</td>
+<td>最高</td>
+</tr>
+</tbody>
+</table>
+<h4 id="格式">
+  格式
+  <a class="anchor" href="#%e6%a0%bc%e5%bc%8f">#</a>
+</h4>
+<p><strong>【Claude Code 硬约定】</strong> 顶层是 JSON 对象。Anthropic 官方发布了 JSON Schema,在文件顶部加一行:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-json" data-lang="json"><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;$schema&#34;</span>: <span style="color:#e6db74">&#34;https://json.schemastore.org/claude-code-settings.json&#34;</span>,
+</span></span><span style="display:flex;"><span>  <span style="color:#960050;background-color:#1e0010">...</span>
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p>IDE 即可获得字段补全和校验。</p>
+<h4 id="goldeneyes-当前-settingslocaljson只用了-permissions">
+  GoldenEyes 当前 <code>settings.local.json</code>(只用了 permissions)
+  <a class="anchor" href="#goldeneyes-%e5%bd%93%e5%89%8d-settingslocaljson%e5%8f%aa%e7%94%a8%e4%ba%86-permissions">#</a>
+</h4>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-json" data-lang="json"><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;permissions&#34;</span>: {
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;allow&#34;</span>: [
+</span></span><span style="display:flex;"><span>      <span style="color:#e6db74">&#34;Bash(go build *)&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#e6db74">&#34;Bash(go vet *)&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#e6db74">&#34;Bash(gofmt -l master/api/tag.go ...)&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#e6db74">&#34;Read(//c/Users/tianzhiwei/go/src/**)&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#e6db74">&#34;Bash(python3 -c &#39; *)&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#e6db74">&#34;Bash(pip install *)&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#960050;background-color:#1e0010">...</span>
+</span></span><span style="display:flex;"><span>    ]
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p><strong>观察</strong>:全是 <code>allow</code>,没有 <code>deny</code>/<code>ask</code>/<code>defaultMode</code>/<code>env</code>/<code>hooks</code>/<code>sandbox</code> 等任何其他字段。<code>gofmt</code> 大部分条目精确到具体文件路径(用户曾经&quot;Always allow&quot;过,Claude Code 把当时的完整命令快照下来了)。包含 Windows 路径,说明只对当前开发机有效。</p>
+<h4 id="字段全表按类别分组">
+  字段全表(按类别分组)
+  <a class="anchor" href="#%e5%ad%97%e6%ae%b5%e5%85%a8%e8%a1%a8%e6%8c%89%e7%b1%bb%e5%88%ab%e5%88%86%e7%bb%84">#</a>
+</h4>
+<p>下面是 settings.json 完整字段参考。每个字段标注<strong>类型 / 默认值 / 作用 / 示例</strong>。GoldenEyes 当前只用了第 5 类的 <code>permissions</code>,其他都是潜在可用能力。</p>
+<h5 id="41-模型与-llm">
+  4.1 模型与 LLM
+  <a class="anchor" href="#41-%e6%a8%a1%e5%9e%8b%e4%b8%8e-llm">#</a>
+</h5>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>默认</th>
+<th>作用</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model</code></td>
+<td>string</td>
+<td>(继承 CLI 选择)</td>
+<td>覆盖默认模型版本</td>
+<td><code>&quot;claude-opus-4-7&quot;</code></td>
+</tr>
+<tr>
+<td><code>availableModels</code></td>
+<td>string[]</td>
+<td>undefined</td>
+<td>(托管)限制用户可选模型</td>
+<td><code>[&quot;sonnet&quot;, &quot;haiku&quot;]</code></td>
+</tr>
+<tr>
+<td><code>modelOverrides</code></td>
+<td>object</td>
+<td>undefined</td>
+<td>(托管)Anthropic 模型 ID 映射到云商 ID(Bedrock ARN 等)</td>
+<td><code>{&quot;claude-opus-4-7&quot;: &quot;arn:aws:...&quot;}</code></td>
+</tr>
+<tr>
+<td><code>effortLevel</code></td>
+<td>enum</td>
+<td>undefined</td>
+<td>推理强度:<code>low</code> / <code>medium</code> / <code>high</code> / <code>xhigh</code> / <code>max</code>。影响思考深度、回复详细度、工具调用策略</td>
+<td><code>&quot;xhigh&quot;</code></td>
+</tr>
+<tr>
+<td><code>alwaysThinkingEnabled</code></td>
+<td>boolean</td>
+<td>false</td>
+<td>默认启用扩展思考模式</td>
+<td><code>true</code></td>
+</tr>
+</tbody>
+</table>
+<h5 id="42-认证与-api">
+  4.2 认证与 API
+  <a class="anchor" href="#42-%e8%ae%a4%e8%af%81%e4%b8%8e-api">#</a>
+</h5>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>作用</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>apiKeyHelper</code></td>
+<td>string</td>
+<td>可执行脚本路径,启动时调用,stdout 必须是有效 Bearer token,用作 <code>Authorization: Bearer</code> 和 <code>X-Api-Key</code>。失败则 Claude Code 退出。典型场景:从 AWS Secrets Manager / HashiCorp Vault 取短期凭证</td>
+<td><code>&quot;/bin/generate_temp_api_key.sh&quot;</code></td>
+</tr>
+<tr>
+<td><code>forceLoginMethod</code></td>
+<td>enum</td>
+<td>(托管)强制登录方式:<code>&quot;claudeai&quot;</code>(Web)或 <code>&quot;console&quot;</code>(API 计费)</td>
+<td><code>&quot;claudeai&quot;</code></td>
+</tr>
+<tr>
+<td><code>forceLoginOrgUUID</code></td>
+<td>string | string[]</td>
+<td>(托管)强制登录到指定组织 UUID</td>
+<td><code>[&quot;uuid-1&quot;, &quot;uuid-2&quot;]</code></td>
+</tr>
+<tr>
+<td><code>awsCredentialExport</code></td>
+<td>string</td>
+<td>(托管)输出 JSON 格式 AWS 凭证的脚本路径</td>
+<td><code>&quot;/bin/aws-creds.sh&quot;</code></td>
+</tr>
+<tr>
+<td><code>awsAuthRefresh</code></td>
+<td>string</td>
+<td>(托管)刷新 AWS SSO 会话的命令</td>
+<td><code>&quot;aws sso login --profile myprofile&quot;</code></td>
+</tr>
+<tr>
+<td><code>gcpAuthRefresh</code></td>
+<td>string</td>
+<td>(托管)刷新 GCP ADC 的命令</td>
+<td><code>&quot;gcloud auth application-default login&quot;</code></td>
+</tr>
+</tbody>
+</table>
+<h5 id="43-环境变量">
+  4.3 环境变量
+  <a class="anchor" href="#43-%e7%8e%af%e5%a2%83%e5%8f%98%e9%87%8f">#</a>
+</h5>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>作用</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>env</code></td>
+<td>object</td>
+<td>注入到所有会话的环境变量。<strong>直接继承到 Bash 调用和 Hooks</strong>。本层与上层合并不覆盖。可放遥测开关 <code>CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: &quot;1&quot;</code>、<code>CLAUDE_CODE_USE_POWERSHELL_TOOL: &quot;1&quot;</code> 等</td>
+<td><code>{&quot;DEBUG&quot;: &quot;true&quot;, &quot;GO111MODULE&quot;: &quot;on&quot;}</code></td>
+</tr>
+</tbody>
+</table>
+<h5 id="44-文件与内存">
+  4.4 文件与内存
+  <a class="anchor" href="#44-%e6%96%87%e4%bb%b6%e4%b8%8e%e5%86%85%e5%ad%98">#</a>
+</h5>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>默认</th>
+<th>作用</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>autoMemoryEnabled</code></td>
+<td>boolean</td>
+<td>true</td>
+<td>启用自动记忆系统(本会话顶部 system prompt 提到的 <code>~/.claude/projects/&lt;key&gt;/memory/</code>)</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>autoMemoryDirectory</code></td>
+<td>string</td>
+<td><code>~/.claude/memory</code></td>
+<td>自定义 memory 存储路径。<strong>只能在用户级或 <code>--settings</code> 指定</strong>,托管层强制默认</td>
+<td><code>&quot;~/my-memory-dir&quot;</code></td>
+</tr>
+<tr>
+<td><code>claudeMdExcludes</code></td>
+<td>string[]</td>
+<td>undefined</td>
+<td>加载 CLAUDE.md 时跳过的 glob</td>
+<td><code>[&quot;**/vendor/**/CLAUDE.md&quot;, &quot;**/node_modules/**&quot;]</code></td>
+</tr>
+</tbody>
+</table>
+<h5 id="45-权限goldeneyes-当前在用">
+  4.5 权限(GoldenEyes 当前在用)
+  <a class="anchor" href="#45-%e6%9d%83%e9%99%90goldeneyes-%e5%bd%93%e5%89%8d%e5%9c%a8%e7%94%a8">#</a>
+</h5>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>作用</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>permissions.allow</code></td>
+<td>string[]</td>
+<td>预批准列表</td>
+<td><code>[&quot;Bash(go test:*)&quot;, &quot;Read(~/.zshrc)&quot;]</code></td>
+</tr>
+<tr>
+<td><code>permissions.deny</code></td>
+<td>string[]</td>
+<td>拒绝列表</td>
+<td><code>[&quot;Bash(rm -rf *)&quot;, &quot;Read(./.env)&quot;]</code></td>
+</tr>
+<tr>
+<td><code>permissions.ask</code></td>
+<td>string[]</td>
+<td>强制弹窗(覆盖 allow)</td>
+<td><code>[&quot;Bash(git push *)&quot;]</code></td>
+</tr>
+<tr>
+<td><code>permissions.defaultMode</code></td>
+<td>enum</td>
+<td>默认模式:<code>default</code> / <code>acceptEdits</code> / <code>plan</code> / <code>auto</code> / <code>dontAsk</code> / <code>bypassPermissions</code></td>
+<td><code>&quot;acceptEdits&quot;</code></td>
+</tr>
+<tr>
+<td><code>permissions.additionalDirectories</code></td>
+<td>string[]</td>
+<td>额外可访问目录(扩展工作目录)</td>
+<td><code>[&quot;../docs/&quot;, &quot;../shared/&quot;]</code></td>
+</tr>
+<tr>
+<td><code>permissions.disableBypassPermissionsMode</code></td>
+<td>string</td>
+<td>(托管)设 <code>&quot;disable&quot;</code> 禁用 bypass 模式</td>
+<td><code>&quot;disable&quot;</code></td>
+</tr>
+<tr>
+<td><code>permissions.skipDangerousModePermissionPrompt</code></td>
+<td>boolean</td>
+<td>跳过进入 bypass 模式时的二次确认</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>allowManagedPermissionRulesOnly</code></td>
+<td>boolean</td>
+<td>(顶层,托管)只允许托管层的权限规则</td>
+<td><code>true</code></td>
+</tr>
+</tbody>
+</table>
+<h5 id="permission-规则语法">
+  Permission 规则语法
+  <a class="anchor" href="#permission-%e8%a7%84%e5%88%99%e8%af%ad%e6%b3%95">#</a>
+</h5>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Bash</code></td>
+<td>全部 Bash 命令</td>
+</tr>
+<tr>
+<td><code>Bash(npm run *)</code></td>
+<td>以 <code>npm run</code> 开头的命令(<code>*</code> 匹配任意序列)</td>
+</tr>
+<tr>
+<td><code>Bash(go test:*)</code></td>
+<td><code>go test</code> 子命令(<code>:*</code> 是 prefix 匹配)</td>
+</tr>
+<tr>
+<td><code>Read(./.env)</code></td>
+<td>读特定文件</td>
+</tr>
+<tr>
+<td><code>Read(/src/**)</code></td>
+<td>gitignore 风格 glob</td>
+</tr>
+<tr>
+<td><code>Edit(*.md)</code></td>
+<td>写 markdown 文件</td>
+</tr>
+<tr>
+<td><code>WebFetch(domain:example.com)</code></td>
+<td>限定域名</td>
+</tr>
+<tr>
+<td><code>mcp__server__tool</code></td>
+<td>限定 MCP 工具</td>
+</tr>
+<tr>
+<td><code>Skill(deploy)</code> / <code>Skill(deploy *)</code></td>
+<td>限定 skill</td>
+</tr>
+</tbody>
+</table>
+<h5 id="46-沙箱sandbox-macos--linux--wsl2">
+  4.6 沙箱(<code>sandbox</code>)— macOS / Linux / WSL2
+  <a class="anchor" href="#46-%e6%b2%99%e7%ae%b1sandbox-macos--linux--wsl2">#</a>
+</h5>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sandbox.enabled</code></td>
+<td>boolean</td>
+<td>启用 Bash 沙箱</td>
+</tr>
+<tr>
+<td><code>sandbox.failIfUnavailable</code></td>
+<td>boolean</td>
+<td>沙箱不可用时退出</td>
+</tr>
+<tr>
+<td><code>sandbox.autoAllowBashIfSandboxed</code></td>
+<td>boolean</td>
+<td>沙箱内 Bash 自动批准</td>
+</tr>
+<tr>
+<td><code>sandbox.excludedCommands</code></td>
+<td>string[]</td>
+<td>沙箱外运行的命令</td>
+</tr>
+<tr>
+<td><code>sandbox.filesystem.allowWrite</code></td>
+<td>string[]</td>
+<td>可写路径</td>
+</tr>
+<tr>
+<td><code>sandbox.filesystem.denyWrite</code></td>
+<td>string[]</td>
+<td>禁写路径</td>
+</tr>
+<tr>
+<td><code>sandbox.filesystem.denyRead</code></td>
+<td>string[]</td>
+<td>禁读路径</td>
+</tr>
+<tr>
+<td><code>sandbox.filesystem.allowRead</code></td>
+<td>string[]</td>
+<td>denyRead 内白名单</td>
+</tr>
+<tr>
+<td><code>sandbox.network.allowedDomains</code></td>
+<td>string[]</td>
+<td>允许域名(支持 <code>*.example.com</code>)</td>
+</tr>
+<tr>
+<td><code>sandbox.network.deniedDomains</code></td>
+<td>string[]</td>
+<td>拒绝域名</td>
+</tr>
+<tr>
+<td><code>sandbox.network.allowLocalBinding</code></td>
+<td>boolean</td>
+<td>(macOS)允许绑定 localhost</td>
+</tr>
+<tr>
+<td><code>sandbox.network.allowUnixSockets</code></td>
+<td>string[]</td>
+<td>(macOS)允许的 Unix socket</td>
+</tr>
+<tr>
+<td><code>sandbox.network.allowAllUnixSockets</code></td>
+<td>boolean</td>
+<td>(Linux/WSL2)允许全部 Unix socket</td>
+</tr>
+<tr>
+<td><code>sandbox.bwrapPath</code></td>
+<td>string</td>
+<td>(托管 Linux/WSL2)bubblewrap 路径</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Windows 注意</strong>:GoldenEyes 当前在 Windows 上,sandbox 不适用。要 Linux 容器隔离,在 WSL2 里跑 Claude Code 才能用。</p>
+</blockquote>
+<h5 id="47-ui-与显示">
+  4.7 UI 与显示
+  <a class="anchor" href="#47-ui-%e4%b8%8e%e6%98%be%e7%a4%ba">#</a>
+</h5>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>默认</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>editorMode</code></td>
+<td>enum</td>
+<td><code>&quot;normal&quot;</code></td>
+<td>输入键位:<code>&quot;normal&quot;</code> 或 <code>&quot;vim&quot;</code></td>
+</tr>
+<tr>
+<td><code>tui</code></td>
+<td>enum</td>
+<td><code>&quot;default&quot;</code></td>
+<td>终端 UI:<code>&quot;default&quot;</code> 或 <code>&quot;fullscreen&quot;</code></td>
+</tr>
+<tr>
+<td><code>outputStyle</code></td>
+<td>string</td>
+<td>undefined</td>
+<td>引用 <code>.claude/output-styles/&lt;name&gt;.md</code>,改系统 prompt 风格</td>
+</tr>
+<tr>
+<td><code>language</code></td>
+<td>string</td>
+<td>undefined</td>
+<td>偏好响应语言。接受 <code>&quot;简体中文&quot;</code> / <code>&quot;japanese&quot;</code> / <code>&quot;spanish&quot;</code> 等。影响 Claude 回复语言 + 语音输入识别语言 + UI 本地化</td>
+</tr>
+<tr>
+<td><code>autoScrollEnabled</code></td>
+<td>boolean</td>
+<td>true</td>
+<td>全屏模式下自动跟随新输出</td>
+</tr>
+<tr>
+<td><code>showTurnDuration</code></td>
+<td>boolean</td>
+<td>true</td>
+<td>显示回复耗时</td>
+</tr>
+<tr>
+<td><code>showThinkingSummaries</code></td>
+<td>boolean</td>
+<td>false</td>
+<td>显示扩展思考摘要</td>
+</tr>
+<tr>
+<td><code>prefersReducedMotion</code></td>
+<td>boolean</td>
+<td>false</td>
+<td>无障碍:减少 UI 动画</td>
+</tr>
+<tr>
+<td><code>syntaxHighlightingDisabled</code></td>
+<td>boolean</td>
+<td>false</td>
+<td>禁用 diff/代码块高亮</td>
+</tr>
+<tr>
+<td><code>viewMode</code></td>
+<td>enum</td>
+<td><code>&quot;default&quot;</code></td>
+<td>转录视图:<code>&quot;default&quot;</code> / <code>&quot;verbose&quot;</code> / <code>&quot;focus&quot;</code></td>
+</tr>
+<tr>
+<td><code>spinnerTipsEnabled</code></td>
+<td>boolean</td>
+<td>true</td>
+<td>工作时显示提示</td>
+</tr>
+<tr>
+<td><code>preferredNotifChannel</code></td>
+<td>enum</td>
+<td><code>&quot;auto&quot;</code></td>
+<td>通知渠道:<code>&quot;auto&quot;</code> / <code>&quot;terminal_bell&quot;</code> / <code>&quot;iterm2&quot;</code> / <code>&quot;ghostty&quot;</code> / <code>&quot;notifications_disabled&quot;</code></td>
+</tr>
+</tbody>
+</table>
+<h5 id="48-shell-与输入">
+  4.8 Shell 与输入
+  <a class="anchor" href="#48-shell-%e4%b8%8e%e8%be%93%e5%85%a5">#</a>
+</h5>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>默认</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>defaultShell</code></td>
+<td>enum</td>
+<td><code>&quot;bash&quot;</code></td>
+<td>输入框 <code>!</code> 命令的 shell。<strong>仅影响输入框中以 <code>!</code> 开头的命令</strong>,Bash 工具调用仍用当前 shell</td>
+</tr>
+<tr>
+<td><code>voice.enabled</code></td>
+<td>boolean</td>
+<td>false</td>
+<td>启用语音输入</td>
+</tr>
+<tr>
+<td><code>voice.mode</code></td>
+<td>enum</td>
+<td><code>&quot;hold&quot;</code></td>
+<td><code>&quot;hold&quot;</code> 按住 / <code>&quot;tap&quot;</code> 点按</td>
+</tr>
+<tr>
+<td><code>voice.autoSubmit</code></td>
+<td>boolean</td>
+<td>false</td>
+<td>hold 模式释放时自动提交</td>
+</tr>
+</tbody>
+</table>
+<h5 id="49-git-与提交署名">
+  4.9 Git 与提交署名
+  <a class="anchor" href="#49-git-%e4%b8%8e%e6%8f%90%e4%ba%a4%e7%bd%b2%e5%90%8d">#</a>
+</h5>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>attribution.commit</code></td>
+<td>string</td>
+<td>commit message 末尾的署名(空字符串 = 不加)</td>
+</tr>
+<tr>
+<td><code>attribution.pr</code></td>
+<td>string</td>
+<td>PR 描述末尾的署名</td>
+</tr>
+<tr>
+<td><code>includeGitInstructions</code></td>
+<td>boolean</td>
+<td>是否注入内置 Git 工作流指导(默认 true)</td>
+</tr>
+<tr>
+<td><code>prUrlTemplate</code></td>
+<td>string</td>
+<td>PR 徽章 URL 模板,变量 <code>{owner}</code> <code>{repo}</code> <code>{number}</code></td>
+</tr>
+</tbody>
+</table>
+<h5 id="410-hooks">
+  4.10 Hooks
+  <a class="anchor" href="#410-hooks">#</a>
+</h5>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hooks</code></td>
+<td>object</td>
+<td>生命周期事件配置(详见第 9.2 节,扩展见下方)</td>
+</tr>
+<tr>
+<td><code>disableAllHooks</code></td>
+<td>boolean</td>
+<td>禁用所有 hooks 和自定义状态行</td>
+</tr>
+<tr>
+<td><code>allowManagedHooksOnly</code></td>
+<td>boolean</td>
+<td>(托管)仅允许托管和插件 hooks</td>
+</tr>
+<tr>
+<td><code>allowedHttpHookUrls</code></td>
+<td>string[]</td>
+<td>HTTP hook 的 URL 白名单</td>
+</tr>
+<tr>
+<td><code>httpHookAllowedEnvVars</code></td>
+<td>string[]</td>
+<td>HTTP hook 可访问的 env var 白名单</td>
+</tr>
+</tbody>
+</table>
+<h5 id="hook-单条完整字段type-command">
+  Hook 单条完整字段(<code>type: &quot;command&quot;</code>)
+  <a class="anchor" href="#hook-%e5%8d%95%e6%9d%a1%e5%ae%8c%e6%95%b4%e5%ad%97%e6%ae%b5type-command">#</a>
+</h5>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td>enum</td>
+<td><code>&quot;command&quot;</code> / <code>&quot;http&quot;</code> / <code>&quot;mcp_tool&quot;</code> / <code>&quot;prompt&quot;</code> / <code>&quot;agent&quot;</code></td>
+</tr>
+<tr>
+<td><code>command</code></td>
+<td>string</td>
+<td>shell 命令(stdin 接收 JSON,stdout 写决策)</td>
+</tr>
+<tr>
+<td><code>timeout</code></td>
+<td>number</td>
+<td>超时毫秒</td>
+</tr>
+<tr>
+<td><code>statusMessage</code></td>
+<td>string</td>
+<td>UI 状态文案</td>
+</tr>
+<tr>
+<td><code>onError</code></td>
+<td>enum</td>
+<td><code>&quot;warn&quot;</code>(警告)/ <code>&quot;fail&quot;</code>(终止)</td>
+</tr>
+<tr>
+<td><code>async</code></td>
+<td>boolean</td>
+<td>异步执行,不阻塞主流程</td>
+</tr>
+</tbody>
+</table>
+<p><code>type: &quot;http&quot;</code> 时改用 <code>url</code> + <code>body</code>(支持 <code>{{event}}</code> <code>{{cwd}}</code> 模板变量)。</p>
+<h5 id="411-文件与状态定制">
+  4.11 文件与状态定制
+  <a class="anchor" href="#411-%e6%96%87%e4%bb%b6%e4%b8%8e%e7%8a%b6%e6%80%81%e5%ae%9a%e5%88%b6">#</a>
+</h5>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>作用</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fileSuggestion</code></td>
+<td>object</td>
+<td><code>@</code> 文件自动补全的自定义脚本</td>
+<td><code>{&quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;~/.claude/file-suggest.sh&quot;}</code></td>
+</tr>
+<tr>
+<td><code>statusLine</code></td>
+<td>object</td>
+<td>自定义状态栏。两种 <code>type</code>:<code>&quot;command&quot;</code>(命令产生)或 <code>&quot;static&quot;</code>(固定文本)</td>
+<td>见下方</td>
+</tr>
+<tr>
+<td><code>respectGitignore</code></td>
+<td>boolean</td>
+<td>文件选择器是否遵循 <code>.gitignore</code>(默认 true)</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-json" data-lang="json"><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;statusLine&#34;</span>: {
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;type&#34;</span>: <span style="color:#e6db74">&#34;command&#34;</span>,
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;command&#34;</span>: <span style="color:#e6db74">&#34;~/.claude/statusline.sh&#34;</span>,
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;timeout&#34;</span>: <span style="color:#ae81ff">2000</span>,
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;async&#34;</span>: <span style="color:#66d9ef">true</span>
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p>或:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-json" data-lang="json"><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;statusLine&#34;</span>: {
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;type&#34;</span>: <span style="color:#e6db74">&#34;static&#34;</span>,
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;content&#34;</span>: <span style="color:#e6db74">&#34;[Branch: main] [Model: opus-4-7]&#34;</span>
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><h5 id="412-mcp-服务器开关">
+  4.12 MCP 服务器开关
+  <a class="anchor" href="#412-mcp-%e6%9c%8d%e5%8a%a1%e5%99%a8%e5%bc%80%e5%85%b3">#</a>
+</h5>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>allowedMcpServers</code></td>
+<td>object[]</td>
+<td>(托管)MCP 白名单</td>
+</tr>
+<tr>
+<td><code>deniedMcpServers</code></td>
+<td>object[]</td>
+<td>(托管)MCP 黑名单</td>
+</tr>
+<tr>
+<td><code>allowManagedMcpServersOnly</code></td>
+<td>boolean</td>
+<td>(托管)只用托管 MCP</td>
+</tr>
+<tr>
+<td><code>enableAllProjectMcpServers</code></td>
+<td>boolean</td>
+<td>自动批准 <code>.mcp.json</code> 里的全部服务器</td>
+</tr>
+<tr>
+<td><code>enabledMcpjsonServers</code></td>
+<td>string[]</td>
+<td>批准 <code>.mcp.json</code> 里的特定服务器</td>
+</tr>
+<tr>
+<td><code>disabledMcpjsonServers</code></td>
+<td>string[]</td>
+<td>拒绝 <code>.mcp.json</code> 里的特定服务器</td>
+</tr>
+</tbody>
+</table>
+<h5 id="413-更新与版本">
+  4.13 更新与版本
+  <a class="anchor" href="#413-%e6%9b%b4%e6%96%b0%e4%b8%8e%e7%89%88%e6%9c%ac">#</a>
+</h5>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>默认</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>autoUpdatesChannel</code></td>
+<td>enum</td>
+<td><code>&quot;latest&quot;</code></td>
+<td><code>&quot;stable&quot;</code>(稳定)或 <code>&quot;latest&quot;</code>(最新)</td>
+</tr>
+<tr>
+<td><code>minimumVersion</code></td>
+<td>string</td>
+<td>undefined</td>
+<td>(托管)最低版本号,防止过期客户端连接</td>
+</tr>
+</tbody>
+</table>
+<h5 id="414-其他">
+  4.14 其他
+  <a class="anchor" href="#414-%e5%85%b6%e4%bb%96">#</a>
+</h5>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>agent</code></td>
+<td>string</td>
+<td><strong>把主线程当成命名 subagent 跑</strong>(让会话以 <code>code-reviewer</code> 等身份启动)</td>
+</tr>
+<tr>
+<td><code>disableRemoteControl</code></td>
+<td>boolean</td>
+<td>(v2.1.128+)禁用 Remote Control 功能</td>
+</tr>
+<tr>
+<td><code>disableDeepLinkRegistration</code></td>
+<td>string</td>
+<td>设 <code>&quot;disable&quot;</code> 阻止协议处理器注册</td>
+</tr>
+<tr>
+<td><code>skillOverrides</code></td>
+<td>object</td>
+<td>(v2.1.129+)逐 skill 可见性覆盖,值取 <code>&quot;name-only&quot;</code> 或 <code>&quot;off&quot;</code>。例:<code>{&quot;legacy-context&quot;: &quot;name-only&quot;, &quot;deploy&quot;: &quot;off&quot;}</code></td>
+</tr>
+<tr>
+<td><code>disableSkillShellExecution</code></td>
+<td>boolean</td>
+<td>禁用 skill 内联 shell 执行(<code>!</code> <code>command</code>)</td>
+</tr>
+<tr>
+<td><code>plansDirectory</code></td>
+<td>string</td>
+<td>计划文件目录(默认 <code>~/.claude/plans</code>)</td>
+</tr>
+<tr>
+<td><code>cleanupPeriodDays</code></td>
+<td>number</td>
+<td>会话清理年龄阈值(默认 30,最小 1)</td>
+</tr>
+<tr>
+<td><code>feedbackSurveyRate</code></td>
+<td>number</td>
+<td>0–1,问卷出现概率</td>
+</tr>
+</tbody>
+</table>
+<h5 id="推荐的团队级-settingsjson参考">
+  推荐的团队级 <code>settings.json</code>(参考)
+  <a class="anchor" href="#%e6%8e%a8%e8%8d%90%e7%9a%84%e5%9b%a2%e9%98%9f%e7%ba%a7-settingsjson%e5%8f%82%e8%80%83">#</a>
+</h5>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-json" data-lang="json"><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;$schema&#34;</span>: <span style="color:#e6db74">&#34;https://json.schemastore.org/claude-code-settings.json&#34;</span>,
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;model&#34;</span>: <span style="color:#e6db74">&#34;claude-opus-4-7&#34;</span>,
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;effortLevel&#34;</span>: <span style="color:#e6db74">&#34;high&#34;</span>,
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;language&#34;</span>: <span style="color:#e6db74">&#34;简体中文&#34;</span>,
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;permissions&#34;</span>: {
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;defaultMode&#34;</span>: <span style="color:#e6db74">&#34;default&#34;</span>,
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;allow&#34;</span>: [
+</span></span><span style="display:flex;"><span>      <span style="color:#e6db74">&#34;Bash(go test:*)&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#e6db74">&#34;Bash(go vet:*)&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#e6db74">&#34;Bash(go build:*)&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#e6db74">&#34;Bash(gofmt -l *)&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#e6db74">&#34;Bash(gofmt -d *)&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#e6db74">&#34;Read(.harness/**)&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#e6db74">&#34;Read(docs/**)&#34;</span>
+</span></span><span style="display:flex;"><span>    ],
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;deny&#34;</span>: [
+</span></span><span style="display:flex;"><span>      <span style="color:#e6db74">&#34;Bash(rm -rf *)&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#e6db74">&#34;Bash(git push --force *)&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#e6db74">&#34;Read(.env*)&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#e6db74">&#34;Read(**/secrets/**)&#34;</span>
+</span></span><span style="display:flex;"><span>    ]
+</span></span><span style="display:flex;"><span>  },
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;env&#34;</span>: {
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC&#34;</span>: <span style="color:#e6db74">&#34;1&#34;</span>
+</span></span><span style="display:flex;"><span>  },
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;claudeMdExcludes&#34;</span>: [
+</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;**/.tmp-gocache/**&#34;</span>,
+</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;**/swagger/**&#34;</span>,
+</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;harness-project-bootstrap/**/CLAUDE.md&#34;</span>
+</span></span><span style="display:flex;"><span>  ],
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;attribution&#34;</span>: {
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;commit&#34;</span>: <span style="color:#e6db74">&#34;Co-Authored-By: Claude Code &lt;noreply@anthropic.com&gt;&#34;</span>
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><h4 id="没有对应字段的特性">
+  没有对应字段的特性
+  <a class="anchor" href="#%e6%b2%a1%e6%9c%89%e5%af%b9%e5%ba%94%e5%ad%97%e6%ae%b5%e7%9a%84%e7%89%b9%e6%80%a7">#</a>
+</h4>
+<ul>
+<li><strong>登录 token 存储</strong> — 不在 settings.json,Claude Code 内部用安全存储</li>
+<li><strong>遥测禁用</strong> — 用 <code>env.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: &quot;1&quot;</code></li>
+<li><strong>主题 / 配色</strong> — 没有独立字段,由终端或 <code>outputStyle</code> 间接影响</li>
+<li><strong>Co-Authored-By 署名</strong> — 由 <code>attribution.commit</code> 配置</li>
+</ul>
+<h4 id="改动建议">
+  改动建议
+  <a class="anchor" href="#%e6%94%b9%e5%8a%a8%e5%bb%ba%e8%ae%ae">#</a>
+</h4>
+<ul>
+<li>想给团队共享权限:把规则<strong>移到</strong> <code>./.claude/settings.json</code> 并提交。</li>
+<li>想跨项目共享:放到 <code>~/.claude/settings.json</code>。</li>
+<li>仓库里有专门 skill <code>fewer-permission-prompts</code> 可以扫历史记录自动生成 allowlist。</li>
+<li>改 settings 文件时优先用 <code>update-config</code> skill,而不是手工编辑。</li>
+</ul>
+<h4 id="官方资源">
+  官方资源
+  <a class="anchor" href="#%e5%ae%98%e6%96%b9%e8%b5%84%e6%ba%90">#</a>
+</h4>
+<ul>
+<li>设置文档:https://code.claude.com/docs/en/settings.md</li>
+<li>JSON Schema:https://json.schemastore.org/claude-code-settings.json</li>
+<li>权限文档:https://code.claude.com/docs/en/permissions.md</li>
+<li>Hooks 文档:https://code.claude.com/docs/en/hooks.md</li>
+</ul>
+<h3 id="claudecommandsnamemd--slash-command">
+  <code>.claude/commands/&lt;name&gt;.md</code> — Slash Command
+  <a class="anchor" href="#claudecommandsnamemd--slash-command">#</a>
+</h3>
+<p><strong>【Claude Code 硬约定】</strong></p>
+<ul>
+<li>目录 <code>.claude/commands/</code> 固定。</li>
+<li><strong>文件名 = slash command 名</strong>。<code>goldeneyes-harness.md</code> → <code>/goldeneyes-harness</code>。</li>
+<li>子目录会变成 namespace(<code>commands/git/commit.md</code> → <code>/git:commit</code>)。</li>
+</ul>
+<h4 id="格式frontmatter">
+  格式(frontmatter)
+  <a class="anchor" href="#%e6%a0%bc%e5%bc%8ffrontmatter">#</a>
+</h4>
+<p><strong>【Claude Code 硬约定】</strong></p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-markdown" data-lang="markdown"><span style="display:flex;"><span>---
+</span></span><span style="display:flex;"><span>description: Route a formal requirement through the GoldenEyes harness  # 必填
+</span></span><span style="display:flex;"><span>argument-hint: &#34;&lt;<span style="color:#f92672">需求描述</span>&gt;&#34;                                              # 可选,显示在自动补全里
+</span></span><span style="display:flex;"><span>allowed-tools: Bash(git diff:*) Read                                     # 可选,这条命令可用工具白名单
+</span></span><span style="display:flex;"><span>model: claude-opus-4-7                                                   # 可选,模型覆盖
+</span></span><span style="display:flex;"><span>disable-model-invocation: true                                           # 可选,禁止 Claude 自动触发(只能用户输入)
+</span></span><span style="display:flex;"><span>---
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>正文 markdown。可以用以下占位符:
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> $ARGUMENTS         所有参数
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> $1, $2, ...        第 N 个参数
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> @path/to/file      引用文件,Claude 会自动读
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> !`command`         在传给 Claude 前先执行 bash 并把输出注入正文
+</span></span></code></pre></div><h4 id="goldeneyes-当前的-goldeneyes-harnessmd">
+  GoldenEyes 当前的 <code>goldeneyes-harness.md</code>
+  <a class="anchor" href="#goldeneyes-%e5%bd%93%e5%89%8d%e7%9a%84-goldeneyes-harnessmd">#</a>
+</h4>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-markdown" data-lang="markdown"><span style="display:flex;"><span>---
+</span></span><span style="display:flex;"><span>description: Route a formal requirement through the GoldenEyes harness
+</span></span><span style="display:flex;"><span>argument-hint: &#34;&lt;<span style="color:#f92672">需求描述</span>&gt;&#34;
+</span></span><span style="display:flex;"><span>---
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>Use the <span style="color:#e6db74">`goldeneyes-harness-request`</span> skill to handle this requirement under the GoldenEyes harness.
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>请求内容:
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>$ARGUMENTS
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>执行步骤要求:
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">1.</span> 先读 <span style="color:#e6db74">`.harness/current-task.json`</span> 与 <span style="color:#e6db74">`.harness/tasks/index.json`</span>...
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">2.</span> 按 <span style="color:#e6db74">`references/task-file-contract.md`</span> 创建或切换任务目录。
+</span></span><span style="display:flex;"><span>...
+</span></span></code></pre></div><h4 id="与-skill-的关系">
+  与 Skill 的关系
+  <a class="anchor" href="#%e4%b8%8e-skill-%e7%9a%84%e5%85%b3%e7%b3%bb">#</a>
+</h4>
+<p>官方现在推荐用 skill 取代 commands,但旧的 <code>commands/&lt;name&gt;.md</code> 仍然有效。GoldenEyes 同时使用两种:slash command 是<strong>手动入口</strong>,skill 是<strong>自动入口</strong>(Claude 看 description 自动选)。</p>
+<h3 id="claudeskillsnameskillmd--项目级-skill">
+  <code>.claude/skills/&lt;name&gt;/SKILL.md</code> — 项目级 Skill
+  <a class="anchor" href="#claudeskillsnameskillmd--%e9%a1%b9%e7%9b%ae%e7%ba%a7-skill">#</a>
+</h3>
+<p><strong>【Claude Code 硬约定】</strong></p>
+<ul>
+<li>目录 <code>.claude/skills/</code> 固定。</li>
+<li>每个 skill 是<strong>一个目录</strong>,里头<strong>必须</strong>有 <code>SKILL.md</code>(全大写,文件名固定)。</li>
+<li>目录名建议与 frontmatter 的 <code>name</code> 一致;Claude 会从 <code>SKILL.md</code> 的 <code>name</code> 字段决定 skill 名。</li>
+</ul>
+<p>作用域:</p>
+<ul>
+<li><code>.claude/skills/&lt;name&gt;/</code> — 项目级</li>
+<li><code>~/.claude/skills/&lt;name&gt;/</code> — 用户级</li>
+<li>插件提供的 skill — 由插件目录决定</li>
+</ul>
+<h4 id="skillmd-的-frontmatter">
+  <code>SKILL.md</code> 的 frontmatter
+  <a class="anchor" href="#skillmd-%e7%9a%84-frontmatter">#</a>
+</h4>
+<p><strong>【Claude Code 硬约定】</strong></p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-yaml" data-lang="yaml"><span style="display:flex;"><span>---
+</span></span><span style="display:flex;"><span><span style="color:#f92672">name</span>: <span style="color:#ae81ff">goldeneyes-harness-request          </span> <span style="color:#75715e"># 必填,与目录名匹配</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">description</span>: <span style="color:#ae81ff">Route formal requirements... </span> <span style="color:#75715e"># 必填,Claude 据此决定何时自动选用此 skill</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">disable-model-invocation</span>: <span style="color:#66d9ef">false</span>            <span style="color:#75715e"># 可选,默认 false。true = 只能用户用 /name 调用</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">user-invocable</span>: <span style="color:#66d9ef">true</span>                       <span style="color:#75715e"># 可选,默认 true。false = 在 /菜单中隐藏,只能 Claude 自动触发</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">allowed-tools</span>: <span style="color:#ae81ff">Bash Read                  </span> <span style="color:#75715e"># 可选,本 skill 调用范围内的工具白名单</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">model</span>: <span style="color:#ae81ff">claude-opus-4-7                    </span> <span style="color:#75715e"># 可选,模型覆盖</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">effort</span>: <span style="color:#ae81ff">xhigh                             </span> <span style="color:#75715e"># 可选,推理强度</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">context</span>: <span style="color:#ae81ff">fork                             </span> <span style="color:#75715e"># 可选,fork = 在隔离子 agent 中跑</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">agent: Explore                             # 可选,context</span>: <span style="color:#ae81ff">fork 时用哪种子 agent</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">argument-hint</span>: [<span style="color:#ae81ff">issue-number]             </span> <span style="color:#75715e"># 可选,自动补全提示</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">arguments</span>: [<span style="color:#ae81ff">issue, branch]                </span> <span style="color:#75715e"># 可选,命名位置参数映射</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">paths</span>: <span style="color:#e6db74">&#34;src/**/*.ts&#34;</span>                       <span style="color:#75715e"># 可选,只在编辑这些文件时加载</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">shell</span>: <span style="color:#ae81ff">bash                               </span> <span style="color:#75715e"># 可选,bash(默认) | powershell</span>
+</span></span><span style="display:flex;"><span>---
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#ae81ff">正文是给 Claude 看的&#34;工作手册&#34;。</span>
+</span></span></code></pre></div><h4 id="几个关键字段的影响">
+  几个关键字段的影响
+  <a class="anchor" href="#%e5%87%a0%e4%b8%aa%e5%85%b3%e9%94%ae%e5%ad%97%e6%ae%b5%e7%9a%84%e5%bd%b1%e5%93%8d">#</a>
+</h4>
+<ul>
+<li><code>description</code>:<strong>最关键</strong>。Claude 看这一行决定要不要自动选用此 skill。要写得<strong>具体</strong>,包含触发关键词。</li>
+<li><code>disable-model-invocation</code>:控制 Claude 能不能自己挑这个 skill。<code>true</code> 时只有用户 <code>/&lt;name&gt;</code> 才能调用。</li>
+<li><code>user-invocable</code>:控制用户能不能在 <code>/</code> 菜单里看到。</li>
+<li><code>allowed-tools</code>:写在 frontmatter 里的工具,在该 skill 运行期间无需额外授权。</li>
+<li><code>context: fork</code>:把 skill 放进<strong>隔离子 agent</strong>(参考 <code>.claude/agents/</code>),不污染主会话上下文。</li>
+</ul>
+<h4 id="goldeneyes-当前的-skillmd">
+  GoldenEyes 当前的 <code>SKILL.md</code>
+  <a class="anchor" href="#goldeneyes-%e5%bd%93%e5%89%8d%e7%9a%84-skillmd">#</a>
+</h4>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-yaml" data-lang="yaml"><span style="display:flex;"><span>---
+</span></span><span style="display:flex;"><span><span style="color:#f92672">name</span>: <span style="color:#ae81ff">goldeneyes-harness-request</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">description</span>: <span style="color:#ae81ff">Route formal requirements for GoldenEyes through its harness. Use when Claude Code should create or resume task context, run planner/coder/code_reviewer/verifier/doc_gardener, apply uncertainty gates, runtime or visual verification, git lifecycle, and docs sync.</span>
+</span></span><span style="display:flex;"><span>---
+</span></span></code></pre></div><p>只用了两个必填字段,其他全部走默认值。description 列了一长串触发词(planner/coder/code_reviewer/verifier/doc_gardener、uncertainty gates、runtime verification、visual verification、git lifecycle&hellip;)用来&quot;钓&quot;Claude 自动选用。</p>
+<h4 id="正文结构本项目自定">
+  正文结构(本项目自定)
+  <a class="anchor" href="#%e6%ad%a3%e6%96%87%e7%bb%93%e6%9e%84%e6%9c%ac%e9%a1%b9%e7%9b%ae%e8%87%aa%e5%ae%9a">#</a>
+</h4>
+<p><code>SKILL.md</code> 正文无固定 schema。GoldenEyes 这份用了 5 个段:</p>
+<ul>
+<li><strong>Read First</strong> — 22 个文件的强制读取清单。</li>
+<li><strong>Conditional References</strong> — 触发关键词路由(截图/Figma → <code>visual-task-profile.md</code>&hellip;)。</li>
+<li><strong>Core Rule</strong> — 22 条核心规则。</li>
+<li><strong>Claude Code 工具映射</strong> — <code>AskUserQuestion</code> / <code>EnterPlanMode</code> / 子 agent 各自的适用场景。</li>
+<li><strong>Start Or Resume / Stages / Finish</strong> — planner / coder / code_reviewer / verifier / doc_gardener 五阶段责任。</li>
+</ul>
+<h5 id="触发逻辑官方">
+  触发逻辑(官方)
+  <a class="anchor" href="#%e8%a7%a6%e5%8f%91%e9%80%bb%e8%be%91%e5%ae%98%e6%96%b9">#</a>
+</h5>
+<ol>
+<li>Claude 启动会话时,扫描所有 skill 的 frontmatter <code>description</code>(只看 description,不读正文)。</li>
+<li>当用户消息包含与 description 匹配的关键词,Claude <strong>完整加载</strong> <code>SKILL.md</code> + 相关 <code>references/*</code> 进上下文。</li>
+<li><code>disable-model-invocation: true</code> 时不会自动加载,必须用户 <code>/&lt;name&gt;</code>。</li>
+</ol>
+<h4 id="辅助子目录本项目自定">
+  辅助子目录(本项目自定)
+  <a class="anchor" href="#%e8%be%85%e5%8a%a9%e5%ad%90%e7%9b%ae%e5%bd%95%e6%9c%ac%e9%a1%b9%e7%9b%ae%e8%87%aa%e5%ae%9a">#</a>
+</h4>
+<table>
+<thead>
+<tr>
+<th>子目录</th>
+<th>用途</th>
+<th>是否官方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>references/</code></td>
+<td>&ldquo;知识库&rdquo; — 工作流细节、checklist、协议文档</td>
+<td>推荐做法,不强制</td>
+</tr>
+<tr>
+<td><code>examples/</code></td>
+<td>范例</td>
+<td>推荐</td>
+</tr>
+<tr>
+<td><code>scripts/</code></td>
+<td>skill 可执行的脚本</td>
+<td>推荐</td>
+</tr>
+<tr>
+<td><code>agents/</code></td>
+<td>skill 的 UI 元信息或子 agent 配置</td>
+<td><strong>本项目自定</strong>,不是官方约定</td>
+</tr>
+</tbody>
+</table>
+<p><strong>4 个子目录的来源</strong>:<code>references/</code> / <code>scripts/</code> / <code>assets/</code> 是 Anthropic 在 &ldquo;Agent Skills&rdquo; 文档中给出的<strong>推荐结构</strong>(progressive disclosure 模式),Claude Code 沿用了这套约定。<code>examples/</code> 是社区常见做法,但不是官方明文约定。<code>agents/</code> 完全是 GoldenEyes 自定义,Claude Code 不读。</p>
+<h4 id="references--知识库progressive-disclosure-主战场">
+  <code>references/</code> — 知识库(progressive disclosure 主战场)
+  <a class="anchor" href="#references--%e7%9f%a5%e8%af%86%e5%ba%93progressive-disclosure-%e4%b8%bb%e6%88%98%e5%9c%ba">#</a>
+</h4>
+<p><strong>它解决什么问题</strong>:<code>SKILL.md</code> 不能塞太多内容(每次 description 命中都全量注入,贵)。把&quot;细节、checklist、协议、字段契约&quot;拆到 references,只在需要时由 Claude 主动 <code>Read</code>。</p>
+<p><strong>触发机制</strong>:</p>
+<ul>
+<li>Claude <strong>不会</strong>自动加载 <code>references/*</code>,即便 description 命中。</li>
+<li>加载方式只有一种:<code>SKILL.md</code> 正文(或上层 <code>CLAUDE.md</code> / <code>task-package.yaml</code>)<strong>显式提名</strong>让 Claude <code>Read</code> 它。</li>
+<li>因此每篇 reference 都应该被至少一处显式引用,否则就是死文件。</li>
+</ul>
+<p><strong>文件命名</strong>:</p>
+<ul>
+<li>kebab-case,主题导向,<strong>一篇一主题</strong>:<code>task-routing.md</code>、<code>code-review.md</code>、<code>git-workflow.md</code>。</li>
+<li>避免 <code>notes.md</code>、<code>misc.md</code>、<code>extra.md</code> 这种泛指名。</li>
+<li>文件名要能让 Claude 仅凭名字判断&quot;是否需要读&quot;(因为正文不会自动注入)。</li>
+</ul>
+<p><strong>骨架模板</strong>(直接复制):</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-markdown" data-lang="markdown"><span style="display:flex;"><span># &lt;Protocol/Checklist 名称&gt;
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">&gt; </span><span style="font-style:italic">一句话:本文件给谁(planner / coder / verifier...)、什么时候(stage X 切换前 / 改某类文件时)、做什么用。
+</span></span></span><span style="display:flex;"><span><span style="font-style:italic"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">## 核心规则
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">-</span> 用祈使句 + 完整断言。
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> 避免&#34;可能&#34;&#34;一般&#34;&#34;通常&#34;,写就写死。
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> 每条规则前后不留隐含上下文。
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">## 触发条件
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>何时必须读这份文档:
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> 关键词 A 出现在需求里
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> 文件 X 被改动
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> 状态从 P 切到 Q 之前
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">## 执行步骤
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">1.</span> 先做 X。
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">2.</span> 不能跳过 Y。
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">3.</span> 完成后必须写入 <span style="color:#e6db74">`&lt;task-dir&gt;/&lt;file&gt;.md`</span> 的 <span style="color:#e6db74">`&lt;段落&gt;`</span> 字段。
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">## 输出契约
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>本协议执行后应产生:
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> <span style="color:#e6db74">`decision-log.md`</span> 追加一条 <span style="color:#e6db74">`{date, choice, reason}`</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> <span style="color:#e6db74">`state.json.status`</span> 切到 <span style="color:#e6db74">`&lt;state&gt;`</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> <span style="color:#e6db74">`events.ndjson`</span> 追加 <span style="color:#e6db74">`{event: &#34;...&#34;, ...}`</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">## 反例 / 边界
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">-</span> 看起来像但其实不是的情况:...
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> 与 <span style="color:#e6db74">`&lt;other-reference&gt;.md`</span> 的边界:...
+</span></span></code></pre></div><p><strong>写法清单</strong>(借鉴 <code>task-routing.md</code> / <code>uncertainty-gates.md</code> 的成熟形式):</p>
+<table>
+<thead>
+<tr>
+<th>要做</th>
+<th>不要做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>写&quot;必须&quot;&ldquo;不得&quot;&ldquo;优先&quot;&ldquo;仅当&rdquo;</td>
+<td>写&quot;可能&quot;&ldquo;考虑&quot;&ldquo;建议在多数情况&rdquo;</td>
+</tr>
+<tr>
+<td>给具体路径 / 字段名 / 状态值</td>
+<td>给抽象描述,让 Claude 猜</td>
+</tr>
+<tr>
+<td>列出<strong>反例</strong>和与相邻文档的边界</td>
+<td>假设 Claude 能自己推断边界</td>
+</tr>
+<tr>
+<td>JSON / YAML 示例给完整片段</td>
+<td>只给 <code>{...}</code> 占位</td>
+</tr>
+<tr>
+<td>单文件 ≤ 200 行,主题单一</td>
+<td>写成&quot;杂项汇总&rdquo;</td>
+</tr>
+<tr>
+<td>引用其他 references 用相对路径 <code>./code-review.md</code></td>
+<td>用绝对路径或猜测路径</td>
+</tr>
+</tbody>
+</table>
+<p><strong>和 <code>SKILL.md</code> 的分工</strong>:</p>
+<ul>
+<li><code>SKILL.md</code> 写&quot;什么阶段做什么、读哪份 reference&rdquo;。</li>
+<li><code>references/&lt;topic&gt;.md</code> 写&quot;这个动作怎么做、判定标准是什么&rdquo;。</li>
+<li>触发关键词放 <code>SKILL.md</code>,展开细节放 references。</li>
+</ul>
+<h4 id="examples--范例">
+  <code>examples/</code> — 范例
+  <a class="anchor" href="#examples--%e8%8c%83%e4%be%8b">#</a>
+</h4>
+<p><strong>它解决什么问题</strong>:有些任务靠规则描述不直观,直接给&quot;输入 → 输出&quot;对照,Claude 会模仿得更准。</p>
+<p><strong>触发机制</strong>:与 references 相同,<strong>必须显式 Read</strong>。常见做法:在 reference 末尾写&quot;参考 <code>../examples/&lt;scenario&gt;/</code> 的样例&quot;。</p>
+<p><strong>目录结构推荐</strong>:</p>
+<pre tabindex="0"><code>examples/
+├── README.md                          # 必备,索引每个 scenario 演示什么
+├── route-new-task/                    # 一个完整 scenario
+│   ├── input.md                       # 触发输入(用户的原话)
+│   ├── expected-output/
+│   │   ├── task-package.yaml          # Claude 应产出的文件 1
+│   │   ├── state.json                 # 应产出的文件 2
+│   │   └── current-task.json.diff     # 应该如何更新已有文件
+│   └── notes.md                       # 这个 scenario 教什么、易错点
+├── resume-with-feedback/
+│   └── ...
+└── ambiguous-multi-match/
+    └── ...
+</code></pre><p><strong><code>examples/README.md</code> 模板</strong>:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-markdown" data-lang="markdown"><span style="display:flex;"><span># Examples Index
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>| Scenario | 目的 | 触发场景 | 关键文件 |
+</span></span><span style="display:flex;"><span>|---|---|---|---|
+</span></span><span style="display:flex;"><span>| <span style="color:#e6db74">`route-new-task`</span> | 演示新需求 → 创建任务 | 用户说&#34;新增 X 功能&#34; | <span style="color:#e6db74">`expected-output/task-package.yaml`</span> |
+</span></span><span style="display:flex;"><span>| <span style="color:#e6db74">`resume-with-feedback`</span> | 演示续跑 + 反馈追加 | 用户说&#34;继续上一个任务&#34; | <span style="color:#e6db74">`expected-output/handoff.md.diff`</span> |
+</span></span><span style="display:flex;"><span>| <span style="color:#e6db74">`ambiguous-multi-match`</span> | 演示路由候选 2-3 个时的提问 | 多个旧任务相似 | <span style="color:#e6db74">`input.md`</span> 末尾的 AskUserQuestion 示范 |
+</span></span></code></pre></div><p><strong>单个 scenario 的 <code>input.md</code> / <code>notes.md</code> 模板</strong>:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-markdown" data-lang="markdown"><span style="display:flex;"><span><span style="color:#75715e">&lt;!-- input.md --&gt;</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">## 场景
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>用户在 plan mode 之外直接说:
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">&gt; </span><span style="font-style:italic">&#34;上次那个 AI 面板的还原度还不够,继续改一下右侧 timeline 的间距。&#34;
+</span></span></span><span style="display:flex;"><span><span style="font-style:italic"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">## 当前 .harness 状态
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">-</span> <span style="color:#e6db74">`current-task.json.task_key`</span>: <span style="color:#e6db74">`2026-04-27/feature/video-panel-redesign`</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> <span style="color:#e6db74">`index.json`</span> 中该任务 <span style="color:#e6db74">`status`</span>: <span style="color:#e6db74">`ready_for_human_review`</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-markdown" data-lang="markdown"><span style="display:flex;"><span><span style="color:#75715e">&lt;!-- notes.md --&gt;</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">## 这个 scenario 教什么
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">-</span> 续跑判定:用户用&#34;继续/上次/还不够&#34;应触发续跑而非新建。
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> 不要因为状态是 <span style="color:#e6db74">`ready_for_human_review`</span> 就拒绝接收新反馈。
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">## 易错点
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">-</span> 误判为新任务:导致 task_key 重复、index.json 出现兄弟任务。
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> 跳过 <span style="color:#e6db74">`events.ndjson`</span> 的 <span style="color:#e6db74">`feedback_received`</span> 事件。
+</span></span></code></pre></div><p><strong>写法清单</strong>:</p>
+<ul>
+<li><strong>一个 scenario 一个目录</strong>,不要把多个例子塞同一个文件。</li>
+<li>输入和期望输出<strong>分开存</strong>,这样 Claude 一眼能区分&quot;读什么 / 产什么&quot;。</li>
+<li>期望输出尽量给<strong>完整文件内容</strong>,而不是 diff 片段(Claude 处理整文件比 patch 更稳)。</li>
+<li>在 <code>README.md</code> 顶部用表格列清单,方便 Claude 决定读哪个。</li>
+</ul>
+<h4 id="scripts--可执行脚本">
+  <code>scripts/</code> — 可执行脚本
+  <a class="anchor" href="#scripts--%e5%8f%af%e6%89%a7%e8%a1%8c%e8%84%9a%e6%9c%ac">#</a>
+</h4>
+<p><strong>它解决什么问题</strong>:有些操作(模板渲染、批量校验、生成 schema、自动同步)写成 deterministic 脚本比让 Claude 每次手写更可靠、更省 token。</p>
+<p><strong>触发机制</strong>:Claude 通过 <code>Bash</code> 工具显式调用,<strong>不会自动跑</strong>。<code>SKILL.md</code> 或 reference 里要写明&quot;在 X 阶段调用 <code>scripts/&lt;name&gt;.{sh,py}</code>&quot;。</p>
+<p><strong>目录结构推荐</strong>:</p>
+<pre tabindex="0"><code>scripts/
+├── README.md              # 索引:每个脚本干什么、输入/输出、退出码含义
+├── create-task-dir.sh     # 按 task_key 生成任务目录骨架
+├── validate-state.py      # 校验 state.json / events.ndjson 结构
+└── sync-index.sh          # 把任务变更回写到 .harness/tasks/index.json
+</code></pre><p><strong>脚本骨架模板</strong>(以 bash 为例):</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#75715e">#!/usr/bin/env bash
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e"># 名称: create-task-dir.sh</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># 用途: 按 task_key 在 .harness/tasks/ 下生成任务目录骨架</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># 输入:</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#   $1 - task_key,形如 YYYY-MM-DD/type/short-slug</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#   stdin (可选) - JSON {title, goal, context}</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># 输出:</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#   stdout - 创建的目录路径</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#   退出码 0=成功 / 2=参数错 / 3=目录已存在</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># 调用位置: 由 SKILL.md &#34;Start Or Resume&#34; 阶段在 planner 进入前调用</span>
+</span></span><span style="display:flex;"><span>set -euo pipefail
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>TASK_KEY<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">${</span>1:?missing task_key<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>
+</span></span><span style="display:flex;"><span>ROOT<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">${</span>CLAUDE_PROJECT_DIR<span style="color:#66d9ef">:-</span>.<span style="color:#e6db74">}</span><span style="color:#e6db74">/.harness/tasks/</span><span style="color:#e6db74">${</span>TASK_KEY<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">[[</span> -d <span style="color:#e6db74">&#34;</span>$ROOT<span style="color:#e6db74">&#34;</span> <span style="color:#f92672">]]</span> <span style="color:#f92672">&amp;&amp;</span> <span style="color:#f92672">{</span> echo <span style="color:#e6db74">&#34;exists: </span>$ROOT<span style="color:#e6db74">&#34;</span> &gt;&amp;2; exit 3; <span style="color:#f92672">}</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>mkdir -p <span style="color:#e6db74">&#34;</span>$ROOT<span style="color:#e6db74">/input&#34;</span> <span style="color:#e6db74">&#34;</span>$ROOT<span style="color:#e6db74">/snapshots&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># ...</span>
+</span></span><span style="display:flex;"><span>echo <span style="color:#e6db74">&#34;</span>$ROOT<span style="color:#e6db74">&#34;</span>
+</span></span></code></pre></div><p><strong>Claude Code 提供的环境变量</strong>(脚本里可直接用):</p>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CLAUDE_PROJECT_DIR</code></td>
+<td>项目根绝对路径</td>
+</tr>
+<tr>
+<td><code>CLAUDE_SKILL_DIR</code></td>
+<td>当前 skill 的绝对路径(脚本要读 <code>../references/*</code> 时用)</td>
+</tr>
+<tr>
+<td><code>CLAUDE_SESSION_ID</code></td>
+<td>会话 UUID</td>
+</tr>
+<tr>
+<td><code>CLAUDE_EFFORT</code></td>
+<td>当前推理强度</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>scripts/README.md</code> 模板</strong>:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-markdown" data-lang="markdown"><span style="display:flex;"><span># Scripts Index
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>| 脚本 | 用途 | 何时调用 | 输入 | 输出 / 副作用 |
+</span></span><span style="display:flex;"><span>|---|---|---|---|---|
+</span></span><span style="display:flex;"><span>| <span style="color:#e6db74">`create-task-dir.sh &lt;task_key&gt;`</span> | 生成任务目录骨架 | planner 进入前 | task_key | 创建 <span style="color:#e6db74">`.harness/tasks/&lt;key&gt;/...`</span> |
+</span></span><span style="display:flex;"><span>| <span style="color:#e6db74">`validate-state.py &lt;task-dir&gt;`</span> | 校验 state/events 结构 | 每次状态变化后 | task 目录路径 | 退出码 0/非 0 |
+</span></span><span style="display:flex;"><span>| <span style="color:#e6db74">`sync-index.sh`</span> | 把任务最新状态回写到 index.json | task 状态变化时 | 无 | 修改 <span style="color:#e6db74">`.harness/tasks/index.json`</span> |
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">## 跨平台注意
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">-</span> Windows + Git Bash: 使用 <span style="color:#e6db74">`/c/...`</span> 风格路径,避免反斜杠
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> 所有脚本必须 <span style="color:#e6db74">`set -euo pipefail`</span>,失败立即退出
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">-</span> 不允许脚本输出非 ASCII 控制字符干扰 Claude 解析
+</span></span></code></pre></div><p><strong>写法清单</strong>:</p>
+<ul>
+<li>每个脚本<strong>职责单一</strong>(一个动词)。</li>
+<li><strong>退出码语义化</strong>(0 成功 / 2 用法错 / 3 状态冲突),Claude 据此判断要不要重试或提问。</li>
+<li>输入/输出走 <strong>stdin/stdout/退出码</strong>,不要往 stderr 写正常输出。</li>
+<li>Windows 用户多时,优先 <code>bash</code> 脚本(MSYS / Git Bash)而非 PowerShell,跨平台一致。</li>
+<li>大型脚本拆 Python(有依赖管理) + 小工具用 shell。</li>
+</ul>
+<h4 id="agents--本项目自定的展示元信息">
+  <code>agents/</code> — 本项目自定的展示元信息
+  <a class="anchor" href="#agents--%e6%9c%ac%e9%a1%b9%e7%9b%ae%e8%87%aa%e5%ae%9a%e7%9a%84%e5%b1%95%e7%a4%ba%e5%85%83%e4%bf%a1%e6%81%af">#</a>
+</h4>
+<p><strong>官方约定?</strong> <strong>不是</strong>。Claude Code 没有&quot;在 skill 内部嵌套 agent 定义&quot;的机制,真正的 subagent 在 <code>./.claude/agents/&lt;name&gt;.md</code>(参见第 9.1 节)。</p>
+<p><strong>GoldenEyes 为什么这么用</strong>:把&quot;给不同 Agent CLI(Claude / Codex)看的 UI 文案&quot;打包到 skill 目录内,方便两端镜像同步。当前用法纯展示,Claude Code <strong>不会读取</strong>。</p>
+<p><strong>现状</strong>:</p>
+<pre tabindex="0"><code>.claude/skills/goldeneyes-harness-request/agents/
+└── claude.yaml
+
+.agents/skills/goldeneyes-harness-request/agents/
+└── openai.yaml
+</code></pre><p>两份 yaml 字段一致,只是 <code>default_prompt</code> 微调以适配不同 Agent CLI 的提示语气。</p>
+<p><strong><code>agents/&lt;vendor&gt;.yaml</code> 模板</strong>:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-yaml" data-lang="yaml"><span style="display:flex;"><span><span style="color:#f92672">interface</span>:
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">display_name</span>: <span style="color:#e6db74">&#34;&lt;面向人类的标题&gt;&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">short_description</span>: <span style="color:#e6db74">&#34;&lt;一句话,~50 字,展示在工具菜单&gt;&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">default_prompt</span>: <span style="color:#e6db74">&#34;&lt;用户没输入时的默认 prompt 文本&gt;&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#75715e"># 可选:</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">category</span>: <span style="color:#e6db74">&#34;harness | review | docs | ...&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">keywords</span>: [<span style="color:#e6db74">&#34;harness&#34;</span>, <span style="color:#e6db74">&#34;task-routing&#34;</span>, <span style="color:#ae81ff">...]</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">icon</span>: <span style="color:#e6db74">&#34;🛠&#34;</span>                <span style="color:#75715e"># 仅用于自家文档前端</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">hidden</span>: <span style="color:#66d9ef">false</span>
+</span></span></code></pre></div><p><strong>会被谁消费?</strong></p>
+<ul>
+<li>Claude Code / Codex CLI 都<strong>不会</strong>自动读它(目前)。</li>
+<li>仅供:<code>harness-project-bootstrap/</code> 等自家工具生成展示页;或团队内部前端从仓库扫 yaml 渲染 skill 库。</li>
+</ul>
+<p><strong>写法清单</strong>:</p>
+<ul>
+<li>字段保持两端一致;<code>default_prompt</code> 可针对 vendor 微调,但语义不能改。</li>
+<li><strong>不要往这里塞工作流规则</strong>——那是 references 的活。</li>
+<li>如果有一天要换成真正的 subagent,<strong>改去 <code>.claude/agents/&lt;name&gt;.md</code></strong>(官方支持),不要在这个 yaml 里塞 <code>system_prompt</code> 之类的字段假装是 subagent。</li>
+</ul>
+<h4 id="三种加载粒度对比">
+  三种&quot;加载粒度&quot;对比
+  <a class="anchor" href="#%e4%b8%89%e7%a7%8d%e5%8a%a0%e8%bd%bd%e7%b2%92%e5%ba%a6%e5%af%b9%e6%af%94">#</a>
+</h4>
+<table>
+<thead>
+<tr>
+<th>文件位置</th>
+<th>何时进入上下文</th>
+<th>context 成本</th>
+<th>适合放</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SKILL.md</code> 正文</td>
+<td>description 命中即全文注入</td>
+<td>高,每次命中扣一次</td>
+<td>阶段流程图、必读清单、触发关键词</td>
+</tr>
+<tr>
+<td><code>references/&lt;x&gt;.md</code></td>
+<td>Claude 显式 <code>Read</code></td>
+<td>中,按需</td>
+<td>协议、checklist、字段契约</td>
+</tr>
+<tr>
+<td><code>examples/&lt;scenario&gt;/</code></td>
+<td>Claude 显式 <code>Read</code></td>
+<td>中,按需</td>
+<td>输入/输出对照</td>
+</tr>
+<tr>
+<td><code>scripts/&lt;x&gt;.sh</code></td>
+<td>Claude 显式 <code>Bash</code> 调用</td>
+<td>几乎为零(输出短)</td>
+<td>deterministic 操作</td>
+</tr>
+<tr>
+<td><code>agents/&lt;vendor&gt;.yaml</code></td>
+<td>不进上下文</td>
+<td>零</td>
+<td>展示文案</td>
+</tr>
+</tbody>
+</table>
+<p><strong>经验法则</strong>:写规则前先想&quot;这条规则是每次命中都要,还是只在某阶段才用&quot;。前者放 <code>SKILL.md</code>,后者放 references。能写成脚本的,<strong>优先脚本</strong>。</p>
+<h3 id="harness--工程级事实数据">
+  <code>.harness/</code> — 工程级事实数据
+  <a class="anchor" href="#harness--%e5%b7%a5%e7%a8%8b%e7%ba%a7%e4%ba%8b%e5%ae%9e%e6%95%b0%e6%8d%ae">#</a>
+</h3>
+<h3 id="名称">
+  名称
+  <a class="anchor" href="#%e5%90%8d%e7%a7%b0">#</a>
+</h3>
+<p><strong>【本项目自定】</strong> <code>.harness/</code> 不是任何 Agent CLI 的硬约定,完全是 GoldenEyes 自家的设计。<code>CLAUDE.md</code> / <code>SKILL.md</code> 把它当成必读上下文,所以才被 Claude 反复加载。</p>
+<h3 id="文件分类">
+  文件分类
+  <a class="anchor" href="#%e6%96%87%e4%bb%b6%e5%88%86%e7%b1%bb">#</a>
+</h3>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>文件</th>
+<th>角色</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>项目身份</strong></td>
+<td><code>project-profile.yaml</code>、<code>manifest.json</code></td>
+<td>工程画像(语言、模块、原生测试命令)</td>
+</tr>
+<tr>
+<td><strong>环境</strong></td>
+<td><code>environment.yaml</code>、<code>workspace-map.yaml</code>、<code>runtime-topology.yaml</code></td>
+<td>启动方式、跨子仓命令图、master/manager/mounter/netfileserver/pyaiservice 拓扑</td>
+</tr>
+<tr>
+<td><strong>知识</strong></td>
+<td><code>glossary.yaml</code>、<code>known-issues.md</code>、<code>invariants.yaml</code>、<code>human-gates.yaml</code></td>
+<td>术语消歧、踩坑记录、不变量、人工闸门</td>
+</tr>
+<tr>
+<td><strong>任务流</strong></td>
+<td><code>current-task.json</code>、<code>tasks/index.json</code>、<code>tasks/&lt;date&gt;/&lt;type&gt;/&lt;slug&gt;/...</code></td>
+<td>跨会话任务持久化</td>
+</tr>
+<tr>
+<td><strong>引导</strong></td>
+<td><code>bootstrap-config.yaml</code>、<code>bootstrap-plan.yaml</code></td>
+<td>工程化引导记录</td>
+</tr>
+</tbody>
+</table>
+<h3 id="harnesscurrent-taskjson关键索引">
+  <code>.harness/current-task.json</code>(关键索引)
+  <a class="anchor" href="#harnesscurrent-taskjson%e5%85%b3%e9%94%ae%e7%b4%a2%e5%bc%95">#</a>
+</h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-json" data-lang="json"><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;schema_version&#34;</span>: <span style="color:#e6db74">&#34;1.0&#34;</span>,
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;task_key&#34;</span>: <span style="color:#e6db74">&#34;2026-04-27/feature/video-panel-redesign&#34;</span>,
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;title&#34;</span>: <span style="color:#e6db74">&#34;复刻视频取证工具页面&#34;</span>,
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;status&#34;</span>: <span style="color:#e6db74">&#34;ready_for_human_review&#34;</span>,
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;branch&#34;</span>: <span style="color:#e6db74">&#34;harness/feature/video-panel-redesign&#34;</span>,
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;updated_at&#34;</span>: <span style="color:#e6db74">&#34;2026-04-27T20:30:00+08:00&#34;</span>,
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;summary&#34;</span>: <span style="color:#e6db74">&#34;等待用户确认视觉还原程度&#34;</span>
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p>服务&quot;继续上一个任务&quot;语义。无活跃任务时各字段为 null。</p>
+<h3 id="harnesstasksindexjson任务总账">
+  <code>.harness/tasks/index.json</code>(任务总账)
+  <a class="anchor" href="#harnesstasksindexjson%e4%bb%bb%e5%8a%a1%e6%80%bb%e8%b4%a6">#</a>
+</h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-json" data-lang="json"><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;schema_version&#34;</span>: <span style="color:#e6db74">&#34;1.0&#34;</span>,
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;updated_at&#34;</span>: <span style="color:#e6db74">&#34;2026-04-27T20:30:00+08:00&#34;</span>,
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;tasks&#34;</span>: [
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;task_key&#34;</span>: <span style="color:#e6db74">&#34;2026-04-27/feature/video-panel-redesign&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;title&#34;</span>: <span style="color:#e6db74">&#34;复刻视频取证工具页面&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;type&#34;</span>: <span style="color:#e6db74">&#34;feature&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;slug&#34;</span>: <span style="color:#e6db74">&#34;video-panel-redesign&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;status&#34;</span>: <span style="color:#e6db74">&#34;ready_for_human_review&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;branch&#34;</span>: <span style="color:#e6db74">&#34;harness/feature/video-panel-redesign&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;created_at&#34;</span>: <span style="color:#e6db74">&#34;2026-04-27T20:00:00+08:00&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;updated_at&#34;</span>: <span style="color:#e6db74">&#34;2026-04-27T20:30:00+08:00&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;keywords&#34;</span>: [<span style="color:#e6db74">&#34;视频取证&#34;</span>, <span style="color:#e6db74">&#34;页面复刻&#34;</span>, <span style="color:#e6db74">&#34;AI识别&#34;</span>],
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;task_path&#34;</span>: <span style="color:#e6db74">&#34;.harness/tasks/2026-04-27/feature/video-panel-redesign&#34;</span>
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>  ]
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><h3 id="harnesstasksyyyy-mm-ddtypeshort-slug任务工作目录">
+  <code>.harness/tasks/&lt;YYYY-MM-DD&gt;/&lt;type&gt;/&lt;short-slug&gt;/</code>(任务工作目录)
+  <a class="anchor" href="#harnesstasksyyyy-mm-ddtypeshort-slug%e4%bb%bb%e5%8a%a1%e5%b7%a5%e4%bd%9c%e7%9b%ae%e5%bd%95">#</a>
+</h3>
+<p>每个正式任务的&quot;工作目录&quot;。骨架(详见 <code>task-file-contract.md</code>):</p>
+<pre tabindex="0"><code>input/requirement.md             # 用户原始需求
+task-package.yaml                # 任务总信息(下面有详细字段)
+problem-decomposition.md         # 问题拆解
+research-notes.md                # (条件)调研笔记
+functional-test-plan.md          # (条件)功能点测试计划
+runtime-test-plan.md             # (条件)运行时测试计划
+interaction-test-plan.yaml       # (条件)交互测试计划
+acceptance-criteria.md           # 验收标准(机器/行为/人工三段)
+exec-plan.md                     # 执行计划
+decision-log.md                  # 决策记录
+handoff.md                       # 阶段交接
+code-review-report.md            # 代码评审报告
+verification-report.md           # 验证报告
+doc-sync-report.md               # 文档同步报告
+trace.md                         # 追踪
+summary.md                       # 短摘要(给前端读)
+state.json                       # 机器可读状态(主入口)
+events.ndjson                    # 追加式事件流
+agents.json                      # 5 个角色公开状态
+artifacts.json                   # 任务产物清单
+validations.json                 # 机器验证/运行时检查/交互检查/人工验收
+</code></pre><p>视觉任务再加 <code>visual-spec.md</code>、<code>visual-checklist.md</code>、<code>visual-review.md</code>、<code>visual-defects.md</code>、<code>snapshots/</code>。</p>
+<h3 id="task-packageyaml-关键字段">
+  <code>task-package.yaml</code> 关键字段
+  <a class="anchor" href="#task-packageyaml-%e5%85%b3%e9%94%ae%e5%ad%97%e6%ae%b5">#</a>
+</h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-yaml" data-lang="yaml"><span style="display:flex;"><span><span style="color:#f92672">task_key</span>: <span style="color:#e6db74">&#34;2026-04-24/feature/short-title&#34;</span>        <span style="color:#75715e"># 任务唯一键 = 目录路径</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">parent_task</span>: <span style="color:#66d9ef">null</span>                                  <span style="color:#75715e"># 父任务 task_key</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">related_tasks</span>: []                                  <span style="color:#75715e"># 相关任务列表</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">route_reason</span>: <span style="color:#e6db74">&#34;new_request&#34;</span>                        <span style="color:#75715e"># 路由原因</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">branch</span>: <span style="color:#e6db74">&#34;harness/feature/short-title&#34;</span>              <span style="color:#75715e"># 任务分支名</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">created_at</span>: <span style="color:#e6db74">&#34;2026-04-24&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">title</span>: <span style="color:#e6db74">&#34;一句话标题&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">status</span>: <span style="color:#e6db74">&#34;planned&#34;</span>                                  <span style="color:#75715e"># 见下方状态机</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">goal</span>: <span style="color:#e6db74">&#34;本任务要达成的用户可见结果&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">context</span>: <span style="color:#e6db74">&#34;需求背景...&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">constraints</span>: [<span style="color:#e6db74">&#34;遵守 AGENTS.md 与 ARCHITECTURE.md&#34;</span>]
+</span></span><span style="display:flex;"><span><span style="color:#f92672">done_when</span>: [<span style="color:#e6db74">&#34;...&#34;</span>]                                 <span style="color:#75715e"># 验收完成条件</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">read_first</span>: [<span style="color:#e6db74">&#34;AGENTS.md&#34;</span>, <span style="color:#e6db74">&#34;ARCHITECTURE.md&#34;</span>, <span style="color:#ae81ff">...] </span> <span style="color:#75715e"># 任务级必读清单</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">verification_commands</span>: [<span style="color:#e6db74">&#34;go vet ./...&#34;</span>, <span style="color:#ae81ff">...]</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">git_strategy</span>:
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">branch</span>: <span style="color:#e6db74">&#34;harness/feature/short-title&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">create_or_switch_before_coding</span>: <span style="color:#66d9ef">true</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">affiliated_subrepo_branch_policy</span>: <span style="color:#e6db74">&#34;无 .harness 的附属子仓库使用同名任务分支&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">commit_policy</span>: <span style="color:#e6db74">&#34;模块闭环、风险边界或约 300-500 行变更量时提交&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">push_policy</span>: <span style="color:#e6db74">&#34;不自动 push&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">related_project_edit_scope</span>:
+</span></span><span style="display:flex;"><span>  - <span style="color:#f92672">path</span>: <span style="color:#e6db74">&#34;../shared-lib&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">harness_status</span>: <span style="color:#e6db74">&#34;absent&#34;</span>          <span style="color:#75715e"># absent | present | unknown</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">write_policy</span>: <span style="color:#e6db74">&#34;allowed_by_default&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">branch</span>: <span style="color:#e6db74">&#34;harness/feature/short-title&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">assumptions</span>: []
+</span></span></code></pre></div><h3 id="任务状态机本项目自定">
+  任务状态机(本项目自定)
+  <a class="anchor" href="#%e4%bb%bb%e5%8a%a1%e7%8a%b6%e6%80%81%e6%9c%ba%e6%9c%ac%e9%a1%b9%e7%9b%ae%e8%87%aa%e5%ae%9a">#</a>
+</h3>
+<p><code>state.json.status</code> 取值序列(节选):</p>
+<pre tabindex="0"><code>planned
+  → needs_clarification | blocked_on_decision      # 不确定性闸门
+  → coding
+  → needs_code_review
+    → code_review_failed → coding                  # 评审打回
+  → needs_verification
+    → verification_failed → coding                 # 验证失败
+  → needs_visual_verification                      # 视觉任务专用
+  → ready_for_human_review
+  → accepted | cancelled
+</code></pre><hr>
+<h3 id="本项目未使用但官方支持">
+  本项目未使用但官方支持
+  <a class="anchor" href="#%e6%9c%ac%e9%a1%b9%e7%9b%ae%e6%9c%aa%e4%bd%bf%e7%94%a8%e4%bd%86%e5%ae%98%e6%96%b9%e6%94%af%e6%8c%81">#</a>
+</h3>
+<table>
+<thead>
+<tr>
+<th>文件/目录</th>
+<th>名称固定?</th>
+<th>格式</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CLAUDE.local.md</code></td>
+<td>✅</td>
+<td>markdown</td>
+<td>项目级个人约定(gitignore)</td>
+</tr>
+<tr>
+<td><code>~/.claude/CLAUDE.md</code></td>
+<td>✅</td>
+<td>markdown</td>
+<td>用户级跨项目约定</td>
+</tr>
+<tr>
+<td><code>.claude/settings.json</code></td>
+<td>✅</td>
+<td>JSON</td>
+<td>团队共享配置(committed)</td>
+</tr>
+<tr>
+<td><code>~/.claude/settings.json</code></td>
+<td>✅</td>
+<td>JSON</td>
+<td>用户级配置</td>
+</tr>
+<tr>
+<td><code>.claude/agents/&lt;x&gt;.md</code></td>
+<td>目录✅ / 文件名 = subagent 名</td>
+<td>YAML+md</td>
+<td>子 agent 定义</td>
+</tr>
+<tr>
+<td><code>.claude/hooks/hooks.json</code></td>
+<td>✅</td>
+<td>JSON</td>
+<td>hooks 配置(也可写在 settings.json)</td>
+</tr>
+<tr>
+<td><code>.claude/rules/&lt;x&gt;.md</code></td>
+<td>目录✅ / 文件名自选</td>
+<td>YAML+md</td>
+<td>条件加载的规则(按 paths glob 触发)</td>
+</tr>
+<tr>
+<td><code>.claude/output-styles/&lt;x&gt;.md</code></td>
+<td>目录✅</td>
+<td>markdown 模板</td>
+<td>输出格式模板</td>
+</tr>
+<tr>
+<td><code>.claude/statusline.sh</code></td>
+<td>❌ 路径自选</td>
+<td>shell</td>
+<td>自定义状态栏脚本</td>
+</tr>
+<tr>
+<td><code>.mcp.json</code></td>
+<td>✅</td>
+<td>JSON</td>
+<td>MCP 服务器(项目级)</td>
+</tr>
+<tr>
+<td><code>~/.claude.json</code></td>
+<td>✅</td>
+<td>JSON</td>
+<td>MCP 服务器(用户级)</td>
+</tr>
+<tr>
+<td><code>.lsp.json</code></td>
+<td>✅</td>
+<td>JSON</td>
+<td>LSP 服务器配置</td>
+</tr>
+<tr>
+<td><code>.claude/monitors/monitors.json</code></td>
+<td>✅</td>
+<td>JSON</td>
+<td>后台监视器</td>
+</tr>
+<tr>
+<td><code>.claude-plugin/plugin.json</code></td>
+<td>✅</td>
+<td>JSON</td>
+<td>插件清单</td>
+</tr>
+<tr>
+<td><code>.claudeignore</code></td>
+<td>✅</td>
+<td>gitignore 风格</td>
+<td>排除 Claude 不该读的文件</td>
+</tr>
+<tr>
+<td><code>.claude/keybindings.json</code></td>
+<td>✅</td>
+<td>JSON</td>
+<td>自定义快捷键(用户级)</td>
+</tr>
+<tr>
+<td><code>.claude/projects/&lt;key&gt;/</code></td>
+<td>✅</td>
+<td>自动</td>
+<td>项目元数据 / 会话缓存</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="一次会话如何串起来">
+  一次会话如何串起来
+  <a class="anchor" href="#%e4%b8%80%e6%ac%a1%e4%bc%9a%e8%af%9d%e5%a6%82%e4%bd%95%e4%b8%b2%e8%b5%b7%e6%9d%a5">#</a>
+</h2>
+<pre tabindex="0"><code>[Claude Code 启动]
+  └── 自动加载 ./CLAUDE.md(注入会话顶部)
+  └── 自动扫描 .claude/skills/*/SKILL.md frontmatter
+
+[用户输入需求]
+  ├── 如果用 /goldeneyes-harness &lt;文本&gt;
+  │     → 走 .claude/commands/goldeneyes-harness.md
+  └── 如果用自然语言
+        → Claude 看 SKILL.md description 命中
+        → 自动加载 .claude/skills/goldeneyes-harness-request/SKILL.md
+
+[skill 内部流程,按 SKILL.md &#34;Start Or Resume&#34; 段]
+  1. 读 .harness/current-task.json 与 tasks/index.json,按 references/task-routing.md 路由
+  2. 必读 22 个文件:ARCHITECTURE.md + .harness/* + 任务目录文件
+  3. planner: 写 task-package.yaml / problem-decomposition.md / acceptance-criteria.md / 等
+  4. coder: 切到 harness/&lt;type&gt;/&lt;short-slug&gt; 分支后实现
+  5. code_reviewer: 写 code-review-report.md;blocking 项不通过则回 coder
+  6. verifier: 跑 go test/vet 等必跑传感器,前端任务用 MCP Playwright
+  7. 同步 state.json / events.ndjson / agents.json / artifacts.json / validations.json / summary.md
+  8. 最终交付总结(做了什么 / 为什么 / 验证 / 残余风险 / 下个会话先读什么)
+
+[全程触发的横切机制]
+  - settings.local.json 控制 Bash/Read 是否要弹窗
+  - AskUserQuestion 收集结构化决策(写入 decision-log.md)
+  - TaskCreate/TaskUpdate 跟踪本会话步骤(与 .harness/tasks 是两层概念)
+  - EnterPlanMode 在大改前与用户对齐 plan
+</code></pre><hr>
+</article>
+ 
+      
+
+      <footer class="book-footer">
+        
+  <div class="flex flex-wrap justify-between">
+
+
+
+
+
+</div>
+
+
+
+  <script>(function(){function e(e){const t=window.getSelection(),n=document.createRange();n.selectNodeContents(e),t.removeAllRanges(),t.addRange(n)}document.querySelectorAll("pre code").forEach(t=>{t.addEventListener("click",function(){if(window.getSelection().toString())return;e(t.parentElement),navigator.clipboard&&navigator.clipboard.writeText(t.parentElement.textContent)})})})()</script>
+
+
+ 
+        
+      </footer>
+
+      
+  
+  <div class="book-comments">
+
+</div>
+  
+ 
+
+      <label for="menu-control" class="hidden book-menu-overlay"></label>
+    </div>
+
+    
+    <aside class="book-toc">
+      <div class="book-toc-content">
+        
+  
+<nav id="TableOfContents">
+  <ul>
+    <li>
+      <ul>
+        <li><a href="#项目里-claude-相关文件全景">项目里 Claude 相关文件全景</a></li>
+        <li><a href="#claudemd项目规约官方约定"><code>CLAUDE.md</code>：项目规约（<strong>官方约定</strong>）</a></li>
+        <li><a href="#agentsmd"><code>AGENTS.md</code></a></li>
+        <li><a href="#architecturemd--架构速查非官方"><code>ARCHITECTURE.md</code> — 架构速查（非官方）</a>
+          <ul>
+            <li><a href="#它的作用">它的作用</a></li>
+          </ul>
+        </li>
+        <li><a href="#claude"><code>.claude</code></a>
+          <ul>
+            <li><a href="#settingslocaljson--本机权限白名单"><code>settings.local.json</code> — 本机权限白名单</a></li>
+            <li><a href="#claudecommandsnamemd--slash-command"><code>.claude/commands/&lt;name&gt;.md</code> — Slash Command</a></li>
+            <li><a href="#claudeskillsnameskillmd--项目级-skill"><code>.claude/skills/&lt;name&gt;/SKILL.md</code> — 项目级 Skill</a></li>
+            <li><a href="#harness--工程级事实数据"><code>.harness/</code> — 工程级事实数据</a></li>
+            <li><a href="#名称">名称</a></li>
+            <li><a href="#文件分类">文件分类</a></li>
+            <li><a href="#harnesscurrent-taskjson关键索引"><code>.harness/current-task.json</code>(关键索引)</a></li>
+            <li><a href="#harnesstasksindexjson任务总账"><code>.harness/tasks/index.json</code>(任务总账)</a></li>
+            <li><a href="#harnesstasksyyyy-mm-ddtypeshort-slug任务工作目录"><code>.harness/tasks/&lt;YYYY-MM-DD&gt;/&lt;type&gt;/&lt;short-slug&gt;/</code>(任务工作目录)</a></li>
+            <li><a href="#task-packageyaml-关键字段"><code>task-package.yaml</code> 关键字段</a></li>
+            <li><a href="#任务状态机本项目自定">任务状态机(本项目自定)</a></li>
+            <li><a href="#本项目未使用但官方支持">本项目未使用但官方支持</a></li>
+          </ul>
+        </li>
+        <li><a href="#一次会话如何串起来">一次会话如何串起来</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+
+
+ 
+      </div>
+    </aside>
+    
+  </main>
+
+  
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+

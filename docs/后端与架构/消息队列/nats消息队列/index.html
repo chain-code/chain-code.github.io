@@ -1,0 +1,5340 @@
+<!DOCTYPE html>
+<html lang="zh-cn" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="第一部分 · 快速上手 # 1. NATS 是什么 # NATS 是一个轻量、高性能的连接技术（connective technology），为分布式系统统一处理「寻址、发现、消息交换」。一句话：让发消息的人和收消息的人彻底解耦——生产者只把消息发到某个主题（subject），完全不关心谁在收、有几个在收。
+标志性特点：基于主题寻址而非 IP:端口（天然 M:N、位置无关）、默认安全（TLS &#43; 账户隔离 &#43; JWT）、JetStream 内建持久化/KV/对象存储。
+中间件 底层模型 一句话 NATS 主题路由 &#43; JetStream 日志存储 云原生时代的轻量连接层 Kafka 分区日志 大数据流水线首选，但偏重 RabbitMQ Exchange→Queue（AMQP，Erlang） 路由灵活的传统企业消息 2. 安装 # 2.1 Docker（最快） # # -js 开启 JetStream；4222=客户端端口，8222=监控端口 docker run --name nats -p 4222:4222 -p 8222:8222 nats:latest -js # 持久化到宿主机（重启不丢 JetStream 数据） docker run --name nats -p 4222:4222 -p 8222:8222 \ -v /data/nats:/data nats:latest -js -sd /data 启动后浏览器开 http://localhost:8222 看监控页。">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#343a40">
+<meta name="color-scheme" content="light dark"><meta property="og:title" content="NATS消息队列" />
+<meta property="og:description" content="第一部分 · 快速上手 # 1. NATS 是什么 # NATS 是一个轻量、高性能的连接技术（connective technology），为分布式系统统一处理「寻址、发现、消息交换」。一句话：让发消息的人和收消息的人彻底解耦——生产者只把消息发到某个主题（subject），完全不关心谁在收、有几个在收。
+标志性特点：基于主题寻址而非 IP:端口（天然 M:N、位置无关）、默认安全（TLS &#43; 账户隔离 &#43; JWT）、JetStream 内建持久化/KV/对象存储。
+中间件 底层模型 一句话 NATS 主题路由 &#43; JetStream 日志存储 云原生时代的轻量连接层 Kafka 分区日志 大数据流水线首选，但偏重 RabbitMQ Exchange→Queue（AMQP，Erlang） 路由灵活的传统企业消息 2. 安装 # 2.1 Docker（最快） # # -js 开启 JetStream；4222=客户端端口，8222=监控端口 docker run --name nats -p 4222:4222 -p 8222:8222 nats:latest -js # 持久化到宿主机（重启不丢 JetStream 数据） docker run --name nats -p 4222:4222 -p 8222:8222 \ -v /data/nats:/data nats:latest -js -sd /data 启动后浏览器开 http://localhost:8222 看监控页。" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://chain-code.github.io/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%B6%88%E6%81%AF%E9%98%9F%E5%88%97/nats%E6%B6%88%E6%81%AF%E9%98%9F%E5%88%97/" /><meta property="article:section" content="docs" />
+
+
+<title>NATS消息队列 | Soulmate</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/favicon.png" >
+<link rel="stylesheet" href="/book.min.f8de3645fe00591b41524aee174e19edd98a22255a2930a0cdc82a94835ba387.css" integrity="sha256-&#43;N42Rf4AWRtBUkruF04Z7dmKIiVaKTCgzcgqlINbo4c=" crossorigin="anonymous">
+  <script defer src="/flexsearch.min.js"></script>
+  <script defer src="/en.search.min.9894200e33a0a93d2af6254dc561cb07c10757b39840774a8eba2434712d8feb.js" integrity="sha256-mJQgDjOgqT0q9iVNxWHLB8EHV7OYQHdKjrokNHEtj&#43;s=" crossorigin="anonymous"></script>
+<!--
+Made with Book Theme
+https://github.com/alex-shpak/hugo-book
+-->
+  
+</head>
+<body dir="ltr">
+  <input type="checkbox" class="hidden toggle" id="menu-control" />
+  <input type="checkbox" class="hidden toggle" id="toc-control" />
+  <main class="container flex">
+    <aside class="book-menu">
+      <div class="book-menu-content">
+        
+  <nav>
+<h2 class="book-brand">
+  <a class="flex align-center" href="/"><img src="/logo.png" alt="Logo" /><span>Soulmate</span>
+  </a>
+</h2>
+
+
+<div class="book-search">
+  <input type="text" id="book-search-input" placeholder="Search" aria-label="Search" maxlength="64" data-hotkeys="s/" />
+  <div class="book-search-spinner hidden"></div>
+  <ul id="book-search-results"></ul>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+
+
+  
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-074eed0fb8c6f9d99dfeff898388792f" class="toggle"  />
+    <label for="section-074eed0fb8c6f9d99dfeff898388792f" class="flex justify-between">
+      <a role="button" class="">计算机基础</a>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>操作系统</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E5%9F%BA%E7%A1%80/" class="">操作系统基础</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E7%89%9B%E5%AE%A2%E5%85%AB%E8%82%A1/" class="">牛客八股</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E9%97%AE%E9%A2%98%E6%80%BB%E7%BB%93&#43;%E7%AD%94%E6%A1%88/" class="">问题总结&#43;答案</a>
+  
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>计算机网络</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/localhost%E4%B8%8E127.0.0.1/" class="">localhost与127.0.0.1</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" class="">计算机网络基础</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>数据结构与算法</span>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>LeetCode刷题</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/leetcode%E5%88%B7%E9%A2%98/2021-10-14-golang%E5%8A%9B%E6%89%A3%E5%88%B7%E9%A2%98%E4%B8%80/" class="">golang力扣刷题（一）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/leetcode%E5%88%B7%E9%A2%98/%E6%AF%8F%E6%97%A5%E4%B8%80%E9%A2%98%E4%B8%80/" class="">每日一题（一）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/leetcode%E5%88%B7%E9%A2%98/%E7%BC%96%E7%A8%8B%E9%A2%98/" class="">编程题</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/leetcode%E5%88%B7%E9%A2%98/2021-11-04-golang%E5%8A%9B%E6%89%A3%E5%88%B7%E9%A2%98%E4%BA%8C/" class="">golang力扣刷题（二）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/leetcode%E5%88%B7%E9%A2%98/%E5%BF%85%E5%88%B7top101/" class="">必刷top101</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>算法总结</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/%E7%AE%97%E6%B3%95%E6%80%BB%E7%BB%93/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84-go/" class="">数据结构-go</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/%E7%AE%97%E6%B3%95%E6%80%BB%E7%BB%93/%E5%B8%83%E9%9A%86%E8%BF%87%E6%BB%A4%E5%99%A8/" class="">布隆过滤器</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/%E7%AE%97%E6%B3%95%E6%80%BB%E7%BB%93/%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/" class="">算法基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/%E7%AE%97%E6%B3%95%E6%80%BB%E7%BB%93/2021-10-28-leetcode%E7%AE%97%E6%B3%95%E6%80%BB%E7%BB%93/" class="">LeetCode算法总结</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>文件解析与逆向</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%96%87%E4%BB%B6%E8%A7%A3%E6%9E%90%E4%B8%8E%E9%80%86%E5%90%91/mp4%E6%A0%BC%E5%BC%8F%E5%88%86%E6%9E%90/" class="">MP4格式分析</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%96%87%E4%BB%B6%E8%A7%A3%E6%9E%90%E4%B8%8E%E9%80%86%E5%90%91/%E6%9F%90%E8%A1%8C%E8%BD%A6%E8%AE%B0%E5%BD%95%E4%BB%AA%E8%A7%A3%E6%9E%90/" class="">某行车记录仪解析</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-a01330b7fdf6ac9265b5aa8ddaeb4445" class="toggle"  />
+    <label for="section-a01330b7fdf6ac9265b5aa8ddaeb4445" class="flex justify-between">
+      <a role="button" class="">编程语言</a>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>Go</span>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>基础</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/2021-04-07-go%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80%E4%B8%80/" class="">go语言基础（一）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/channel/" class="">Channel</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/go-%E4%B8%AD%E4%BD%BF%E7%94%A8-sync.pool-%E6%97%B6%E5%8F%AF%E8%83%BD%E9%81%87%E5%88%B0%E7%9A%84%E9%99%B7%E9%98%B1/" class="">Go 中使用 sync.Pool 时可能遇到的陷阱</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/golangci-lint/" class="">golangci-lint</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/golang%E6%8E%A7%E6%B5%81/" class="">Golang控流</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/golang%E9%99%90%E6%B5%81%E5%AE%9E%E8%B7%B5/" class="">golang限流实践</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/go%E6%B3%9B%E5%9E%8B%E4%BB%8B%E7%BB%8D/" class="">go泛型介绍</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/g%E7%9A%84%E4%BD%BF%E7%94%A8/" class="">g的使用</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/panic/" class="">panic</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/pprof/" class="">pprof</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/protobuf/" class="">ProtoBuf</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/url/" class="">URL</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E5%8C%85%E7%AE%A1%E7%90%86/" class="">包管理</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E5%8D%95%E5%85%83%E6%B5%8B%E8%AF%95/" class="">单元测试</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/io.copy/" class="">奇怪的io.copy</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E5%B8%B8%E7%94%A8%E4%B8%9A%E5%8A%A1%E4%BB%A3%E7%A0%81/" class="">常用业务代码</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E7%9B%91%E5%90%AC%E6%96%87%E4%BB%B6%E5%A4%B9%E6%96%B0%E5%A2%9E%E6%96%87%E4%BB%B6/" class="">监听文件夹新增文件</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/go%E9%81%BF%E5%9D%91%E6%8C%87%E5%8D%97/" class="">Go避坑指南</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/2021-10-26-go%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80%E4%BA%8C/" class="">go语言基础（二）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/go%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80%E4%B8%89/" class="">go语言基础（三）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/2021-12-20-benchmark%E6%B5%8B%E8%AF%95/" class="">benchmark测试</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/go%E5%AE%89%E5%85%A8%E6%8C%87%E5%8D%97/" class="">Go安全指南</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/json%E5%BA%8F%E5%88%97%E5%8C%96/" class="">Json序列化</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E4%BD%BF%E7%94%A8ollvm%E6%B7%B7%E6%B7%86hello-world/" class="">使用 Ollvm混淆 Hello World</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E7%BB%8F%E9%AA%8C%E5%88%86%E4%BA%AB%E5%90%88%E9%9B%86/" class="">经验分享合集</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/goland%E5%B8%B8%E7%94%A8%E6%8A%80%E5%B7%A7/" class="">Goland常用技巧</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>高阶</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E9%AB%98%E9%98%B6-%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80/" class="">Go高阶-语言基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E5%86%85%E5%AD%98%E5%AF%B9%E9%BD%90/" class="">Go内存对齐</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/%E5%B9%B6%E5%8F%91%E7%BC%96%E7%A8%8B/" class="">并发编程</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E9%AB%98%E9%98%B6-%E8%AF%AD%E8%A8%80%E7%B1%BB%E5%BA%93/" class="">Go高阶 语言类库</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96/" class="">go性能优化</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E9%AB%98%E9%98%B6-%E9%AB%98%E7%BA%A7%E7%89%B9%E6%80%A7/" class="">Go高阶 高级特性</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/%E6%98%93%E9%94%99%E7%BB%86%E8%8A%82/" class="">易错细节</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E8%AF%AD%E8%A8%80%E5%BA%95%E5%B1%82%E5%9F%BA%E7%A1%80/" class="">go语言底层基础</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>标准库</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/cron/" class="">cron</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/flag/" class="">Flag</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/atomic/" class="">Atomic</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/os/" class="">Os</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/strconv/" class="">Strconv</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/sort/" class="">Sort</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/strings/" class="">Strings</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/reflect/" class="">Reflect</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/context/" class="">context</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/filepath/" class="">filepath</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/math/" class="">math</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/time/" class="">Time</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/sync/" class="">Sync</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>第三方库</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93/resty/" class="">resty</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93/diskqueue/" class="">diskqueue</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93/gofpdf/" class="">gofpdf</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>面试题</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%9D%A2%E8%AF%95%E9%A2%98/%E9%9D%A2%E8%A7%86%E9%A2%98%E6%80%BB%E7%BB%93%E4%B8%80/" class="">面视题总结（一）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%9D%A2%E8%AF%95%E9%A2%98/%E9%9D%A2%E8%A7%86%E9%A2%98%E6%80%BB%E7%BB%93%E4%BA%8C/" class="">面视题总结（二）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%9D%A2%E8%AF%95%E9%A2%98/%E9%9D%A2%E8%AF%95%E9%9B%86%E9%94%A6/" class="">面试集锦</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>Python</span>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>基础</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/python%E5%86%85%E5%AD%98%E6%B3%84%E6%BC%8F%E6%8E%92%E6%9F%A5%E6%96%B9%E6%B3%95/" class="">python内存泄漏排查方法</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/python%E5%9F%BA%E7%A1%80/" class="">python基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/python%E5%AE%89%E8%A3%85/" class="">python安装</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/venv%E8%99%9A%E6%8B%9F%E7%8E%AF%E5%A2%83/" class="">venv虚拟环境</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/%E5%BC%80%E5%8F%91%E5%AE%9E%E4%BE%8B/" class="">开发实例</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/%E6%97%A5%E5%B8%B8%E5%B0%8F%E8%84%9A%E6%9C%AC/" class="">日常小脚本</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>标准库</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/argparse/" class="">argparse</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/collections/" class="">collections</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/detetime/" class="">datetime</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/decord/" class="">Decord</a>
+  
+
+        </li>
+      
+    
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/uvicorn/" class="">uvicorn</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/%E6%AD%A3%E5%88%99%E8%A1%A8%E8%BE%BE%E5%BC%8F/" class="">正则表达式</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>C&amp;C&#43;&#43;</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/c&#43;&#43;%E9%83%A8%E7%BD%B2paddleocr/" class="">C&#43;&#43;部署PaddleOCR</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/cgo/" class="">CGo</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/cgo%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98%E8%A7%A3%E5%86%B3/" class="">CGO遇到的问题解决</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/libewf%E5%BA%93%E7%BC%96%E8%AF%91/" class="">libewf库编译</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/%E4%B8%9A%E5%8A%A1%E4%BB%A3%E7%A0%81/" class="">业务代码</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/%E5%9C%A8cgo%E4%B8%AD%E9%9B%86%E6%88%90%E5%92%8C%E8%B0%83%E7%94%A8dll%E6%96%87%E4%BB%B6/" class="">在CGO中集成和调用DLL文件</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>前端</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/restfulapi/" class="">Restful API</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/vite&#43;vue%E5%BF%AB%E9%80%9F%E6%90%AD%E5%BB%BA%E9%A1%B9%E7%9B%AE/" class="">Vite&#43;Vue快速搭建项目</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/vue3/" class="">Vue3</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/vue%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA/" class="">Vue环境搭建</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/websocket/" class="">Web Socket</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/webstorm-debug/" class="">WebStorm-debug</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-b31e631947361bcc6bd542af782f5419" class="toggle"  />
+    <label for="section-b31e631947361bcc6bd542af782f5419" class="flex justify-between">
+      <a role="button" class="">数据库</a>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>关系型</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/mysql%E7%9B%B8%E5%85%B3%E9%97%AE%E9%A2%982/" class="">MySql相关问题2</a>
+  
+
+        </li>
+      
+    
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80-%E7%89%9B%E5%AE%A2/" class="">数据库基础-牛客</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/" class="">数据库基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/mysql%E7%9B%B8%E5%85%B3%E9%97%AE%E9%A2%981/" class="">MySql相关问题1</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/mysql%E9%94%81%E7%9B%B8%E5%85%B3%E6%80%BB%E7%BB%93/" class="">MySql锁相关总结</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/fts/" class="">fts</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/sqlite/" class="">Sqlite</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/2021-04-20-mysql%E5%9F%BA%E7%A1%80%E6%80%BB%E7%BB%93/" class="">MySql基础总结</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/mac%E8%BF%9E%E6%8E%A5%E6%95%B0%E6%8D%AE%E5%BA%93%E6%89%80%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98/" class="">Mac连接数据库所遇到的问题</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/sqlite%E6%95%B0%E6%8D%AE%E5%BA%93%E6%8F%92%E5%85%A5%E4%BC%98%E5%8C%96/" class="">Sqlite数据库插入优化</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>NoSQL</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/mongodb%E5%AE%89%E8%A3%85/" class="">Mongodb安装</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/redis%E9%9D%A2%E8%AF%95%E9%A2%98%E6%80%BB%E7%BB%932/" class="">Redis面试题总结2</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/2022-03-21-redis%E9%9B%86%E7%BE%A4%E6%90%AD%E5%BB%BA/" class="">Redis集群搭建</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/2022-03-20-redis%E5%9F%BA%E7%A1%80/" class="">Redis基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/2021-05-02-redis%E9%9D%A2%E8%AF%95%E6%80%BB%E7%BB%93/" class="">redis面试总结</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>向量数据库</span>
+  
+
+          
+  <ul>
+    
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>图数据库</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%9B%BE%E6%95%B0%E6%8D%AE%E5%BA%93/kuzu/" class="">kuzu</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%9B%BE%E6%95%B0%E6%8D%AE%E5%BA%93/neo4j/" class="">Neo4j</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>数据库基础</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/%E5%88%86%E5%BA%93%E5%88%86%E8%A1%A8/" class="">分库分表</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E5%BA%93%E8%A7%84%E8%8C%83%E5%8C%96/" class="">数据库规范化</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E5%BA%93%E8%AE%BE%E8%AE%A1/" class="">数据库设计</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/xorm/" class="">Xorm</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/gorm/" class="">Gorm</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/%E5%B8%B8%E8%A7%81%E6%95%B0%E6%8D%AE%E5%BA%93%E7%9A%84%E5%A4%87%E4%BB%BD%E4%B8%8E%E6%81%A2%E5%A4%8D/" class="">常见数据库的备份与恢复</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-20a918af67717636f20ffe753cafeb6b" class="toggle" checked />
+    <label for="section-20a918af67717636f20ffe753cafeb6b" class="flex justify-between">
+      <a role="button" class="">后端与架构</a>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>架构基础</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/" class="">系统架构基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E6%95%B4%E4%BD%93%E6%9E%B6%E6%9E%84-ai%E7%BB%84%E4%BB%B6%E4%B8%8Emcp/" class="">demo架构</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E6%9E%B6%E6%9E%84%E6%80%BB%E8%A7%88/" class="">架构总览</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E9%9B%B6%E6%8B%B7%E8%B4%9Dzero-copy%E4%B8%8E-mmap-%E5%86%85%E5%AD%98%E6%98%A0%E5%B0%84/" class="">零拷贝（Zero-Copy）与 mmap 内存映射</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E5%BA%94%E7%94%A8%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E/" class="">项目使用</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>Web框架</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/gin%E5%8F%82%E6%95%B0%E7%BB%91%E5%AE%9A/" class="">Gin参数绑定</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/jwtcookie-%E4%B8%8E-session/" class="">JWT、Cookie 与 Session</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/swagger/" class="">Swagger</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/%E5%8A%A8%E6%80%81%E8%B7%AF%E7%94%B1%E4%B8%8E%E9%9D%99%E6%80%81%E8%B7%AF%E7%94%B1/" class="">动态路由与静态路由</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/gin%E6%A1%86%E6%9E%B6/" class="">gin框架</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/%E6%B5%81%E5%BC%8F%E6%95%B0%E6%8D%AE/" class="">流式数据</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/%E7%BE%A4%E8%81%8A%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1/" class="">群聊系统设计</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/beego%E6%A1%86%E6%9E%B6/" class="">Beego框架</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>微服务</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/consul/" class="">consul</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/grpc/" class="">Grpc</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/grpc%E6%8B%A6%E6%88%AA%E5%99%A8retry/" class="">grpc拦截器retry</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/kratos/" class="">kratos</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/traefik/" class="">traefik</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/%E5%BE%AE%E6%9C%8D%E5%8A%A1/" class="">微服务</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>消息队列</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%B6%88%E6%81%AF%E9%98%9F%E5%88%97/nats%E6%B6%88%E6%81%AF%E9%98%9F%E5%88%97/" class="active">NATS消息队列</a>
+  
+
+        </li>
+      
+    
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>分布式</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%88%86%E5%B8%83%E5%BC%8F/elasticsearch%E9%9D%A2%E8%AF%95%E9%A2%98/" class="">Elastic Search面试题</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%88%86%E5%B8%83%E5%BC%8F/%E5%88%86%E5%B8%83%E5%BC%8F%E9%9D%A2%E8%AF%95%E9%A2%98/" class="">分布式面试题</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%88%86%E5%B8%83%E5%BC%8F/%E5%9C%BA%E6%99%AF%E9%A2%98/" class="">场景题</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%88%86%E5%B8%83%E5%BC%8F/%E9%AB%98%E5%B9%B6%E5%8F%91%E9%AB%98%E5%8F%AF%E7%94%A8/" class="">高并发高可用</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>设计模式</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/%E5%88%9B%E5%BB%BA%E5%9E%8B%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/" class="">创建型设计模式</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/%E7%BB%93%E6%9E%84%E5%9E%8B%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/" class="">结构型设计模式</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/%E8%A1%8C%E4%B8%BA%E5%9E%8B%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/" class="">行为型设计模式</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F%E6%89%A9%E5%B1%95/" class="">设计模式扩展</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-8ba21bf2e3c2a65f2391a20e1fdc273a" class="toggle"  />
+    <label for="section-8ba21bf2e3c2a65f2391a20e1fdc273a" class="flex justify-between">
+      <a role="button" class="">人工智能</a>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>基础理论</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA/%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86/" class="">基础知识</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA/%E5%9F%BA%E7%A1%80%E9%97%AE%E9%A2%98/" class="">基础问题</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA/ai%E7%9F%A5%E8%AF%86%E6%99%AE%E5%8F%8A/" class="">Ai知识普及</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>计算机视觉</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/ocr%E8%AF%86%E5%88%AB/" class="">Ocr识别</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/reid%E6%95%B0%E6%8D%AE%E9%9B%86/" class="">Reid数据集</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/reid%E8%A1%8C%E4%BA%BA%E9%87%8D%E8%AF%86%E5%88%AB/" class="">Reid行人重识别</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/tracker%E7%9B%AE%E6%A0%87%E8%BF%BD%E8%B8%AA/" class="">tracker目标追踪</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/yolo-world/" class="">yolo-world</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/yolo%E5%BA%95%E5%B1%82%E5%8E%9F%E7%90%86/" class="">yolo底层原理</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/yolo%E6%95%B0%E6%8D%AE%E9%9B%86/" class="">yolo数据集</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/%E4%BA%BA%E8%84%B8%E8%AF%86%E5%88%AB/" class="">人脸识别</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/%E5%9B%BE%E5%83%8F%E5%A2%9E%E5%BC%BA%E4%BB%8B%E7%BB%8D/" class="">图像增强介绍</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/%E5%9B%BE%E5%83%8F%E8%B6%85%E5%88%86%E5%8E%9F%E7%90%86/" class="">图像超分原理</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/%E8%A7%86%E9%A2%91%E8%B6%85%E5%88%86/" class="">视频超分</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/yolov8%E5%BF%AB%E9%80%9F%E4%B8%8A%E6%89%8B&#43;%E5%AE%9E%E8%B7%B5/" class="">Yolov8快速上手 实践</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>生成式AI</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/agent-skills/" class="">agent skills</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/agent%E7%BB%8F%E5%85%B8%E8%8C%83%E5%BC%8F%E6%9E%84%E5%BB%BA/" class="">Agent经典范式构建</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/mcp%E6%9C%8D%E5%8A%A1/" class="">MCP服务</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/qwen-embedding%E6%A8%A1%E5%9E%8B/" class="">qwen-embedding模型</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/qwen2.5-vl%E6%BA%90%E7%A0%81%E9%83%A8%E7%BD%B2/" class="">Qwen2.5-vl源码部署</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/skills/" class="">skills</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/xinference%E5%9F%BA%E7%A1%80/" class="">Xinference基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/%E5%90%91%E9%87%8F%E5%85%A5%E5%BA%93%E6%B5%81%E7%A8%8B/" class="">向量入库</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/%E5%88%A9%E7%94%A8dspy%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90prompt/" class="">利用 Dspy自动生成 Prompt</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>AI编程工具</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/claude/" class="">claude</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/cursor%E7%BB%AD%E6%9D%AF/" class="">cursor续杯</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/trae%E4%BD%BF%E7%94%A8%E5%BF%83%E5%BE%97%E5%88%86%E4%BA%AB/" class="">Trae使用心得分享</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/%E5%80%9F%E5%8A%A9ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7%E4%BB%8E%E9%9B%B6%E6%9E%84%E5%BB%BA%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%A7%86%E5%8C%96%E5%B9%B3%E5%8F%B0%E5%A4%8D%E7%9B%98-/" class="">借助AI编程工具从零构建数据可视化平台复盘</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/%E9%A1%B9%E7%9B%AE%E6%94%B6%E8%97%8F/" class="">项目收藏</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>框架与部署</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E6%A1%86%E6%9E%B6%E4%B8%8E%E9%83%A8%E7%BD%B2/opencv_cuda%E7%BC%96%E8%AF%91/" class="">Opencv Cuda编译</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E6%A1%86%E6%9E%B6%E4%B8%8E%E9%83%A8%E7%BD%B2/pytorch%E9%A3%9F%E8%B0%B1/" class="">pytorch食谱</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E6%A1%86%E6%9E%B6%E4%B8%8E%E9%83%A8%E7%BD%B2/%E5%8D%8E%E4%B8%BA%E6%98%87%E8%85%BE910b%E9%80%82%E9%85%8D%E8%AE%B0%E5%BD%95/" class="">华为昇腾910B适配记录</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E6%A1%86%E6%9E%B6%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%9B%B8%E5%85%B3%E5%B7%A5%E5%85%B7%E5%BA%93/" class="">相关工具库</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-5ee6dbeeb93d5d07b824c3368271f046" class="toggle"  />
+    <label for="section-5ee6dbeeb93d5d07b824c3368271f046" class="flex justify-between">
+      <a role="button" class="">区块链</a>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>Fabric</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2022-02-25-fabric%E7%9B%B8%E5%85%B3%E6%9C%BA%E5%88%B6%E4%B8%8E%E5%8E%9F%E7%90%86/" class="">fabric相关机制与原理</a>
+  
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>环境测试</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/fabric%E7%BD%91%E7%BB%9C%E4%B8%AD%E7%9A%84%E6%8A%A5%E9%94%99%E4%B8%80/" class="">fabric网络中的报错（一）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-03-22-fabric%E7%BD%91%E7%BB%9C%E4%B8%AD%E7%9A%84%E6%8A%A5%E9%94%99%E4%BA%8C/" class="">fabric网络中的报错（二）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-03-24-fabric%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA/" class="">fabric环境搭建</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-03-25-fabric-solo%E8%8A%82%E7%82%B9%E6%B5%8B%E8%AF%95/" class="">solo节点测试</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-03-25-fabric%E5%A4%9A%E6%9C%BA%E6%90%AD%E5%BB%BA/" class="">fabric多机搭建</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-12-20-%E9%83%A8%E7%BD%B2tape%E6%B5%8B%E8%AF%95/" class="">部署tape测试</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-05-01-%E6%89%8B%E5%8A%A8%E7%94%9F%E6%88%90ca%E8%AF%81%E4%B9%A6%E6%90%AD%E5%BB%BAfabric%E7%BD%91%E7%BB%9C/" class="">手动生成ca证书搭建fabric网络</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-03-18-centos%E5%AE%89%E8%A3%85fabric1.2/" class="">centos安装fabric1.2</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>配置文件</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/2021-05-01-cryptogen%E7%94%9F%E6%88%90%E7%9A%84%E8%AF%81%E4%B9%A6%E8%AF%A6%E8%A7%A3/" class="">cryptogen生成的证书详解</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/2021-03-30-config-yaml%E6%96%87%E4%BB%B6%E8%AF%A6%E8%A7%A3/" class="">config.yaml文件详解</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/2021-03-30-docker-compose-yaml%E6%96%87%E4%BB%B6%E8%AF%A6%E8%A7%A3/" class="">docker-compose.yaml文件详解</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/2021-03-29-configtx-yaml%E6%96%87%E4%BB%B6%E8%AF%A6%E8%A7%A3/" class="">configtx.yaml文件详解</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/2021-03-29-crypto-config-yaml%E6%96%87%E4%BB%B6%E8%AF%A6%E8%A7%A3/" class="">crypto-config.yaml文件详解</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-05-10-%E6%99%BA%E8%83%BD%E5%90%88%E7%BA%A6/" class="">智能合约</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-05-08-fabric-sdk-go%E8%AF%A6%E8%A7%A3/" class="">fabric-sdk-go详解</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-04-15-fabric-ca%E8%AF%A6%E8%A7%A3/" class="">fabric-ca详解</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2022-04-14-%E5%8D%87%E7%BA%A7%E9%93%BE%E7%A0%81/" class="">升级链码</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2022-03-25-%E5%8C%BA%E5%9D%97%E9%93%BE%E7%BD%91%E7%BB%9C%E6%B7%BB%E5%8A%A0%E7%BB%84%E7%BB%87/" class="">区块链网络添加组织</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-05-02-fabric%E6%B5%8F%E8%A7%88%E5%99%A8%E6%90%AD%E5%BB%BA/" class="">fabric浏览器搭建</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-04-17-%E5%A6%82%E4%BD%95%E5%9C%A8%E5%B7%B2%E6%9C%89%E7%BB%84%E7%BB%87%E4%B8%AD%E5%A2%9E%E5%8A%A0%E8%8A%82%E7%82%B9/" class="">如何在已有组织中增加节点</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-04-15-fabric1.4%E5%A4%9A%E9%80%9A%E9%81%93%E5%AE%9E%E9%AA%8C/" class="">Fabric1.4多通道实验</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>IPFS</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/ipfs/2021-12-05-go-ipfs-api/" class="">go-ipfs-api</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/ipfs/2021-07-12-ipfs-webui%E5%8F%AF%E8%A7%86%E5%8C%96%E5%B7%A5%E5%85%B7%E6%90%AD%E5%BB%BA/" class="">ipfs-webui可视化工具搭建</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/ipfs/2021-07-08-ipfs%E5%9F%BA%E6%9C%AC%E5%8E%9F%E7%90%86%E4%B8%80/" class="">IPFS基本原理（一）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/ipfs/2021-06-02-ipfs%E7%A7%81%E6%9C%89%E7%BD%91%E7%BB%9C%E6%90%AD%E5%BB%BA/" class="">IPFS私有网络搭建</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>共识算法</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95/%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/" class="">共识算法基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95/2022-03-26-raft%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95/" class="">Raft共识算法</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>密码学</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E5%AF%86%E7%A0%81%E5%AD%A6/2022-08-15-%E5%8C%BA%E5%9D%97%E9%93%BE%E5%AE%89%E5%85%A8%E5%9F%BA%E7%A1%80/" class="">区块链安全基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E5%AF%86%E7%A0%81%E5%AD%A6/2021-04-12-%E6%A4%AD%E5%9C%86%E6%9B%B2%E7%BA%BF%E5%8A%A0%E5%AF%86/" class="">椭圆曲线加密</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E5%AF%86%E7%A0%81%E5%AD%A6/2021-03-04-%E5%AF%86%E7%A0%81%E5%AD%A6%E5%9F%BA%E7%A1%80/" class="">密码学基础</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>比特币</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E6%AF%94%E7%89%B9%E5%B8%81/2022-02-25-%E6%AF%94%E7%89%B9%E5%B8%81%E7%9B%B8%E5%85%B3%E6%9C%BA%E5%88%B6%E4%B8%8E%E5%8E%9F%E7%90%86/" class="">比特币相关机制与原理</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-ec5b53d2dfc55170b156aa6e887421d7" class="toggle"  />
+    <label for="section-ec5b53d2dfc55170b156aa6e887421d7" class="flex justify-between">
+      <a role="button" class="">运维与部署</a>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>Docker</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/docker/docker%E5%9F%BA%E7%A1%80/" class="">Docker基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/docker/docker%E9%97%AE%E9%A2%98/" class="">Docker问题</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/docker/dockerfile/" class="">Dockerfile</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/docker/2021-04-30-docker%E5%B8%B8%E7%94%A8%E7%9F%A5%E8%AF%86%E6%80%BB%E7%BB%93/" class="">docker常用知识总结</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>Linux</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/linux/linux%E9%97%AE%E9%A2%98%E6%80%BB%E7%BB%93/" class="">Linux问题总结</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/linux/%E9%85%8D%E7%BD%AEkylinv10/" class="">配置 Kylin V10</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/linux/linux%E5%9F%BA%E7%A1%80/" class="">Linux基础</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>网络运维</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/v2ray%E8%AE%B0%E5%BD%95/" class="">V2ray记录</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/%E6%8C%82%E8%BD%BD-windows-%E5%85%B1%E4%BA%AB%E7%9B%AE%E5%BD%95%E5%88%B0-linux/" class="">挂载 Windows 共享目录到 Linux</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/%E8%8E%B7%E5%8F%96%E5%86%85%E7%BD%91%E6%B4%BB%E8%B7%83ip/" class="">获取内网活跃IP</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/%E9%80%9A%E8%BF%87%E5%AD%90%E7%BD%91%E6%8E%A9%E7%A0%81%E8%AE%A1%E7%AE%97ip%E5%9C%B0%E5%9D%80%E8%8C%83%E5%9B%B4/" class="">通过子网掩码计算IP地址范围</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/%E8%99%9A%E6%8B%9F%E7%BB%84%E7%BD%91/" class="">虚拟组网</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E6%90%AD%E5%BB%BA%E8%87%AA%E5%B7%B1%E6%B5%81%E5%AA%92%E4%BD%93%E5%BA%93/" class="">搭建自己流媒体库</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-478fdbd2c8c17df0d1fd295cdc3b3dc3" class="toggle"  />
+    <label for="section-478fdbd2c8c17df0d1fd295cdc3b3dc3" class="flex justify-between">
+      <a role="button" class="">工具与效率</a>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>开发工具</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/crontab%E4%BD%BF%E7%94%A8/" class="">crontab使用</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/goland%E8%BF%9C%E7%A8%8B%E8%B0%83%E8%AF%95linux%E4%BB%A3%E7%A0%81/" class="">Goland远程调试Linux代码</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/schtasks%E4%BD%BF%E7%94%A8/" class="">schtask使用</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/vim%E7%BC%96%E7%A8%8B%E5%B8%B8%E7%94%A8%E5%BF%AB%E6%8D%B7%E9%94%AE/" class="">Vim编程常用快捷键</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/%E5%90%8C%E6%97%B6%E4%BD%BF%E7%94%A8github%E5%92%8Cgitlab/" class="">同时使用github和gitlab</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/git%E5%9F%BA%E7%A1%80/" class="">Git基础</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>博客搭建</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%8D%9A%E5%AE%A2%E6%90%AD%E5%BB%BA/2022-08-27-%E4%B8%AA%E4%BA%BA%E5%8D%9A%E5%AE%A2%E6%90%AD%E5%BB%BAhugo/" class="">个人博客搭建Hugo</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%8D%9A%E5%AE%A2%E6%90%AD%E5%BB%BA/%E4%B8%AA%E4%BA%BA%E5%8D%9A%E5%AE%A2%E6%90%AD%E5%BB%BAhexo/" class="">个人博客搭建Hexo</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>工程规范</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%B7%A5%E7%A8%8B%E8%A7%84%E8%8C%83/%E4%BB%A3%E7%A0%81%E6%95%B4%E6%B4%81%E4%B9%8B%E9%81%93/" class="">代码整洁之道</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%B7%A5%E7%A8%8B%E8%A7%84%E8%8C%83/%E4%BB%A3%E7%A0%81%E6%B3%A8%E9%87%8A/" class="">代码注释</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <a href="/docs/%E5%BC%80%E6%BA%90%E9%A1%B9%E7%9B%AE%E6%94%B6%E8%97%8F/" class="">开源项目收藏</a>
+  
+
+          
+  <ul>
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</nav>
+
+
+
+
+  <script>(function(){var e=document.querySelector("aside .book-menu-content");addEventListener("beforeunload",function(){localStorage.setItem("menu.scrollTop",e.scrollTop)}),e.scrollTop=localStorage.getItem("menu.scrollTop")})()</script>
+
+
+ 
+      </div>
+    </aside>
+
+    <div class="book-page">
+      <header class="book-header">
+        
+  <div class="flex align-center justify-between">
+  <label for="menu-control">
+    <img src="/svg/menu.svg" class="book-icon" alt="Menu" />
+  </label>
+
+  <strong>NATS消息队列</strong>
+
+  <label for="toc-control">
+    
+    <img src="/svg/toc.svg" class="book-icon" alt="Table of Contents" />
+    
+  </label>
+</div>
+
+
+  
+  <aside class="hidden clearfix">
+    
+  
+<nav id="TableOfContents">
+  <ul>
+    <li><a href="#第一部分--快速上手">第一部分 · 快速上手</a>
+      <ul>
+        <li><a href="#1-nats-是什么">1. NATS 是什么</a></li>
+        <li><a href="#2-安装">2. 安装</a>
+          <ul>
+            <li><a href="#21-docker最快">2.1 Docker（最快）</a></li>
+            <li><a href="#22-二进制--包管理器">2.2 二进制 / 包管理器</a></li>
+            <li><a href="#23-公共测试服务器">2.3 公共测试服务器</a></li>
+          </ul>
+        </li>
+        <li><a href="#3-用-cli-先跑通不写代码">3. 用 CLI 先跑通（不写代码）</a></li>
+        <li><a href="#4-go-客户端core-nats">4. Go 客户端：Core NATS</a></li>
+        <li><a href="#5-go-客户端jetstream持久化">5. Go 客户端：JetStream（持久化）</a></li>
+      </ul>
+    </li>
+    <li><a href="#第二部分--核心模块原理">第二部分 · 核心模块原理</a>
+      <ul>
+        <li><a href="#6-主题寻址与-interest-路由">6. 主题寻址与 interest 路由</a>
+          <ul>
+            <li><a href="#61-subject主题-消息的逻辑地址">6.1 Subject（主题）= 消息的逻辑地址</a></li>
+            <li><a href="#62-interest-based-路由服务端怎么决定投给谁">6.2 interest-based 路由：服务端怎么决定投给谁</a></li>
+          </ul>
+        </li>
+        <li><a href="#7-简单的文本线协议">7. 简单的文本线协议</a></li>
+        <li><a href="#8-通信与交互模式">8. 通信与交互模式</a>
+          <ul>
+            <li><a href="#81-core-nats-的三种基本模式">8.1 Core NATS 的三种基本模式</a></li>
+            <li><a href="#82-请求应答的扩展scatter-gather一问多答">8.2 请求/应答的扩展：Scatter-Gather（一问多答）</a></li>
+            <li><a href="#83-请求应答的框架化servicesmicro">8.3 请求/应答的框架化：Services（micro）</a></li>
+            <li><a href="#84-jetstream-高层模式持久化之上">8.4 JetStream 高层模式（持久化之上）</a></li>
+          </ul>
+        </li>
+        <li><a href="#9-core-nats-vs-jetstream">9. Core NATS vs JetStream</a></li>
+        <li><a href="#10-jetstream-内部原理">10. JetStream 内部原理</a>
+          <ul>
+            <li><a href="#101-stream-与-consumer">10.1 Stream 与 Consumer</a></li>
+            <li><a href="#102-存储与高可用">10.2 存储与高可用</a></li>
+            <li><a href="#103-保留策略消息何时删">10.3 保留策略（消息何时删）</a></li>
+            <li><a href="#104-消费者类型--确认机制">10.4 消费者类型 &amp; 确认机制</a></li>
+            <li><a href="#105-投递语义与去重">10.5 投递语义与去重</a></li>
+            <li><a href="#106-派生能力">10.6 派生能力</a></li>
+          </ul>
+        </li>
+        <li><a href="#11-集群与拓扑">11. 集群与拓扑</a></li>
+        <li><a href="#12-安全">12. 安全</a></li>
+      </ul>
+    </li>
+    <li><a href="#第三部分--十大核心问题nats-vs-rabbitmq">第三部分 · 十大核心问题：NATS vs RabbitMQ</a>
+      <ul>
+        <li><a href="#13-先理解两者的底层模型差异理解后面全部问题的钥匙">13. 先理解两者的底层模型差异（理解后面全部问题的钥匙）</a></li>
+        <li><a href="#14-如何解决消息积压瞬时--长期">14. 如何解决消息积压（瞬时 &amp; 长期）</a></li>
+        <li><a href="#15-如何解决消息乱序导致的业务问题">15. 如何解决「消息乱序导致的业务问题」</a></li>
+        <li><a href="#16-如何保证消息顺序性">16. 如何保证消息顺序性</a></li>
+        <li><a href="#17-如何保证消息不丢失生产broker消费-三段都要保">17. 如何保证消息不丢失（生产→Broker→消费 三段都要保）</a></li>
+        <li><a href="#18-如何做消息分发">18. 如何做消息分发</a></li>
+        <li><a href="#19-如何防止重复消费">19. 如何防止重复消费</a></li>
+        <li><a href="#20-如何实现事务消息原理是什么">20. 如何实现事务消息，原理是什么</a></li>
+        <li><a href="#21-如何实现延迟消息">21. 如何实现延迟消息</a></li>
+        <li><a href="#22-如果消息丢失了可能的原因">22. 如果消息丢失了，可能的原因</a></li>
+        <li><a href="#23-如果消息被重复消费了可能的原因">23. 如果消息被重复消费了，可能的原因</a></li>
+        <li><a href="#小结">小结</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+
+
+
+  </aside>
+  
+ 
+      </header>
+
+      
+      
+  <article class="markdown"><hr>
+<h1 id="第一部分--快速上手">
+  第一部分 · 快速上手
+  <a class="anchor" href="#%e7%ac%ac%e4%b8%80%e9%83%a8%e5%88%86--%e5%bf%ab%e9%80%9f%e4%b8%8a%e6%89%8b">#</a>
+</h1>
+<h2 id="1-nats-是什么">
+  1. NATS 是什么
+  <a class="anchor" href="#1-nats-%e6%98%af%e4%bb%80%e4%b9%88">#</a>
+</h2>
+<p>NATS 是一个<strong>轻量、高性能的连接技术（connective technology）</strong>，为分布式系统统一处理「寻址、发现、消息交换」。一句话：让发消息的人和收消息的人彻底解耦——生产者只把消息发到某个<strong>主题（subject）</strong>，完全不关心谁在收、有几个在收。</p>
+<p>标志性特点：<strong>基于主题寻址而非 IP:端口</strong>（天然 M:N、位置无关）、<strong>默认安全</strong>（TLS + 账户隔离 + JWT）、<strong>JetStream 内建持久化/KV/对象存储</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>中间件</th>
+<th>底层模型</th>
+<th>一句话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>NATS</strong></td>
+<td>主题路由 + JetStream 日志存储</td>
+<td>云原生时代的轻量连接层</td>
+</tr>
+<tr>
+<td>Kafka</td>
+<td>分区日志</td>
+<td>大数据流水线首选，但偏重</td>
+</tr>
+<tr>
+<td>RabbitMQ</td>
+<td>Exchange→Queue（AMQP，Erlang）</td>
+<td>路由灵活的传统企业消息</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-安装">
+  2. 安装
+  <a class="anchor" href="#2-%e5%ae%89%e8%a3%85">#</a>
+</h2>
+<h3 id="21-docker最快">
+  2.1 Docker（最快）
+  <a class="anchor" href="#21-docker%e6%9c%80%e5%bf%ab">#</a>
+</h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#75715e"># -js 开启 JetStream；4222=客户端端口，8222=监控端口</span>
+</span></span><span style="display:flex;"><span>docker run --name nats -p 4222:4222 -p 8222:8222 nats:latest -js
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># 持久化到宿主机（重启不丢 JetStream 数据）</span>
+</span></span><span style="display:flex;"><span>docker run --name nats -p 4222:4222 -p 8222:8222 <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  -v /data/nats:/data nats:latest -js -sd /data
+</span></span></code></pre></div><p>启动后浏览器开 <code>http://localhost:8222</code> 看监控页。</p>
+<h3 id="22-二进制--包管理器">
+  2.2 二进制 / 包管理器
+  <a class="anchor" href="#22-%e4%ba%8c%e8%bf%9b%e5%88%b6--%e5%8c%85%e7%ae%a1%e7%90%86%e5%99%a8">#</a>
+</h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>brew install nats-server <span style="color:#f92672">&amp;&amp;</span> nats-server -js     <span style="color:#75715e"># macOS</span>
+</span></span><span style="display:flex;"><span>nats-server -js -m <span style="color:#ae81ff">8222</span>                          <span style="color:#75715e"># Linux：下载 release 解压，-m 开监控端口</span>
+</span></span></code></pre></div><h3 id="23-公共测试服务器">
+  2.3 公共测试服务器
+  <a class="anchor" href="#23-%e5%85%ac%e5%85%b1%e6%b5%8b%e8%af%95%e6%9c%8d%e5%8a%a1%e5%99%a8">#</a>
+</h3>
+<p>不想装也能玩：官方 <code>nats://demo.nats.io:4222</code> 直接连即可练手。</p>
+<h2 id="3-用-cli-先跑通不写代码">
+  3. 用 CLI 先跑通（不写代码）
+  <a class="anchor" href="#3-%e7%94%a8-cli-%e5%85%88%e8%b7%91%e9%80%9a%e4%b8%8d%e5%86%99%e4%bb%a3%e7%a0%81">#</a>
+</h2>
+<p>官方 <code>nats</code> CLI 是学习和排障利器。开<strong>两个终端</strong>：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>brew install nats-io/nats-tools/nats        <span style="color:#75715e"># 或下载 release</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># 终端 A：订阅          # 终端 B：发布</span>
+</span></span><span style="display:flex;"><span>nats sub <span style="color:#e6db74">&#34;orders.&gt;&#34;</span>     nats pub orders.new <span style="color:#e6db74">&#34;hello&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># 终端 A 立刻收到：[#1] Received on &#34;orders.new&#34;: hello</span>
+</span></span></code></pre></div><p>请求/应答、队列组、JetStream：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>nats reply <span style="color:#e6db74">&#34;svc.time&#34;</span> --command<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;date&#34;</span>      <span style="color:#75715e"># 起应答服务</span>
+</span></span><span style="display:flex;"><span>nats request <span style="color:#e6db74">&#34;svc.time&#34;</span> <span style="color:#e6db74">&#34;&#34;</span>                  <span style="color:#75715e"># 发请求拿回复</span>
+</span></span><span style="display:flex;"><span>nats sub <span style="color:#e6db74">&#34;tasks&#34;</span> --queue workers            <span style="color:#75715e"># 多开几个体验组内分摊</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>nats stream add ORDERS --subjects <span style="color:#e6db74">&#34;orders.&gt;&#34;</span>   <span style="color:#75715e"># 建流</span>
+</span></span><span style="display:flex;"><span>nats consumer add ORDERS proc                  <span style="color:#75715e"># 建消费者</span>
+</span></span><span style="display:flex;"><span>nats stream info ORDERS                         <span style="color:#75715e"># 看条数/存储水位/消费者</span>
+</span></span></code></pre></div><h2 id="4-go-客户端core-nats">
+  4. Go 客户端：Core NATS
+  <a class="anchor" href="#4-go-%e5%ae%a2%e6%88%b7%e7%ab%afcore-nats">#</a>
+</h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>go get github.com/nats-io/nats.go
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#f92672">package</span> <span style="color:#a6e22e">main</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> (
+</span></span><span style="display:flex;"><span>	<span style="color:#e6db74">&#34;fmt&#34;</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#e6db74">&#34;time&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>	<span style="color:#e6db74">&#34;github.com/nats-io/nats.go&#34;</span>
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">func</span> <span style="color:#a6e22e">main</span>() {
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">nc</span>, <span style="color:#a6e22e">err</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">nats</span>.<span style="color:#a6e22e">Connect</span>(<span style="color:#e6db74">&#34;nats://localhost:4222&#34;</span>,
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">nats</span>.<span style="color:#a6e22e">MaxReconnects</span>(<span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>), <span style="color:#a6e22e">nats</span>.<span style="color:#a6e22e">ReconnectWait</span>(<span style="color:#ae81ff">2</span><span style="color:#f92672">*</span><span style="color:#a6e22e">time</span>.<span style="color:#a6e22e">Second</span>)) <span style="color:#75715e">// 无限重连
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">if</span> <span style="color:#a6e22e">err</span> <span style="color:#f92672">!=</span> <span style="color:#66d9ef">nil</span> {
+</span></span><span style="display:flex;"><span>		panic(<span style="color:#a6e22e">err</span>)
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">defer</span> <span style="color:#a6e22e">nc</span>.<span style="color:#a6e22e">Drain</span>() <span style="color:#75715e">// 优雅关闭：处理完缓冲再断开
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">nc</span>.<span style="color:#a6e22e">Subscribe</span>(<span style="color:#e6db74">&#34;orders.*&#34;</span>, <span style="color:#66d9ef">func</span>(<span style="color:#a6e22e">m</span> <span style="color:#f92672">*</span><span style="color:#a6e22e">nats</span>.<span style="color:#a6e22e">Msg</span>) { <span style="color:#75715e">// 普通订阅：都收
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">fmt</span>.<span style="color:#a6e22e">Printf</span>(<span style="color:#e6db74">&#34;收到 %s: %s\n&#34;</span>, <span style="color:#a6e22e">m</span>.<span style="color:#a6e22e">Subject</span>, <span style="color:#a6e22e">m</span>.<span style="color:#a6e22e">Data</span>)
+</span></span><span style="display:flex;"><span>	})
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">nc</span>.<span style="color:#a6e22e">QueueSubscribe</span>(<span style="color:#e6db74">&#34;tasks&#34;</span>, <span style="color:#e6db74">&#34;workers&#34;</span>, <span style="color:#66d9ef">func</span>(<span style="color:#a6e22e">m</span> <span style="color:#f92672">*</span><span style="color:#a6e22e">nats</span>.<span style="color:#a6e22e">Msg</span>) { <span style="color:#75715e">// 队列组：组内一个收
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">fmt</span>.<span style="color:#a6e22e">Printf</span>(<span style="color:#e6db74">&#34;本实例处理: %s\n&#34;</span>, <span style="color:#a6e22e">m</span>.<span style="color:#a6e22e">Data</span>)
+</span></span><span style="display:flex;"><span>	})
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">nc</span>.<span style="color:#a6e22e">Publish</span>(<span style="color:#e6db74">&#34;orders.new&#34;</span>, []byte(<span style="color:#e6db74">&#34;hello&#34;</span>))
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">if</span> <span style="color:#a6e22e">reply</span>, <span style="color:#a6e22e">err</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">nc</span>.<span style="color:#a6e22e">Request</span>(<span style="color:#e6db74">&#34;svc.time&#34;</span>, <span style="color:#66d9ef">nil</span>, <span style="color:#a6e22e">time</span>.<span style="color:#a6e22e">Second</span>); <span style="color:#a6e22e">err</span> <span style="color:#f92672">==</span> <span style="color:#66d9ef">nil</span> { <span style="color:#75715e">// 请求/应答
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">fmt</span>.<span style="color:#a6e22e">Println</span>(<span style="color:#e6db74">&#34;应答:&#34;</span>, string(<span style="color:#a6e22e">reply</span>.<span style="color:#a6e22e">Data</span>))
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">nc</span>.<span style="color:#a6e22e">Flush</span>()
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">time</span>.<span style="color:#a6e22e">Sleep</span>(<span style="color:#a6e22e">time</span>.<span style="color:#a6e22e">Second</span>)
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><h2 id="5-go-客户端jetstream持久化">
+  5. Go 客户端：JetStream（持久化）
+  <a class="anchor" href="#5-go-%e5%ae%a2%e6%88%b7%e7%ab%afjetstream%e6%8c%81%e4%b9%85%e5%8c%96">#</a>
+</h2>
+<p>用现代 <code>jetstream</code> 子包（以 <strong>pull 消费者</strong>为主，官方当前推荐）：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#f92672">import</span> <span style="color:#e6db74">&#34;github.com/nats-io/nats.go/jetstream&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">ctx</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">context</span>.<span style="color:#a6e22e">Background</span>()
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">js</span>, <span style="color:#a6e22e">_</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">jetstream</span>.<span style="color:#a6e22e">New</span>(<span style="color:#a6e22e">nc</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 建/更新流：声明收哪些主题、怎么存、留多久
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#a6e22e">stream</span>, <span style="color:#a6e22e">_</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">js</span>.<span style="color:#a6e22e">CreateOrUpdateStream</span>(<span style="color:#a6e22e">ctx</span>, <span style="color:#a6e22e">jetstream</span>.<span style="color:#a6e22e">StreamConfig</span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">Name</span>:      <span style="color:#e6db74">&#34;ORDERS&#34;</span>,
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">Subjects</span>:  []<span style="color:#66d9ef">string</span>{<span style="color:#e6db74">&#34;orders.&gt;&#34;</span>},
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">Retention</span>: <span style="color:#a6e22e">jetstream</span>.<span style="color:#a6e22e">LimitsPolicy</span>,
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">Storage</span>:   <span style="color:#a6e22e">jetstream</span>.<span style="color:#a6e22e">FileStorage</span>,    <span style="color:#75715e">// 落盘
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">MaxAge</span>:    <span style="color:#ae81ff">7</span> <span style="color:#f92672">*</span> <span style="color:#ae81ff">24</span> <span style="color:#f92672">*</span> <span style="color:#a6e22e">time</span>.<span style="color:#a6e22e">Hour</span>,
+</span></span><span style="display:flex;"><span>})
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 发布：等服务端 ack（已落盘）；MsgID 启用发布去重
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#a6e22e">ack</span>, <span style="color:#a6e22e">_</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">js</span>.<span style="color:#a6e22e">Publish</span>(<span style="color:#a6e22e">ctx</span>, <span style="color:#e6db74">&#34;orders.new&#34;</span>, []byte(<span style="color:#e6db74">&#34;o1&#34;</span>), <span style="color:#a6e22e">jetstream</span>.<span style="color:#a6e22e">WithMsgID</span>(<span style="color:#e6db74">&#34;order-1001&#34;</span>))
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">fmt</span>.<span style="color:#a6e22e">Println</span>(<span style="color:#e6db74">&#34;已持久化 seq =&#34;</span>, <span style="color:#a6e22e">ack</span>.<span style="color:#a6e22e">Sequence</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 持久消费者 + 消费
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#a6e22e">cons</span>, <span style="color:#a6e22e">_</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">stream</span>.<span style="color:#a6e22e">CreateOrUpdateConsumer</span>(<span style="color:#a6e22e">ctx</span>, <span style="color:#a6e22e">jetstream</span>.<span style="color:#a6e22e">ConsumerConfig</span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">Durable</span>:       <span style="color:#e6db74">&#34;processor&#34;</span>,                 <span style="color:#75715e">// 多实例共享此名 = 分布式队列
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">AckPolicy</span>:     <span style="color:#a6e22e">jetstream</span>.<span style="color:#a6e22e">AckExplicitPolicy</span>, <span style="color:#75715e">// 必须逐条显式 ack
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">FilterSubject</span>: <span style="color:#e6db74">&#34;orders.new&#34;</span>,
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">AckWait</span>:       <span style="color:#ae81ff">30</span> <span style="color:#f92672">*</span> <span style="color:#a6e22e">time</span>.<span style="color:#a6e22e">Second</span>,            <span style="color:#75715e">// 30s 不 ack 就重投
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">MaxDeliver</span>:    <span style="color:#ae81ff">5</span>,
+</span></span><span style="display:flex;"><span>})
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">cc</span>, <span style="color:#a6e22e">_</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">cons</span>.<span style="color:#a6e22e">Consume</span>(<span style="color:#66d9ef">func</span>(<span style="color:#a6e22e">msg</span> <span style="color:#a6e22e">jetstream</span>.<span style="color:#a6e22e">Msg</span>) {
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">if</span> <span style="color:#a6e22e">err</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">handle</span>(<span style="color:#a6e22e">msg</span>.<span style="color:#a6e22e">Data</span>()); <span style="color:#a6e22e">err</span> <span style="color:#f92672">!=</span> <span style="color:#66d9ef">nil</span> {
+</span></span><span style="display:flex;"><span>		<span style="color:#66d9ef">if</span> <span style="color:#a6e22e">permanent</span>(<span style="color:#a6e22e">err</span>) {
+</span></span><span style="display:flex;"><span>			<span style="color:#a6e22e">msg</span>.<span style="color:#a6e22e">Term</span>()  <span style="color:#75715e">// 永久错误：别再投
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		} <span style="color:#66d9ef">else</span> {
+</span></span><span style="display:flex;"><span>			<span style="color:#a6e22e">msg</span>.<span style="color:#a6e22e">Nak</span>()   <span style="color:#75715e">// 可重试：稍后重投
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		}
+</span></span><span style="display:flex;"><span>		<span style="color:#66d9ef">return</span>
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">msg</span>.<span style="color:#a6e22e">Ack</span>()           <span style="color:#75715e">// 成功：确认
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>})
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">defer</span> <span style="color:#a6e22e">cc</span>.<span style="color:#a6e22e">Stop</span>()
+</span></span></code></pre></div><blockquote>
+<p>因「至少一次」会重投，消费逻辑<strong>必须幂等</strong>（详见第三部分 §18）。</p>
+</blockquote>
+<hr>
+<h1 id="第二部分--核心模块原理">
+  第二部分 · 核心模块原理
+  <a class="anchor" href="#%e7%ac%ac%e4%ba%8c%e9%83%a8%e5%88%86--%e6%a0%b8%e5%bf%83%e6%a8%a1%e5%9d%97%e5%8e%9f%e7%90%86">#</a>
+</h1>
+<h2 id="6-主题寻址与-interest-路由">
+  6. 主题寻址与 interest 路由
+  <a class="anchor" href="#6-%e4%b8%bb%e9%a2%98%e5%af%bb%e5%9d%80%e4%b8%8e-interest-%e8%b7%af%e7%94%b1">#</a>
+</h2>
+<h3 id="61-subject主题-消息的逻辑地址">
+  6.1 Subject（主题）= 消息的逻辑地址
+  <a class="anchor" href="#61-subject%e4%b8%bb%e9%a2%98-%e6%b6%88%e6%81%af%e7%9a%84%e9%80%bb%e8%be%91%e5%9c%b0%e5%9d%80">#</a>
+</h3>
+<p>大小写敏感、点分层级：<code>orders.new</code>、<code>time.us.east</code>。订阅支持通配符（<strong>只在订阅端用</strong>）：</p>
+<table>
+<thead>
+<tr>
+<th>通配符</th>
+<th>含义</th>
+<th><code>orders.us.new</code> 能否命中</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>*</code></td>
+<td>匹配<strong>恰好一段</strong></td>
+<td><code>orders.*.new</code> ✅；<code>orders.*</code> ❌</td>
+</tr>
+<tr>
+<td><code>&gt;</code></td>
+<td>匹配<strong>其后所有段</strong></td>
+<td><code>orders.&gt;</code> ✅；<code>orders.us.&gt;</code> ✅</td>
+</tr>
+</tbody>
+</table>
+<h3 id="62-interest-based-路由服务端怎么决定投给谁">
+  6.2 interest-based 路由：服务端怎么决定投给谁
+  <a class="anchor" href="#62-interest-based-%e8%b7%af%e7%94%b1%e6%9c%8d%e5%8a%a1%e7%ab%af%e6%80%8e%e4%b9%88%e5%86%b3%e5%ae%9a%e6%8a%95%e7%bb%99%e8%b0%81">#</a>
+</h3>
+<p>服务端在内存里维护一张<strong>订阅兴趣表</strong>：谁订了哪些主题、属于哪个队列组。每条 <code>PUB</code> 进来只做一次主题匹配，<strong>只投给有兴趣的订阅者</strong>——没人订的主题，消息发出即丢（Core NATS 不存储）。</p>
+<pre tabindex="0"><code class="language-mermaid" data-lang="mermaid">flowchart LR
+  P[发布者] --&gt;|&#34;PUB orders.new&#34;| SRV
+  subgraph SRV[&#34;NATS 服务端（内存兴趣表）&#34;]
+    T[&#34;orders.*  → 订阅者A, 订阅者B&lt;br/&gt;orders.new → 订阅者C&lt;br/&gt;billing.&gt;  → 订阅者D&#34;]
+  end
+  SRV --&gt;|匹配命中| A[订阅者A]
+  SRV --&gt;|匹配命中| B[订阅者B]
+  SRV --&gt;|匹配命中| C[订阅者C]
+  SRV -. 不匹配,不投 .-&gt; D[订阅者D]
+</code></pre><blockquote>
+<p>关键认知：<strong>没有订阅者 = 消息凭空消失</strong>。这是 Core NATS「最多一次」语义的根源；要「不丢」需上 JetStream（§9）。</p>
+</blockquote>
+<h2 id="7-简单的文本线协议">
+  7. 简单的文本线协议
+  <a class="anchor" href="#7-%e7%ae%80%e5%8d%95%e7%9a%84%e6%96%87%e6%9c%ac%e7%ba%bf%e5%8d%8f%e8%ae%ae">#</a>
+</h2>
+<p>NATS 客户端与服务端之间是一套<strong>纯文本协议</strong>（像 HTTP 一样可读），几乎任何语言都能几十行实现客户端，也是看清「底层在干嘛」的窗口。核心操作（均以 CRLF <code>␍␊</code> 结尾）：</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>方向</th>
+<th>含义</th>
+<th>线格式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INFO</code></td>
+<td>S→C</td>
+<td>服务端自报家门</td>
+<td><code>INFO {json}␍␊</code></td>
+</tr>
+<tr>
+<td><code>CONNECT</code></td>
+<td>C→S</td>
+<td>客户端鉴权与参数</td>
+<td><code>CONNECT {json}␍␊</code></td>
+</tr>
+<tr>
+<td><code>PUB</code></td>
+<td>C→S</td>
+<td>发布</td>
+<td><code>PUB &lt;subject&gt; [reply-to] &lt;字节数&gt;␍␊&lt;payload&gt;␍␊</code></td>
+</tr>
+<tr>
+<td><code>HPUB</code></td>
+<td>C→S</td>
+<td>带 header 发布</td>
+<td><code>HPUB &lt;subject&gt; [reply] &lt;hdr长&gt; &lt;总长&gt;␍␊&lt;headers&gt;␍␊␍␊&lt;payload&gt;␍␊</code></td>
+</tr>
+<tr>
+<td><code>SUB</code></td>
+<td>C→S</td>
+<td>订阅</td>
+<td><code>SUB &lt;subject&gt; [queue] &lt;sid&gt;␍␊</code></td>
+</tr>
+<tr>
+<td><code>UNSUB</code></td>
+<td>C→S</td>
+<td>退订（可设收够 N 条自动退）</td>
+<td><code>UNSUB &lt;sid&gt; [max_msgs]␍␊</code></td>
+</tr>
+<tr>
+<td><code>MSG</code></td>
+<td>S→C</td>
+<td>投递给订阅者</td>
+<td><code>MSG &lt;subject&gt; &lt;sid&gt; [reply-to] &lt;字节数&gt;␍␊&lt;payload&gt;␍␊</code></td>
+</tr>
+<tr>
+<td><code>PING</code>/<code>PONG</code></td>
+<td>双向</td>
+<td>心跳保活/探活</td>
+<td><code>PING␍␊</code> / <code>PONG␍␊</code></td>
+</tr>
+<tr>
+<td><code>+OK</code>/<code>-ERR</code></td>
+<td>S→C</td>
+<td>确认 / 报错</td>
+<td><code>+OK␍␊</code> / <code>-ERR &lt;原因&gt;␍␊</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong><code>sid</code></strong>：客户端为每个订阅生成的唯一编号；<code>MSG</code> 投递时带回，据此派发到对应回调。</li>
+<li><strong><code>reply-to</code></strong>：可选「回信地址」，请求/应答靠它实现。</li>
+<li><strong><code>&lt;字节数&gt;</code></strong>：payload 长度<strong>预先声明</strong>，服务端按字节精确读取，零拷贝解析。</li>
+</ul>
+<pre tabindex="0"><code class="language-mermaid" data-lang="mermaid">sequenceDiagram
+  participant C as 客户端
+  participant S as NATS 服务端
+  S--&gt;&gt;C: INFO {server_id, version, ...}
+  C-&gt;&gt;S: CONNECT {user, pass, ...}
+  C-&gt;&gt;S: SUB orders.* 90 (sid=90)
+  C-&gt;&gt;S: PUB orders.new 5␍␊hello␍␊
+  S--&gt;&gt;C: MSG orders.new 90 5␍␊hello␍␊
+  S--&gt;&gt;C: PING
+  C-&gt;&gt;S: PONG
+</code></pre><blockquote>
+<p><code>telnet demo.nats.io 4222</code> 连上即见服务端推来的 <code>INFO</code>，手敲 <code>SUB foo 1</code> / <code>PUB foo 5␍␊hello</code> 就能收发。</p>
+</blockquote>
+<h2 id="8-通信与交互模式">
+  8. 通信与交互模式
+  <a class="anchor" href="#8-%e9%80%9a%e4%bf%a1%e4%b8%8e%e4%ba%a4%e4%ba%92%e6%a8%a1%e5%bc%8f">#</a>
+</h2>
+<p><strong>NATS 的底层通信原语其实只有 pub/sub 一种</strong>，其余都是在它（或 JetStream）之上构建的用法。下面给出完整全景，并附<strong>每种怎么用 NATS 实现</strong>。</p>
+<pre tabindex="0"><code class="language-mermaid" data-lang="mermaid">flowchart TB
+  ROOT[&#34;NATS 通信原语：Publish-Subscribe（一种）&#34;]
+  ROOT --&gt; CORE[&#34;Core NATS 基本模式&#34;]
+  ROOT --&gt; JS[&#34;JetStream 高层模式（持久化之上）&#34;]
+  CORE --&gt; M1[&#34;① 发布/订阅 扇出&#34;]
+  CORE --&gt; M2[&#34;② 队列组 负载均衡&lt;br/&gt;(pub/sub 的变体)&#34;]
+  CORE --&gt; M3[&#34;③ 请求/应答&#34;]
+  M3 --&gt; M3b[&#34;③b Scatter-Gather 一问多答&#34;]
+  M3 --&gt; M3c[&#34;③c Services(micro) 微服务框架&#34;]
+  JS --&gt; J1[&#34;④ Streaming 持久流/重放&#34;]
+  JS --&gt; J2[&#34;⑤ Work Queue 工作队列&#34;]
+  JS --&gt; J3[&#34;⑥ KV 键值+变更通知&#34;]
+  JS --&gt; J4[&#34;⑦ Object Store 对象存储&#34;]
+</code></pre><h3 id="81-core-nats-的三种基本模式">
+  8.1 Core NATS 的三种基本模式
+  <a class="anchor" href="#81-core-nats-%e7%9a%84%e4%b8%89%e7%a7%8d%e5%9f%ba%e6%9c%ac%e6%a8%a1%e5%bc%8f">#</a>
+</h3>
+<pre tabindex="0"><code class="language-mermaid" data-lang="mermaid">flowchart TB
+  subgraph PS[&#34;① 发布/订阅：一对多扇出&#34;]
+    P1[发布者] --&gt; S1[订阅者A] &amp; S2[订阅者B] &amp; S3[订阅者C]
+  end
+  subgraph QG[&#34;② 队列组：组内只投一个（负载均衡）&#34;]
+    P2[发布者] --&gt; Q{queue: workers}
+    Q --&gt;|服务端随机挑一个| W1[实例1]
+    Q -.本次空闲.-&gt; W2[实例2]
+  end
+  subgraph RR[&#34;③ 请求/应答：等回复&#34;]
+    R1[请求方] --&gt;|&#34;PUB + reply-to=_INBOX.xyz&#34;| R2[应答方]
+    R2 --&gt;|&#34;PUB 到 _INBOX.xyz&#34;| R1
+  end
+</code></pre><ul>
+<li><strong>① 发布/订阅</strong>：每个订阅者各收一份，天然广播。</li>
+<li><strong>② 队列组</strong>：同名队列组的多订阅者，每条消息<strong>只随机投给一个</strong>——内建负载均衡，「不漏不重」，无需额外组件。严格说它是 pub/sub 的负载均衡<strong>变体</strong>，而非独立模式。</li>
+<li><strong>③ 请求/应答</strong>：请求方带临时回信主题 <code>_INBOX.&lt;随机&gt;</code> 并临时订阅，应答方发回该主题。底层复用 pub/sub，常配超时。</li>
+</ul>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#75715e">// ① 发布/订阅
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#a6e22e">nc</span>.<span style="color:#a6e22e">Subscribe</span>(<span style="color:#e6db74">&#34;orders.*&#34;</span>, <span style="color:#66d9ef">func</span>(<span style="color:#a6e22e">m</span> <span style="color:#f92672">*</span><span style="color:#a6e22e">nats</span>.<span style="color:#a6e22e">Msg</span>) { <span style="color:#a6e22e">fmt</span>.<span style="color:#a6e22e">Println</span>(string(<span style="color:#a6e22e">m</span>.<span style="color:#a6e22e">Data</span>)) })
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">nc</span>.<span style="color:#a6e22e">Publish</span>(<span style="color:#e6db74">&#34;orders.new&#34;</span>, []byte(<span style="color:#e6db74">&#34;hi&#34;</span>))
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// ② 队列组：多实例只投一个
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#a6e22e">nc</span>.<span style="color:#a6e22e">QueueSubscribe</span>(<span style="color:#e6db74">&#34;tasks&#34;</span>, <span style="color:#e6db74">&#34;workers&#34;</span>, <span style="color:#66d9ef">func</span>(<span style="color:#a6e22e">m</span> <span style="color:#f92672">*</span><span style="color:#a6e22e">nats</span>.<span style="color:#a6e22e">Msg</span>) { <span style="color:#75715e">/* 处理 */</span> })
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// ③ 请求/应答
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#a6e22e">nc</span>.<span style="color:#a6e22e">Subscribe</span>(<span style="color:#e6db74">&#34;svc.time&#34;</span>, <span style="color:#66d9ef">func</span>(<span style="color:#a6e22e">m</span> <span style="color:#f92672">*</span><span style="color:#a6e22e">nats</span>.<span style="color:#a6e22e">Msg</span>) { <span style="color:#a6e22e">m</span>.<span style="color:#a6e22e">Respond</span>([]byte(<span style="color:#a6e22e">time</span>.<span style="color:#a6e22e">Now</span>().<span style="color:#a6e22e">String</span>())) })
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">reply</span>, <span style="color:#a6e22e">_</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">nc</span>.<span style="color:#a6e22e">Request</span>(<span style="color:#e6db74">&#34;svc.time&#34;</span>, <span style="color:#66d9ef">nil</span>, <span style="color:#a6e22e">time</span>.<span style="color:#a6e22e">Second</span>)
+</span></span></code></pre></div><h3 id="82-请求应答的扩展scatter-gather一问多答">
+  8.2 请求/应答的扩展：Scatter-Gather（一问多答）
+  <a class="anchor" href="#82-%e8%af%b7%e6%b1%82%e5%ba%94%e7%ad%94%e7%9a%84%e6%89%a9%e5%b1%95scatter-gather%e4%b8%80%e9%97%ae%e5%a4%9a%e7%ad%94">#</a>
+</h3>
+<p>普通 request/reply 只取第一个回复；<strong>Scatter-Gather（也叫 Request-Many）</strong> 发一个请求，让<strong>多个响应者都回复</strong>，请求方在一段时间窗口内<strong>收集多份</strong>——用于服务发现、并行查询、「问所有人再聚合」。</p>
+<p>实现要点：自建一个临时 inbox 订阅，用 <code>PublishRequest</code> 把回信地址指过去，在超时窗口内循环收集：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#a6e22e">inbox</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">nats</span>.<span style="color:#a6e22e">NewInbox</span>()
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">sub</span>, <span style="color:#a6e22e">_</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">nc</span>.<span style="color:#a6e22e">SubscribeSync</span>(<span style="color:#a6e22e">inbox</span>)
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">nc</span>.<span style="color:#a6e22e">PublishRequest</span>(<span style="color:#e6db74">&#34;svc.discover&#34;</span>, <span style="color:#a6e22e">inbox</span>, <span style="color:#66d9ef">nil</span>) <span style="color:#75715e">// 请求发到 svc.discover，回信到 inbox
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">deadline</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">time</span>.<span style="color:#a6e22e">Now</span>().<span style="color:#a6e22e">Add</span>(<span style="color:#ae81ff">200</span> <span style="color:#f92672">*</span> <span style="color:#a6e22e">time</span>.<span style="color:#a6e22e">Millisecond</span>)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> <span style="color:#a6e22e">time</span>.<span style="color:#a6e22e">Now</span>().<span style="color:#a6e22e">Before</span>(<span style="color:#a6e22e">deadline</span>) {
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">msg</span>, <span style="color:#a6e22e">err</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">sub</span>.<span style="color:#a6e22e">NextMsg</span>(<span style="color:#a6e22e">time</span>.<span style="color:#a6e22e">Until</span>(<span style="color:#a6e22e">deadline</span>))
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">if</span> <span style="color:#a6e22e">err</span> <span style="color:#f92672">!=</span> <span style="color:#66d9ef">nil</span> {
+</span></span><span style="display:flex;"><span>		<span style="color:#66d9ef">break</span> <span style="color:#75715e">// 窗口内收完了
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	}
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">fmt</span>.<span style="color:#a6e22e">Println</span>(<span style="color:#e6db74">&#34;收到一个响应:&#34;</span>, string(<span style="color:#a6e22e">msg</span>.<span style="color:#a6e22e">Data</span>))
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><h3 id="83-请求应答的框架化servicesmicro">
+  8.3 请求/应答的框架化：Services（micro）
+  <a class="anchor" href="#83-%e8%af%b7%e6%b1%82%e5%ba%94%e7%ad%94%e7%9a%84%e6%a1%86%e6%9e%b6%e5%8c%96servicesmicro">#</a>
+</h3>
+<p>官方在 request/reply 之上封装了 <strong><code>micro</code> 微服务框架</strong>：自动注册服务、暴露多端点、内建服务发现与调用统计——把「裸 request/reply」升级成规范的服务化交互。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#f92672">import</span> <span style="color:#e6db74">&#34;github.com/nats-io/nats.go/micro&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">srv</span>, <span style="color:#a6e22e">_</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">micro</span>.<span style="color:#a6e22e">AddService</span>(<span style="color:#a6e22e">nc</span>, <span style="color:#a6e22e">micro</span>.<span style="color:#a6e22e">Config</span>{<span style="color:#a6e22e">Name</span>: <span style="color:#e6db74">&#34;calc&#34;</span>, <span style="color:#a6e22e">Version</span>: <span style="color:#e6db74">&#34;1.0.0&#34;</span>})
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">srv</span>.<span style="color:#a6e22e">AddEndpoint</span>(<span style="color:#e6db74">&#34;add&#34;</span>, <span style="color:#a6e22e">micro</span>.<span style="color:#a6e22e">HandlerFunc</span>(<span style="color:#66d9ef">func</span>(<span style="color:#a6e22e">r</span> <span style="color:#a6e22e">micro</span>.<span style="color:#a6e22e">Request</span>) {
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">r</span>.<span style="color:#a6e22e">Respond</span>([]byte(<span style="color:#e6db74">&#34;result&#34;</span>)) <span style="color:#75715e">// 调用方仍用 nc.Request(&#34;add&#34;, ...) 调用
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}))
+</span></span></code></pre></div><h3 id="84-jetstream-高层模式持久化之上">
+  8.4 JetStream 高层模式（持久化之上）
+  <a class="anchor" href="#84-jetstream-%e9%ab%98%e5%b1%82%e6%a8%a1%e5%bc%8f%e6%8c%81%e4%b9%85%e5%8c%96%e4%b9%8b%e4%b8%8a">#</a>
+</h3>
+<p>这些是 Core 三种所没有的，依赖 JetStream（原理见 §10）。这里只给「模式视角」的最小用法：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#a6e22e">js</span>, <span style="color:#a6e22e">_</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">jetstream</span>.<span style="color:#a6e22e">New</span>(<span style="color:#a6e22e">nc</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// ④ Streaming：持久流 + 从历史任意位置重放（事件溯源）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#a6e22e">stream</span>, <span style="color:#a6e22e">_</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">js</span>.<span style="color:#a6e22e">CreateOrUpdateStream</span>(<span style="color:#a6e22e">ctx</span>, <span style="color:#a6e22e">jetstream</span>.<span style="color:#a6e22e">StreamConfig</span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">Name</span>: <span style="color:#e6db74">&#34;ORDERS&#34;</span>, <span style="color:#a6e22e">Subjects</span>: []<span style="color:#66d9ef">string</span>{<span style="color:#e6db74">&#34;orders.&gt;&#34;</span>},
+</span></span><span style="display:flex;"><span>})
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">stream</span>.<span style="color:#a6e22e">CreateOrUpdateConsumer</span>(<span style="color:#a6e22e">ctx</span>, <span style="color:#a6e22e">jetstream</span>.<span style="color:#a6e22e">ConsumerConfig</span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">DeliverPolicy</span>: <span style="color:#a6e22e">jetstream</span>.<span style="color:#a6e22e">DeliverAllPolicy</span>, <span style="color:#75715e">// 从头重放全部历史
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>})
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// ⑤ Work Queue：消费成功即删，一条只被处理一次（分布式任务队列）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#a6e22e">js</span>.<span style="color:#a6e22e">CreateOrUpdateStream</span>(<span style="color:#a6e22e">ctx</span>, <span style="color:#a6e22e">jetstream</span>.<span style="color:#a6e22e">StreamConfig</span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">Name</span>: <span style="color:#e6db74">&#34;TASKS&#34;</span>, <span style="color:#a6e22e">Subjects</span>: []<span style="color:#66d9ef">string</span>{<span style="color:#e6db74">&#34;tasks.&gt;&#34;</span>},
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">Retention</span>: <span style="color:#a6e22e">jetstream</span>.<span style="color:#a6e22e">WorkQueuePolicy</span>,
+</span></span><span style="display:flex;"><span>})
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// ⑥ KV：键值存储 + 变更通知（共享配置/状态）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#a6e22e">kv</span>, <span style="color:#a6e22e">_</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">js</span>.<span style="color:#a6e22e">CreateKeyValue</span>(<span style="color:#a6e22e">ctx</span>, <span style="color:#a6e22e">jetstream</span>.<span style="color:#a6e22e">KeyValueConfig</span>{<span style="color:#a6e22e">Bucket</span>: <span style="color:#e6db74">&#34;config&#34;</span>})
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">kv</span>.<span style="color:#a6e22e">Put</span>(<span style="color:#a6e22e">ctx</span>, <span style="color:#e6db74">&#34;color&#34;</span>, []byte(<span style="color:#e6db74">&#34;blue&#34;</span>))
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">entry</span>, <span style="color:#a6e22e">_</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">kv</span>.<span style="color:#a6e22e">Get</span>(<span style="color:#a6e22e">ctx</span>, <span style="color:#e6db74">&#34;color&#34;</span>)
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">w</span>, <span style="color:#a6e22e">_</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">kv</span>.<span style="color:#a6e22e">Watch</span>(<span style="color:#a6e22e">ctx</span>, <span style="color:#e6db74">&#34;color&#34;</span>)      <span style="color:#75715e">// 监听变更
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">for</span> <span style="color:#a6e22e">u</span> <span style="color:#f92672">:=</span> <span style="color:#66d9ef">range</span> <span style="color:#a6e22e">w</span>.<span style="color:#a6e22e">Updates</span>() {
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">if</span> <span style="color:#a6e22e">u</span> <span style="color:#f92672">!=</span> <span style="color:#66d9ef">nil</span> {
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">fmt</span>.<span style="color:#a6e22e">Println</span>(<span style="color:#e6db74">&#34;配置变了:&#34;</span>, string(<span style="color:#a6e22e">u</span>.<span style="color:#a6e22e">Value</span>()))
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// ⑦ Object Store：大文件分块存取
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#a6e22e">obj</span>, <span style="color:#a6e22e">_</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">js</span>.<span style="color:#a6e22e">CreateObjectStore</span>(<span style="color:#a6e22e">ctx</span>, <span style="color:#a6e22e">jetstream</span>.<span style="color:#a6e22e">ObjectStoreConfig</span>{<span style="color:#a6e22e">Bucket</span>: <span style="color:#e6db74">&#34;files&#34;</span>})
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">obj</span>.<span style="color:#a6e22e">PutBytes</span>(<span style="color:#a6e22e">ctx</span>, <span style="color:#e6db74">&#34;a.bin&#34;</span>, <span style="color:#a6e22e">data</span>)
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">got</span>, <span style="color:#a6e22e">_</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">obj</span>.<span style="color:#a6e22e">GetBytes</span>(<span style="color:#a6e22e">ctx</span>, <span style="color:#e6db74">&#34;a.bin&#34;</span>)
+</span></span></code></pre></div><blockquote>
+<p>小结：<strong>「三种」只是 Core 层的入门切分</strong>（且队列组是 pub/sub 的变体）。加上 Scatter-Gather、Services，以及 JetStream 的 Streaming / Work Queue / KV / Object Store，NATS 支持的交互模式远不止三种——但它们都长在「pub/sub + JetStream 持久化」这两块基石上。</p>
+</blockquote>
+<h2 id="9-core-nats-vs-jetstream">
+  9. Core NATS vs JetStream
+  <a class="anchor" href="#9-core-nats-vs-jetstream">#</a>
+</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Core NATS</th>
+<th>JetStream（<code>-js</code> 内建）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>存储</td>
+<td>不存，转发即忘</td>
+<td>持久化（内存/文件）</td>
+</tr>
+<tr>
+<td>订阅者不在线</td>
+<td><strong>丢失</strong></td>
+<td>上线后可补投/重放</td>
+</tr>
+<tr>
+<td>投递保证</td>
+<td>最多一次</td>
+<td><strong>至少一次</strong>（默认）/ 精确一次（可选）</td>
+</tr>
+<tr>
+<td>适用</td>
+<td>实时、可容忍丢</td>
+<td>必达、需重放、需历史</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>一句话：<strong>怕丢、要重放用 JetStream，纯实时不怕丢用 Core NATS。</strong></p>
+</blockquote>
+<h2 id="10-jetstream-内部原理">
+  10. JetStream 内部原理
+  <a class="anchor" href="#10-jetstream-%e5%86%85%e9%83%a8%e5%8e%9f%e7%90%86">#</a>
+</h2>
+<h3 id="101-stream-与-consumer">
+  10.1 Stream 与 Consumer
+  <a class="anchor" href="#101-stream-%e4%b8%8e-consumer">#</a>
+</h3>
+<ul>
+<li><strong>Stream（流）</strong>：消息的<strong>持久化容器</strong>，按主题把消息<strong>追加写入一条 append-only 日志</strong>（类似 Kafka 分区），按保留策略留存。</li>
+<li><strong>Consumer（消费者）</strong>：流上的一个<strong>游标视图</strong>，记录「消费到哪了」。<strong>一个流可挂多个消费者</strong>，各自独立从不同位置、按不同过滤读，互不影响。</li>
+</ul>
+<pre tabindex="0"><code class="language-mermaid" data-lang="mermaid">flowchart LR
+  PUB[发布者] --&gt;|&#34;orders.*&#34;| ST[&#34;Stream: ORDERS&lt;br/&gt;append-only log: seq 1,2,3,4,5…&#34;]
+  ST --&gt; C1[&#34;Consumer A: 实时处理（从最新）&#34;]
+  ST --&gt; C2[&#34;Consumer B: 审计（从头重放）&#34;]
+  ST --&gt; C3[&#34;Consumer C: 队列组（多实例分摊）&#34;]
+</code></pre><blockquote>
+<p>记住这个**「日志 + 游标」模型**——它和 RabbitMQ 的「队列 + 出队即删」模型是后面所有差异的根。</p>
+</blockquote>
+<h3 id="102-存储与高可用">
+  10.2 存储与高可用
+  <a class="anchor" href="#102-%e5%ad%98%e5%82%a8%e4%b8%8e%e9%ab%98%e5%8f%af%e7%94%a8">#</a>
+</h3>
+<ul>
+<li><strong>存储</strong>：<code>Memory</code>（快、重启即失）或 <code>File</code>（落盘持久）。</li>
+<li><strong>复制因子 R</strong>：<code>R=1</code> 无容错；<code>R=3</code> 容忍挂 1 台（推荐）；<code>R=5</code> 容忍挂 2 台。靠 <strong>Raft</strong> 在集群复制。</li>
+</ul>
+<h3 id="103-保留策略消息何时删">
+  10.3 保留策略（消息何时删）
+  <a class="anchor" href="#103-%e4%bf%9d%e7%95%99%e7%ad%96%e7%95%a5%e6%b6%88%e6%81%af%e4%bd%95%e6%97%b6%e5%88%a0">#</a>
+</h3>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>行为</th>
+<th>场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Limits</strong>（默认）</td>
+<td>按上限（时长/大小/条数）保留，到顶按 Discard 淘汰</td>
+<td>通用事件流、可重放</td>
+</tr>
+<tr>
+<td><strong>WorkQueue</strong></td>
+<td>消息<strong>被成功消费后即删</strong></td>
+<td>任务队列（一条只处理一次）</td>
+</tr>
+<tr>
+<td><strong>Interest</strong></td>
+<td><strong>只在还有消费者关心时保留</strong></td>
+<td>节省空间的事件分发</td>
+</tr>
+</tbody>
+</table>
+<p>配合 <strong>Discard</strong>：到上限时 <code>old</code>（删最旧）或 <code>new</code>（拒新）。</p>
+<h3 id="104-消费者类型--确认机制">
+  10.4 消费者类型 &amp; 确认机制
+  <a class="anchor" href="#104-%e6%b6%88%e8%b4%b9%e8%80%85%e7%b1%bb%e5%9e%8b--%e7%a1%ae%e8%ae%a4%e6%9c%ba%e5%88%b6">#</a>
+</h3>
+<ul>
+<li><strong>Pull（现代默认）</strong>：客户端按需拉取（带批量/流控），易水平扩展，多 worker 共享一个 durable 即分布式队列。<strong>Push</strong>：服务端主动推到投递主题。</li>
+<li><strong>Ack 回执</strong>（至少一次的核心）：</li>
+</ul>
+<pre tabindex="0"><code class="language-mermaid" data-lang="mermaid">stateDiagram-v2
+  [*] --&gt; 待确认
+  待确认 --&gt; 完成: Ack ✅ 成功
+  待确认 --&gt; 重投: Nak ⏳ 可重试错误
+  待确认 --&gt; 重投: AckWait 超时未回执
+  待确认 --&gt; 待确认: InProgress 🔄 处理中,续期
+  重投 --&gt; 待确认: 退避后再投
+  重投 --&gt; 丢弃: 重投达 MaxDeliver 上限
+  待确认 --&gt; 丢弃: Term ☠️ 永久错误
+  完成 --&gt; [*]
+  丢弃 --&gt; [*]
+</code></pre><h3 id="105-投递语义与去重">
+  10.5 投递语义与去重
+  <a class="anchor" href="#105-%e6%8a%95%e9%80%92%e8%af%ad%e4%b9%89%e4%b8%8e%e5%8e%bb%e9%87%8d">#</a>
+</h3>
+<ul>
+<li><strong>至少一次（默认）</strong>：服务端对发布 ack，但极端故障下消费端可能<strong>重复</strong> → 消费端需幂等。</li>
+<li><strong>精确一次（可选）</strong>：① 发布带 <code>Nats-Msg-Id</code>，服务端在<strong>去重窗口</strong>（默认 2 分钟）丢弃重复发布；② <strong>double-ack</strong>（<code>AckSync</code> 等服务端确认收到 ack）防 ack 丢失导致重投。</li>
+</ul>
+<h3 id="106-派生能力">
+  10.6 派生能力
+  <a class="anchor" href="#106-%e6%b4%be%e7%94%9f%e8%83%bd%e5%8a%9b">#</a>
+</h3>
+<p>同一存储引擎还派生 <strong>KV 键值存储</strong>、<strong>Object Store 对象存储</strong>、<strong>流镜像/源</strong>（容灾）、<strong>Subject 映射</strong>、<strong>消息调度（延迟，2.12+）</strong>——本质都是「特殊配置的 Stream」。</p>
+<h2 id="11-集群与拓扑">
+  11. 集群与拓扑
+  <a class="anchor" href="#11-%e9%9b%86%e7%be%a4%e4%b8%8e%e6%8b%93%e6%89%91">#</a>
+</h2>
+<pre tabindex="0"><code class="language-mermaid" data-lang="mermaid">flowchart TB
+  subgraph SC[&#34;Supercluster（跨地域，经 Gateway 连接）&#34;]
+    subgraph CL1[&#34;集群 A（全互联 mesh）&#34;]
+      A1[server] &lt;--&gt; A2[server] &lt;--&gt; A3[server]
+      A1 &lt;--&gt; A3
+    end
+    subgraph CL2[&#34;集群 B&#34;]
+      B1[server] &lt;--&gt; B2[server]
+    end
+    CL1 &lt;===&gt;|Gateway| CL2
+  end
+  LEAF[&#34;Leaf Node（边缘/IoT）&#34;] -.-&gt; CL1
+</code></pre><ul>
+<li><strong>Cluster</strong>：多台 server <strong>全互联</strong> + gossip 互传订阅兴趣，客户端连任意一台即可全局通达；某台挂了自动重连其它台。</li>
+<li><strong>Supercluster</strong>：用 <strong>Gateway</strong> 连接多集群（跨数据中心），按需路由、就近优化。</li>
+<li><strong>Leaf Node</strong>：边缘/内网轻量节点，把本地流量安全桥接到上游，断连可缓冲。</li>
+</ul>
+<p><strong>对应用透明</strong>：从单机到全球超级集群，<code>nats.Connect</code> 与 pub/sub 代码一字不改。</p>
+<h2 id="12-安全">
+  12. 安全
+  <a class="anchor" href="#12-%e5%ae%89%e5%85%a8">#</a>
+</h2>
+<p>TLS 加密；鉴权支持 用户名密码 / token / <strong>NKey（Ed25519 签名）</strong> / <strong>去中心化 JWT + Account</strong>；不同 Account 主题命名空间天然隔离，互通用 Export/Import 显式授权——适合多租户。</p>
+<hr>
+<h1 id="第三部分--十大核心问题nats-vs-rabbitmq">
+  第三部分 · 十大核心问题：NATS vs RabbitMQ
+  <a class="anchor" href="#%e7%ac%ac%e4%b8%89%e9%83%a8%e5%88%86--%e5%8d%81%e5%a4%a7%e6%a0%b8%e5%bf%83%e9%97%ae%e9%a2%98nats-vs-rabbitmq">#</a>
+</h1>
+<p>这部分用消息中间件的经典难题，横向对比两者的<strong>底层解法</strong>。</p>
+<h2 id="13-先理解两者的底层模型差异理解后面全部问题的钥匙">
+  13. 先理解两者的底层模型差异（理解后面全部问题的钥匙）
+  <a class="anchor" href="#13-%e5%85%88%e7%90%86%e8%a7%a3%e4%b8%a4%e8%80%85%e7%9a%84%e5%ba%95%e5%b1%82%e6%a8%a1%e5%9e%8b%e5%b7%ae%e5%bc%82%e7%90%86%e8%a7%a3%e5%90%8e%e9%9d%a2%e5%85%a8%e9%83%a8%e9%97%ae%e9%a2%98%e7%9a%84%e9%92%a5%e5%8c%99">#</a>
+</h2>
+<pre tabindex="0"><code class="language-mermaid" data-lang="mermaid">flowchart LR
+  subgraph RMQ[&#34;RabbitMQ：智能 Broker · 队列模型（AMQP / Erlang）&#34;]
+    PR[Producer] --&gt; EX{Exchange&lt;br/&gt;direct/topic/fanout/headers}
+    EX --&gt;|binding| Q1[(Queue 1&lt;br/&gt;消息存这, 出队即删)]
+    EX --&gt;|binding| Q2[(Queue 2)]
+    Q1 --&gt; CR1[Consumer]
+  end
+  subgraph NATS[&#34;NATS：简单路由 · 日志模型&#34;]
+    PN[Producer] --&gt;|subject| LOG[(&#34;JetStream Stream&lt;br/&gt;append-only 日志, 按保留策略留存&#34;)]
+    LOG --&gt; CN1[Consumer 游标A]
+    LOG --&gt; CN2[Consumer 游标B]
+  end
+</code></pre><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>RabbitMQ</th>
+<th>NATS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>路由</td>
+<td><strong>Exchange + binding</strong> 在 broker 内做富路由</td>
+<td><strong>Subject 字符串匹配</strong>，极简极快</td>
+</tr>
+<tr>
+<td>存储单元</td>
+<td><strong>Queue</strong>：消息进队列、<strong>被消费即删</strong></td>
+<td><strong>Stream</strong>：append-only 日志、<strong>消费不删</strong>（按保留策略）</td>
+</tr>
+<tr>
+<td>消费</td>
+<td>broker 把消息<strong>推/派发</strong>给消费者，消费即出队</td>
+<td>消费者持<strong>游标</strong>主动拉/被推，多消费者各读各的</td>
+</tr>
+<tr>
+<td>一条消息多方消费</td>
+<td>需绑多个 Queue（每队列各一份）</td>
+<td>多 Consumer 共享同一份日志即可</td>
+</tr>
+<tr>
+<td>实现</td>
+<td>Erlang，状态存 Mnesia</td>
+<td>Go，JetStream 用 Raft</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>核心一句：<strong>RabbitMQ 是「队列：投进去、取出来就没了」；NATS JetStream 是「日志：追加进去、谁读到哪自己记」</strong>（更像 Kafka）。下面每个问题的差异，几乎都能回溯到这一点。</p>
+</blockquote>
+<h2 id="14-如何解决消息积压瞬时--长期">
+  14. 如何解决消息积压（瞬时 &amp; 长期）
+  <a class="anchor" href="#14-%e5%a6%82%e4%bd%95%e8%a7%a3%e5%86%b3%e6%b6%88%e6%81%af%e7%a7%af%e5%8e%8b%e7%9e%ac%e6%97%b6--%e9%95%bf%e6%9c%9f">#</a>
+</h2>
+<p><strong>瞬时积压</strong>（突发流量，消费者临时跟不上）：</p>
+<ul>
+<li><strong>NATS</strong>：JetStream 把消息落盘进 Stream 当缓冲，消费者按自己节奏拉；pull consumer 用 <code>MaxAckPending</code>（在途未 ack 上限）做<strong>背压</strong>，不会被冲垮。（Core NATS 则触发 <strong>slow consumer 保护</strong>：连接 pending 超限直接丢消息并告警，保护 broker。）</li>
+<li><strong>RabbitMQ</strong>：消息堆在 Queue 里；用 <strong>prefetch（QoS）</strong> 限制每消费者在途条数 + 加并发消费者；内存/磁盘到水位触发 <strong>credit-based flow control</strong>，<strong>阻塞生产者</strong>给消费侧喘息。</li>
+</ul>
+<p><strong>长期积压</strong>（消费能力长期 &lt; 生产）：</p>
+<ul>
+<li><strong>NATS</strong>：靠 <strong>Limits（MaxAge/MaxBytes/MaxMsgs）+ Discard</strong> 给日志封顶防磁盘爆；监控 consumer <code>num_pending</code>（lag）；扩消费者（共享 durable 的 pull group）提速；集群分担。</li>
+<li><strong>RabbitMQ</strong>：<strong>Lazy Queue / Quorum Queue</strong> 尽快把消息落盘减内存压力防 OOM；设队列 <code>max-length</code> + <code>overflow</code>（drop-head / reject-publish / dead-letter）；加消费者或限流上游。</li>
+</ul>
+<blockquote>
+<p>模型差异：NATS 积压 = <strong>日志多占磁盘 + 游标落后</strong>，老消息可按保留策略安全淘汰；RabbitMQ 积压 = <strong>消息压在队列吃内存</strong>，核心手段是 lazy queue 落盘 + flow control 反压生产者。</p>
+</blockquote>
+<h2 id="15-如何解决消息乱序导致的业务问题">
+  15. 如何解决「消息乱序导致的业务问题」
+  <a class="anchor" href="#15-%e5%a6%82%e4%bd%95%e8%a7%a3%e5%86%b3%e6%b6%88%e6%81%af%e4%b9%b1%e5%ba%8f%e5%af%bc%e8%87%b4%e7%9a%84%e4%b8%9a%e5%8a%a1%e9%97%ae%e9%a2%98">#</a>
+</h2>
+<p>乱序不一定要消灭，关键是<strong>别让乱序破坏业务正确性</strong>。两者思路一致，都靠<strong>业务层</strong>消解：</p>
+<ul>
+<li><strong>带版本/时间戳 + 状态机</strong>：消息携带 <code>version</code> 或 <code>occurred_at</code>，消费端只接受比当前<strong>更新</strong>的，丢弃过期的（last-write-wins）。</li>
+<li><strong>NATS</strong>：每条消息天然有 <strong>stream sequence + timestamp</strong>，消费端可直接拿来判序、去重旧更新。</li>
+<li><strong>RabbitMQ</strong>：消息自带业务时间戳/版本号，消费端幂等 + 版本比较。</li>
+</ul>
+<blockquote>
+<p>中间件只能「尽量不产生乱序」（§16），<strong>乱序带来的业务影响最终靠幂等 + 版本号在消费端兜住</strong>。</p>
+</blockquote>
+<h2 id="16-如何保证消息顺序性">
+  16. 如何保证消息顺序性
+  <a class="anchor" href="#16-%e5%a6%82%e4%bd%95%e4%bf%9d%e8%af%81%e6%b6%88%e6%81%af%e9%a1%ba%e5%ba%8f%e6%80%a7">#</a>
+</h2>
+<p>乱序根因：<strong>多消费者并发</strong> + <strong>失败重投/requeue</strong>。要严格有序，必须牺牲并发，走「单一有序通道 + 单消费者」：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>NATS</th>
+<th>RabbitMQ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>有序前提</td>
+<td>单 Stream 内按写入 seq 严格有序</td>
+<td>单 Queue 内 FIFO</td>
+</tr>
+<tr>
+<td>单消费者</td>
+<td>单个 Consumer 顺序消费 / <code>OrderedConsumer</code> 保证客户端按序收</td>
+<td><strong>Single Active Consumer</strong>（一队列同时只一个消费者活跃）</td>
+</tr>
+<tr>
+<td>按 key 分区有序</td>
+<td>用 <strong>subject 分流</strong>（如 <code>orders.{id}</code>），同 key 落同 stream 单消费者</td>
+<td><strong>Consistent Hash Exchange 插件</strong>把同 key 路由到固定队列</td>
+</tr>
+<tr>
+<td>破坏顺序的操作</td>
+<td>queue group / 多 worker 并发；Nak 重投插队</td>
+<td>多消费者轮询；<code>nack-requeue</code> 把消息放回<strong>队尾</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>共同规律：<strong>顺序 = 单分区 + 单消费者</strong>，与吞吐天然矛盾。NATS 用 subject 当分区键，RabbitMQ 用队列（+一致性哈希）当分区键。</p>
+</blockquote>
+<h2 id="17-如何保证消息不丢失生产broker消费-三段都要保">
+  17. 如何保证消息不丢失（生产→Broker→消费 三段都要保）
+  <a class="anchor" href="#17-%e5%a6%82%e4%bd%95%e4%bf%9d%e8%af%81%e6%b6%88%e6%81%af%e4%b8%8d%e4%b8%a2%e5%a4%b1%e7%94%9f%e4%ba%a7broker%e6%b6%88%e8%b4%b9-%e4%b8%89%e6%ae%b5%e9%83%bd%e8%a6%81%e4%bf%9d">#</a>
+</h2>
+<pre tabindex="0"><code class="language-mermaid" data-lang="mermaid">flowchart LR
+  P[生产者] --&gt;|① 发送确认| B[(Broker 存储)]
+  B --&gt;|② 持久化+副本| B
+  B --&gt;|③ 消费确认| C[消费者]
+</code></pre><table>
+<thead>
+<tr>
+<th>环节</th>
+<th>NATS</th>
+<th>RabbitMQ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 生产→Broker</td>
+<td>JetStream <code>Publish</code> 等 <strong>server ack</strong>（确认落盘），失败重试</td>
+<td><strong>Publisher Confirms</strong>（broker 持久化后回 ack）；旧 AMQP 事务（慢，少用）</td>
+</tr>
+<tr>
+<td>② Broker 存储</td>
+<td><strong>File 存储 + R=3（Raft 复制）</strong></td>
+<td><strong>durable 队列 + persistent 消息（deliveryMode=2）+ Quorum/镜像队列</strong></td>
+</tr>
+<tr>
+<td>③ Broker→消费</td>
+<td>消费者<strong>显式 ack</strong>，ack 前不删，超时重投</td>
+<td>消费者<strong>手动 ack</strong>，未 ack 重新入队</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>机制几乎一一对应：publish confirm ≈ publish ack；durable+persistent ≈ file storage；quorum/Raft ≈ R=3；manual ack 两边都有。<strong>任一段用了「不确认 / 不持久 / autoAck」就会丢</strong>（详见 §22）。</p>
+</blockquote>
+<h2 id="18-如何做消息分发">
+  18. 如何做消息分发
+  <a class="anchor" href="#18-%e5%a6%82%e4%bd%95%e5%81%9a%e6%b6%88%e6%81%af%e5%88%86%e5%8f%91">#</a>
+</h2>
+<ul>
+<li><strong>RabbitMQ（路由在 Exchange）</strong>：Producer 发到 Exchange，按类型路由——<code>fanout</code> 广播到所有绑定队列、<code>direct</code> 精确匹配 routing key、<code>topic</code> 通配匹配、<code>headers</code> 按 header；进入 Queue 后，多个消费者默认 <strong>round-robin 轮询</strong>派发（受 prefetch 调节）。</li>
+<li><strong>NATS（路由在 subject）</strong>：服务端按 subject 匹配兴趣表投递；扇出靠多订阅者各收一份，负载均衡靠 <strong>queue group</strong>（Core）或<strong>多 worker 共享一个 pull consumer</strong>（JetStream work-sharing）。</li>
+</ul>
+<pre tabindex="0"><code class="language-mermaid" data-lang="mermaid">flowchart TB
+  subgraph R[&#34;RabbitMQ：Exchange 决定路由&#34;]
+    e{&#34;topic exchange&#34;} --&gt;|&#34;order.*&#34;| q1[(&#34;队列1&#34;)]
+    e --&gt;|&#34;*.vip&#34;| q2[(&#34;队列2&#34;)]
+    q1 --&gt; rr[&#34;消费者们轮询&lt;br/&gt;(prefetch 调节)&#34;]
+  end
+  subgraph N[&#34;NATS：subject 决定路由&#34;]
+    s[&#34;subject: orders.vip&#34;] --&gt; sub1[&#34;订阅者&lt;br/&gt;(扇出，各收一份)&#34;]
+    s --&gt; grp{&#34;queue group&lt;br/&gt;组内只投一个&#34;}
+  end
+</code></pre><blockquote>
+<p>RabbitMQ 路由能力更「富」（四种 exchange + binding），代价是配置复杂；NATS 路由是字符串匹配，简单到极致、极快。</p>
+</blockquote>
+<h2 id="19-如何防止重复消费">
+  19. 如何防止重复消费
+  <a class="anchor" href="#19-%e5%a6%82%e4%bd%95%e9%98%b2%e6%ad%a2%e9%87%8d%e5%a4%8d%e6%b6%88%e8%b4%b9">#</a>
+</h2>
+<p>「至少一次」必然可能重复，<strong>消费端幂等是根本</strong>；broker 能帮一部分：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>NATS</th>
+<th>RabbitMQ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Broker 端去重</td>
+<td><strong>发布去重</strong>（<code>Nats-Msg-Id</code> + 去重窗口默认 2min）防生产重发；<strong>double-ack</strong> 防 ack 丢失重投</td>
+<td><strong>无内建去重</strong></td>
+</tr>
+<tr>
+<td>消费端（必做）</td>
+<td>业务幂等：去重表 / 唯一键 / 状态机</td>
+<td>业务幂等：消息 <code>message-id</code> + 去重存储</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#75715e">// 消费端幂等通用范式：抢插去重键，已存在则直接 ack 跳过
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#a6e22e">res</span>, <span style="color:#a6e22e">_</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">db</span>.<span style="color:#a6e22e">Exec</span>(<span style="color:#e6db74">`INSERT INTO processed(consumer, msg_id) VALUES($1,$2)
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">                   ON CONFLICT DO NOTHING`</span>, <span style="color:#e6db74">&#34;proc&#34;</span>, <span style="color:#a6e22e">msgID</span>)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">if</span> <span style="color:#a6e22e">n</span>, <span style="color:#a6e22e">_</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">res</span>.<span style="color:#a6e22e">RowsAffected</span>(); <span style="color:#a6e22e">n</span> <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span> {
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">msg</span>.<span style="color:#a6e22e">Ack</span>(); <span style="color:#66d9ef">return</span> <span style="color:#75715e">// 重复消息，幂等跳过
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}
+</span></span></code></pre></div><blockquote>
+<p>NATS 多了一层 broker 端发布去重窗口；RabbitMQ 完全依赖业务幂等。无论哪个，<strong>最终都要消费端幂等兜底</strong>。</p>
+</blockquote>
+<h2 id="20-如何实现事务消息原理是什么">
+  20. 如何实现事务消息，原理是什么
+  <a class="anchor" href="#20-%e5%a6%82%e4%bd%95%e5%ae%9e%e7%8e%b0%e4%ba%8b%e5%8a%a1%e6%b6%88%e6%81%af%e5%8e%9f%e7%90%86%e6%98%af%e4%bb%80%e4%b9%88">#</a>
+</h2>
+<p>先分清两种「事务」：</p>
+<p><strong>(a) Broker 内多消息原子</strong>（发多条要么全成）：RabbitMQ 有 AMQP <code>tx.select/commit</code>（<strong>性能差，基本不用</strong>，实务用 publisher confirms 替代）；NATS 无此事务。</p>
+<p><strong>(b) 「业务库写入 + 消息发送」一致性</strong>（最常说的「事务消息」）：<strong>两者都没有</strong> RocketMQ 式的半消息两阶段事务。通用且推荐的方案是 <strong>事务发件箱（Transactional Outbox）</strong>：</p>
+<pre tabindex="0"><code class="language-mermaid" data-lang="mermaid">sequenceDiagram
+  participant S as 业务服务
+  participant DB as 业务库(业务表 + outbox 表)
+  participant R as 投递器(Relay)
+  participant MQ as NATS / RabbitMQ
+  Note over S,DB: ① 同一本地事务，原子提交
+  S-&gt;&gt;DB: BEGIN
+  S-&gt;&gt;DB: 写业务状态
+  S-&gt;&gt;DB: INSERT outbox(event)
+  S-&gt;&gt;DB: COMMIT
+  loop ② 后台异步
+    R-&gt;&gt;DB: 取未发送的 outbox 行
+    R-&gt;&gt;MQ: 发布
+    MQ--&gt;&gt;R: ack
+    R-&gt;&gt;DB: 标记已发送
+  end
+  MQ--&gt;&gt;MQ: ③ 至少一次投递 → 消费端幂等去重
+</code></pre><p><strong>原理</strong>：把「跨两个系统的分布式事务」<strong>降级</strong>为「一个本地 DB 事务（业务写 + 事件登记原子）+ 至少一次投递 + 消费端幂等」。这样保证「状态变了 ⇔ 事件最终必发」，规避了两步之间崩溃丢事件的问题。</p>
+<blockquote>
+<p>补充：NATS 还能用 JetStream 的 <code>ExpectLastSubjectSequence</code>（乐观并发）、KV 的 CAS 做轻量原子保证；RabbitMQ 侧通常配 publisher confirms + outbox。</p>
+</blockquote>
+<h2 id="21-如何实现延迟消息">
+  21. 如何实现延迟消息
+  <a class="anchor" href="#21-%e5%a6%82%e4%bd%95%e5%ae%9e%e7%8e%b0%e5%bb%b6%e8%bf%9f%e6%b6%88%e6%81%af">#</a>
+</h2>
+<ul>
+<li><strong>NATS</strong>：
+<ul>
+<li><strong>2.12+ 原生支持</strong>（JetStream Message Scheduler）：Stream 开 <code>AllowMsgSchedules</code>，发布带 header <code>Nats-Schedule</code>（RFC3339 投递时刻）+ <code>Nats-Schedule-Target</code>（到点出现的目标主题），服务端负责定时、投递、清理。延迟不得超过 Stream 的 <code>max_age</code>。<code>@every</code>/cron 等周期能力见 2.14。</li>
+<li><strong>旧版/变通</strong>：消费时判断未到期 → <code>Nak</code> 带延迟重投；或外部调度器。</li>
+</ul>
+</li>
+<li><strong>RabbitMQ</strong>：
+<ul>
+<li><strong>TTL + DLX（死信交换机）</strong>：消息设 TTL，过期后死信到 DLX→目标队列。<strong>坑：队头阻塞</strong>——只能从队头死信，短 TTL 排在长 TTL 后会被拖延；适合<strong>固定几档</strong>延迟。</li>
+<li><strong>delayed-message-exchange 插件</strong>：按各自延迟<strong>精确、有序</strong>投递；但调度状态存在收消息节点的 <strong>Mnesia</strong>，到点前该节点故障可能<strong>丢消息</strong>，单节点约 <strong>10 万</strong> in-flight 软上限。</li>
+</ul>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>NATS 2.12+</th>
+<th>RabbitMQ TTL+DLX</th>
+<th>RabbitMQ 延迟插件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>任意 per-message 延迟</td>
+<td>✅ header 驱动</td>
+<td>⚠️ 队头阻塞</td>
+<td>✅ 有序</td>
+</tr>
+<tr>
+<td>可靠性</td>
+<td>随 Stream 持久化/复制</td>
+<td>随 quorum 队列可达数百万、集群安全</td>
+<td>节点故障可能丢</td>
+</tr>
+</tbody>
+</table>
+<h2 id="22-如果消息丢失了可能的原因">
+  22. 如果消息丢失了，可能的原因
+  <a class="anchor" href="#22-%e5%a6%82%e6%9e%9c%e6%b6%88%e6%81%af%e4%b8%a2%e5%a4%b1%e4%ba%86%e5%8f%af%e8%83%bd%e7%9a%84%e5%8e%9f%e5%9b%a0">#</a>
+</h2>
+<table>
+<thead>
+<tr>
+<th>原因</th>
+<th>NATS</th>
+<th>RabbitMQ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>用了非持久路径</strong></td>
+<td>用了 Core 而非 JetStream</td>
+<td>队列非 durable / 消息非 persistent</td>
+</tr>
+<tr>
+<td><strong>生产没等确认</strong></td>
+<td>没等 <code>Publish</code> 的 ack 就当成功</td>
+<td>没开 Publisher Confirms</td>
+</tr>
+<tr>
+<td><strong>消费端 autoAck</strong></td>
+<td>—</td>
+<td>autoAck=true，收到即 ack，处理中崩溃即丢</td>
+</tr>
+<tr>
+<td><strong>ack 早于处理</strong></td>
+<td>ack 后才真正处理，中途崩溃</td>
+<td>同左</td>
+</tr>
+<tr>
+<td><strong>Broker 单点无副本</strong></td>
+<td><code>R=1</code> 且该节点磁盘损坏</td>
+<td>非 quorum/镜像，节点宕机</td>
+</tr>
+<tr>
+<td><strong>积压被淘汰</strong></td>
+<td>Limits + Discard old 删了老消息 / <code>MaxAge</code> 过期</td>
+<td><code>max-length</code> overflow drop-head / 队列 TTL 过期</td>
+</tr>
+<tr>
+<td><strong>消费太慢被保护性丢弃</strong></td>
+<td>Core NATS slow consumer 超 pending 限被丢</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>延迟调度节点故障</strong></td>
+<td>—</td>
+<td>延迟插件 Mnesia 状态随节点丢失</td>
+</tr>
+</tbody>
+</table>
+<h2 id="23-如果消息被重复消费了可能的原因">
+  23. 如果消息被重复消费了，可能的原因
+  <a class="anchor" href="#23-%e5%a6%82%e6%9e%9c%e6%b6%88%e6%81%af%e8%a2%ab%e9%87%8d%e5%a4%8d%e6%b6%88%e8%b4%b9%e4%ba%86%e5%8f%af%e8%83%bd%e7%9a%84%e5%8e%9f%e5%9b%a0">#</a>
+</h2>
+<table>
+<thead>
+<tr>
+<th>原因</th>
+<th>说明（NATS / RabbitMQ 通用）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ack 丢失 / 超时</strong></td>
+<td>处理成功但 ack 没到 broker（NATS <code>AckWait</code> 超时 / RabbitMQ 连接断开未 ack）→ 重投</td>
+</tr>
+<tr>
+<td><strong>处理耗时 &gt; ack 超时</strong></td>
+<td>实际还在处理却被判失败重投。NATS 应周期 <code>InProgress</code> 续期；RabbitMQ 调大超时/加心跳</td>
+</tr>
+<tr>
+<td><strong>消费端在 ack 前崩溃</strong></td>
+<td>消息已处理一部分副作用，重启后又投一次</td>
+</tr>
+<tr>
+<td><strong>生产端重试重发</strong></td>
+<td>网络抖动下生产者重发，又没带去重 ID（NATS 可用 <code>Nats-Msg-Id</code> 去重窗口消解）</td>
+</tr>
+<tr>
+<td><strong>消费者重连/再均衡</strong></td>
+<td>未 ack 的在途消息在重连后被重新投递</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>治本三件套：<strong>消费端幂等</strong> + <strong>合理 AckWait/超时 + InProgress 续期</strong> + <strong>发布去重 ID</strong>。</p>
+</blockquote>
+<hr>
+<h2 id="小结">
+  小结
+  <a class="anchor" href="#%e5%b0%8f%e7%bb%93">#</a>
+</h2>
+<ul>
+<li><strong>快速上手</strong>：<code>docker run nats -js</code> 起服务，<code>nats</code> CLI 收发，<code>nats.go</code> 写 Core，<code>jetstream</code> 子包写持久化（pull 消费者 + 显式 ack + 幂等）。</li>
+<li><strong>底层原理</strong>：基于<strong>主题寻址 + 内存兴趣表</strong>路由，<strong>文本线协议</strong>收发，Core「最多一次」/JetStream「至少一次~精确一次」；JetStream 是**「日志 + 游标」**模型，靠 Raft 复制、Ack 机制、MsgID 去重保证可靠。</li>
+<li><strong>NATS vs RabbitMQ 的根</strong>：<strong>日志模型（消费不删、多游标）</strong> vs <strong>队列模型（出队即删、富 Exchange 路由）</strong>。由此分化出积压（落盘缓冲+背压 vs lazy queue+flow control）、顺序（subject 分区 vs 队列+一致性哈希）、延迟（2.12 原生调度 vs TTL+DLX/插件）等几乎所有差异。</li>
+<li><strong>不变的真理</strong>：可靠投递三段都要确认+持久化；至少一次必然可能重复 → <strong>消费端幂等是最后防线</strong>；跨库与消息的一致性用 <strong>事务发件箱</strong>而非「事务消息」。</li>
+</ul>
+<blockquote>
+<p>延伸阅读：<a href="https://docs.nats.io">docs.nats.io</a>、<a href="https://docs.nats.io/release-notes/whats_new/whats_new_212">NATS 2.12 新特性</a>、<a href="https://pkg.go.dev/github.com/nats-io/nats.go/jetstream"><code>jetstream</code> Go 包</a>、<a href="https://www.cloudamqp.com/docs/delayed-messages.html">RabbitMQ 延迟消息</a>。</p>
+</blockquote>
+</article>
+ 
+      
+
+      <footer class="book-footer">
+        
+  <div class="flex flex-wrap justify-between">
+
+
+
+
+
+</div>
+
+
+
+  <script>(function(){function e(e){const t=window.getSelection(),n=document.createRange();n.selectNodeContents(e),t.removeAllRanges(),t.addRange(n)}document.querySelectorAll("pre code").forEach(t=>{t.addEventListener("click",function(){if(window.getSelection().toString())return;e(t.parentElement),navigator.clipboard&&navigator.clipboard.writeText(t.parentElement.textContent)})})})()</script>
+
+
+ 
+        
+      </footer>
+
+      
+  
+  <div class="book-comments">
+
+</div>
+  
+ 
+
+      <label for="menu-control" class="hidden book-menu-overlay"></label>
+    </div>
+
+    
+    <aside class="book-toc">
+      <div class="book-toc-content">
+        
+  
+<nav id="TableOfContents">
+  <ul>
+    <li><a href="#第一部分--快速上手">第一部分 · 快速上手</a>
+      <ul>
+        <li><a href="#1-nats-是什么">1. NATS 是什么</a></li>
+        <li><a href="#2-安装">2. 安装</a>
+          <ul>
+            <li><a href="#21-docker最快">2.1 Docker（最快）</a></li>
+            <li><a href="#22-二进制--包管理器">2.2 二进制 / 包管理器</a></li>
+            <li><a href="#23-公共测试服务器">2.3 公共测试服务器</a></li>
+          </ul>
+        </li>
+        <li><a href="#3-用-cli-先跑通不写代码">3. 用 CLI 先跑通（不写代码）</a></li>
+        <li><a href="#4-go-客户端core-nats">4. Go 客户端：Core NATS</a></li>
+        <li><a href="#5-go-客户端jetstream持久化">5. Go 客户端：JetStream（持久化）</a></li>
+      </ul>
+    </li>
+    <li><a href="#第二部分--核心模块原理">第二部分 · 核心模块原理</a>
+      <ul>
+        <li><a href="#6-主题寻址与-interest-路由">6. 主题寻址与 interest 路由</a>
+          <ul>
+            <li><a href="#61-subject主题-消息的逻辑地址">6.1 Subject（主题）= 消息的逻辑地址</a></li>
+            <li><a href="#62-interest-based-路由服务端怎么决定投给谁">6.2 interest-based 路由：服务端怎么决定投给谁</a></li>
+          </ul>
+        </li>
+        <li><a href="#7-简单的文本线协议">7. 简单的文本线协议</a></li>
+        <li><a href="#8-通信与交互模式">8. 通信与交互模式</a>
+          <ul>
+            <li><a href="#81-core-nats-的三种基本模式">8.1 Core NATS 的三种基本模式</a></li>
+            <li><a href="#82-请求应答的扩展scatter-gather一问多答">8.2 请求/应答的扩展：Scatter-Gather（一问多答）</a></li>
+            <li><a href="#83-请求应答的框架化servicesmicro">8.3 请求/应答的框架化：Services（micro）</a></li>
+            <li><a href="#84-jetstream-高层模式持久化之上">8.4 JetStream 高层模式（持久化之上）</a></li>
+          </ul>
+        </li>
+        <li><a href="#9-core-nats-vs-jetstream">9. Core NATS vs JetStream</a></li>
+        <li><a href="#10-jetstream-内部原理">10. JetStream 内部原理</a>
+          <ul>
+            <li><a href="#101-stream-与-consumer">10.1 Stream 与 Consumer</a></li>
+            <li><a href="#102-存储与高可用">10.2 存储与高可用</a></li>
+            <li><a href="#103-保留策略消息何时删">10.3 保留策略（消息何时删）</a></li>
+            <li><a href="#104-消费者类型--确认机制">10.4 消费者类型 &amp; 确认机制</a></li>
+            <li><a href="#105-投递语义与去重">10.5 投递语义与去重</a></li>
+            <li><a href="#106-派生能力">10.6 派生能力</a></li>
+          </ul>
+        </li>
+        <li><a href="#11-集群与拓扑">11. 集群与拓扑</a></li>
+        <li><a href="#12-安全">12. 安全</a></li>
+      </ul>
+    </li>
+    <li><a href="#第三部分--十大核心问题nats-vs-rabbitmq">第三部分 · 十大核心问题：NATS vs RabbitMQ</a>
+      <ul>
+        <li><a href="#13-先理解两者的底层模型差异理解后面全部问题的钥匙">13. 先理解两者的底层模型差异（理解后面全部问题的钥匙）</a></li>
+        <li><a href="#14-如何解决消息积压瞬时--长期">14. 如何解决消息积压（瞬时 &amp; 长期）</a></li>
+        <li><a href="#15-如何解决消息乱序导致的业务问题">15. 如何解决「消息乱序导致的业务问题」</a></li>
+        <li><a href="#16-如何保证消息顺序性">16. 如何保证消息顺序性</a></li>
+        <li><a href="#17-如何保证消息不丢失生产broker消费-三段都要保">17. 如何保证消息不丢失（生产→Broker→消费 三段都要保）</a></li>
+        <li><a href="#18-如何做消息分发">18. 如何做消息分发</a></li>
+        <li><a href="#19-如何防止重复消费">19. 如何防止重复消费</a></li>
+        <li><a href="#20-如何实现事务消息原理是什么">20. 如何实现事务消息，原理是什么</a></li>
+        <li><a href="#21-如何实现延迟消息">21. 如何实现延迟消息</a></li>
+        <li><a href="#22-如果消息丢失了可能的原因">22. 如果消息丢失了，可能的原因</a></li>
+        <li><a href="#23-如果消息被重复消费了可能的原因">23. 如果消息被重复消费了，可能的原因</a></li>
+        <li><a href="#小结">小结</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+
+
+ 
+      </div>
+    </aside>
+    
+  </main>
+
+  
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+

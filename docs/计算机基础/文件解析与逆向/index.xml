@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>文件解析与逆向 on Soulmate</title>
+    <link>https://chain-code.github.io/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%96%87%E4%BB%B6%E8%A7%A3%E6%9E%90%E4%B8%8E%E9%80%86%E5%90%91/</link>
+    <description>Recent content in 文件解析与逆向 on Soulmate</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>zh-cn</language>
+    <lastBuildDate>Wed, 02 Nov 2022 20:37:13 +0800</lastBuildDate><atom:link href="https://chain-code.github.io/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%96%87%E4%BB%B6%E8%A7%A3%E6%9E%90%E4%B8%8E%E9%80%86%E5%90%91/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>MP4格式分析</title>
+      <link>https://chain-code.github.io/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%96%87%E4%BB%B6%E8%A7%A3%E6%9E%90%E4%B8%8E%E9%80%86%E5%90%91/mp4%E6%A0%BC%E5%BC%8F%E5%88%86%E6%9E%90/</link>
+      <pubDate>Wed, 02 Nov 2022 20:37:13 +0800</pubDate>
+      
+      <guid>https://chain-code.github.io/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%96%87%E4%BB%B6%E8%A7%A3%E6%9E%90%E4%B8%8E%E9%80%86%E5%90%91/mp4%E6%A0%BC%E5%BC%8F%E5%88%86%E6%9E%90/</guid>
+      <description>MP4格式分析 # MP4(MPEG-4 Part 14)是一种常见的多媒体容器格式，它是在“ISO/IEC 14496-14”标准文件中定义的，属于MPEG-4的一部分，是“ISO/IEC 14496-12(MPEG-4 Part 12 ISO base media file format)”标准中所定义的媒体格式的一种实现，后者定义了一种通用的媒体文件结构标准。MP4是一种描述较为全面的容器格式，被认为可以在其中嵌入任何形式的数据，各种编码的视频、音频等都不在话下，不过我们常见的大部分的MP4文件存放的AVC(H.264)或MPEG-4(Part 2)编码的视频和AAC编码的音频。MP4格式的官方文件后缀名是“.mp4”，还有其他的以mp4为基础进行的扩展或者是缩水版本的格式，包括：M4V, 3GP, F4V等。
+mp4是由一个个“box”组成的，大box中存放小box，一级嵌套一级来存放媒体信息。box的基本结构是：
+size指明了整个box所占用的大小，包括header部分。如果box很大(例如存放具体视频数据的mdat box)，超过了uint32的最大数值，size就被设置为1，并用接下来的8位uint64来存放大小。
+大部分mp4文件没有那么多的box类型，下图就是一个简化了的，常见的mp4文件结构：
+在部分box中，还存在version、flags字段，这样的box叫做Full Box。当box body中嵌套其他box时，这样的box叫做container box。
+ftyp
+在文件的开始位置，描述的文件的版本、兼容协议等
+16进制：66 74 79 70
+moov
+这个box中不包含具体媒体数据，但包含本文件中所有媒体数据的宏观描述信息，moov box下有mvhd和trak box。
+​ &amp;gt;&amp;gt;mvhd中记录了创建时间、修改时间、时间度量标尺、可播放时长等信息。
+​ &amp;gt;&amp;gt;trak中的一系列子box描述了每个媒体轨道的具体信息。
+16进制：6D 6F 6F 76
+mdat
+实际媒体数据
+16进制：6D 64 61 74
+5分钟入门MP4文件格式
+一般来说，解析媒体文件，最关心的部分是视频文件的宽高、时长、码率、编码格式、帧列表、关键帧列表，以及所对应的时戳和在文件中的位置，这些信息，在mp4中，是以特定的算法分开存放在stbl box下属的几个box中的，需要解析stbl下面所有的box，来还原媒体信息。下表是对于以上几个重要的box存放信息的说明：
+音频数据的定位与读取流程 # MP4 InspectorMP4解析工具
+假设我们有一个包含 AAC 音频的 MP4 文件，读取音频数据的详细步骤如下：
+步骤 1：找到 moov盒子
+通常 moov在文件末尾（利于网络流媒体），也可能在文件开头。程序会先定位到它。 步骤 2：在 moov中定位音频轨道</description>
+    </item>
+    
+    <item>
+      <title>某行车记录仪解析</title>
+      <link>https://chain-code.github.io/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%96%87%E4%BB%B6%E8%A7%A3%E6%9E%90%E4%B8%8E%E9%80%86%E5%90%91/%E6%9F%90%E8%A1%8C%E8%BD%A6%E8%AE%B0%E5%BD%95%E4%BB%AA%E8%A7%A3%E6%9E%90/</link>
+      <pubDate>Wed, 02 Nov 2022 20:37:13 +0800</pubDate>
+      
+      <guid>https://chain-code.github.io/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%96%87%E4%BB%B6%E8%A7%A3%E6%9E%90%E4%B8%8E%E9%80%86%E5%90%91/%E6%9F%90%E8%A1%8C%E8%BD%A6%E8%AE%B0%E5%BD%95%E4%BB%AA%E8%A7%A3%E6%9E%90/</guid>
+      <description>数据块解析步骤 # 文件头 # ⽂件名： REC0000.264 ⽂件内容解析：
+⽂件头：以 mxm_v20160101_00 开头，正式的头有 magic ： 0x64616568 （ head ）
+⾸扇区 - LBA0
+偏移位置 字节数 含义 0x00 16 疑似固件版本 0x10 4 MAGIC （ head ） 0x14 4 索引区偏移 可以看到索引显示2048，转到2048
+索引区 # 索引区仅记录关键帧位置
+偏移位置 字节数 含义 0x18 4 MAGIC （前 3 字节是 idx ，最 后⼀个字节可能是序号，表⽰ 索引表的编号，可能可以是 1 、 2 、 3…… ） 0x1C 4 索引条⽬的⻓度 如图索引条目长度为9520，从起始位置偏移9520，到达索引末尾。
+接下来从 0x20 偏移开始就是实际的索引条⽬
+索引条⽬解析 （每条记录的⻓度是 28 字节）
+偏移位置 字节数 含义 0x0 1 帧类型： 0x69 （ i ）： I 帧 0x70 （ p ）： P 帧 0x62 （ b ）： b 帧？看着不像，根据规律这种类型的数 据⻓度较短（ 10 或 44 字节） 0x1 2 ⽬前在该样本⽂件内都是同 ⼀个值： 0x2e2e ，是否可 以认为是⼀个帧头 MAGIC ？ 0x3 1 帧类型，和 0x0 未知上的值⼀致 （在样本⽂件中 I 帧类型的 这 4 字节为 0x69 0x2e 0x2e 0x69 ， P 帧 为0x70 0x2e 0x2e 0x70 ） 0x4 4 与⾸扇区中标识的时间戳相同，可能是该录像机的初始化时间 0x8 1 未知 0x9 1 通道号， 与画⾯上的通道号 相同 0xa 2 未知 0xc 8 微秒级别的时间戳，是画⾯上的时间⽔印时间 0x14 4 帧⻓度 0x18 4 帧数据的绝对偏移偏移 数据区 # 索引条⽬的末尾有 MAGIC -&amp;gt; 0x6f72657a （ zero ），然后 0x04 偏移位置上的 4 字节数据 是数据区的相对偏移（表⽰当前位置到数据区的距离）</description>
+    </item>
+    
+  </channel>
+</rss>

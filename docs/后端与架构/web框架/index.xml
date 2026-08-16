@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Web框架 on Soulmate</title>
+    <link>https://chain-code.github.io/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/</link>
+    <description>Recent content in Web框架 on Soulmate</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>zh-cn</language>
+    <lastBuildDate>Tue, 27 Dec 2022 21:22:31 +0000</lastBuildDate><atom:link href="https://chain-code.github.io/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Gin参数绑定</title>
+      <link>https://chain-code.github.io/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/gin%E5%8F%82%E6%95%B0%E7%BB%91%E5%AE%9A/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      
+      <guid>https://chain-code.github.io/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/gin%E5%8F%82%E6%95%B0%E7%BB%91%E5%AE%9A/</guid>
+      <description>奇怪问题 # type BugReportParam struct { Desc string `json:&amp;#34;desc&amp;#34;`	Stack string `json:&amp;#34;stack&amp;#34;` Function string `json:&amp;#34;function&amp;#34;` Contact string `json:&amp;#34;contact&amp;#34;` Email string `json:&amp;#34;email&amp;#34;` ExtFiles []string `json:&amp;#34;extFiles&amp;#34;` } // BugReport godoc // //	@Description	日志反馈 //	@Tags	bug_Report //	@Accept	json //	@Produce	json //	@Param	body	body	param.BugReportParam	true	&amp;#34;日志反馈参数&amp;#34; //	@Success	200	{object}	response.Response //	@Failure	500	{object}	response.Response //	@Router	/bugreport [post] func (r BugReport) BugReport(c *gin.Context) { var par param.</description>
+    </item>
+    
+    <item>
+      <title>JWT、Cookie 与 Session</title>
+      <link>https://chain-code.github.io/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/jwtcookie-%E4%B8%8E-session/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      
+      <guid>https://chain-code.github.io/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/jwtcookie-%E4%B8%8E-session/</guid>
+      <description>JWT、Cookie 与 Session # 1. 先搞清两个词 # 概念 英文 回答的问题 例子 认证 Authentication (AuthN) 你是谁？ 输账号密码，证明你是张三 授权 Authorization (AuthZ) 你能干什么？ 张三能看本单位案件，不能删用户 本文聚焦认证：登录成功后，怎么让后续每个请求都被认出来。
+2. 为什么需要鉴权机制：HTTP 是无记忆的 # HTTP 协议本身无状态——服务端处理完一个请求就「失忆」，下一个请求来时并不知道它和上一个是同一个人发的。
+sequenceDiagram participant B as 浏览器 participant S as 服务端 B-&amp;gt;&amp;gt;S: POST /login（账号密码）✅ 登录成功 B-&amp;gt;&amp;gt;S: GET /profile ← 服务端：你是谁？🤔 于是需要一张「凭证」：登录时服务端发给你，之后每次请求都带上它，服务端凭它认人。怎么设计这张凭证，就分出了有状态与无状态两条路线。
+3. 核心分歧：状态存哪？ # graph LR subgraph 有状态 Session A1[凭证只是一个ID] --&amp;gt; A2[(真正的身份数据&amp;lt;br/&amp;gt;存在服务端)] end subgraph 无状态 JWT B1[凭证自带身份数据&amp;lt;br/&amp;gt;+ 签名防伪] --&amp;gt; B2[服务端不存任何东西&amp;lt;br/&amp;gt;验签即可信] end 有状态（Session） 无状态（JWT） 身份数据存哪 服务端（内存/Redis/DB） 凭证本身（客户端持有） 服务端校验方式 拿 ID 去查存储 本地验签，无需查存储 能否主动吊销 ✅ 容易（删掉记录即可） ❌ 难（签出去就有效，详见 §9） 水平扩展 多实例需共享 Session 存储 ✅ 任意实例验签即可，天然友好 每次请求开销 一次存储查询（IO） 一次验签（纯 CPU） 凭证体积 小（一个 ID） 较大（携带全部字段，约 1~2KB） 一句话：有状态把数据留在服务端、凭证只是钥匙；无状态把数据放进凭证、服务端只管验真伪。</description>
+    </item>
+    
+    <item>
+      <title>Swagger</title>
+      <link>https://chain-code.github.io/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/swagger/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      
+      <guid>https://chain-code.github.io/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/swagger/</guid>
+      <description>Swag将Go的注释转换为Swagger2.0文档。我们为流行的 Go Web Framework 创建了各种插件，这样可以与现有Go项目快速集成（使用Swagger UI）。
+官方文档
+快速开始 # 将注释添加到API源代码中，请参阅声明性注释格式。 使用如下命令下载swag： go install github.com/swaggo/swag/cmd/swag@latest 从源码开始构建的话，需要有Go环境（1.19及以上版本）。
+或者从github的release页面下载预编译好的二进制文件。
+在包含main.go文件的项目根目录运行swag init。这将会解析注释并生成需要的文件（docs文件夹和docs/docs.go）。 swag init 确保导入了生成的docs/docs.go文件，这样特定的配置文件才会被初始化。如果通用API注释没有写在main.go中，可以使用-g标识符来告知swag。
+swag init -g http/api.go (可选) 使用fmt格式化 SWAG 注释。(请先升级到最新版本) swag fmt swag cli # swag init -h NAME: swag init - Create docs.go USAGE: swag init [command options] [arguments...] OPTIONS: --generalInfo value, -g value API通用信息所在的go源文件路径，如果是相对路径则基于API解析目录 (默认: &amp;#34;main.go&amp;#34;) --dir value, -d value API解析目录 (默认: &amp;#34;./&amp;#34;) --exclude value 解析扫描时排除的目录，多个目录可用逗号分隔（默认：空） --propertyStrategy value, -p value 结构体字段命名规则，三种：snakecase,camelcase,pascalcase (默认: &amp;#34;camelcase&amp;#34;) --output value, -o value 文件(swagger.</description>
+    </item>
+    
+    <item>
+      <title>动态路由与静态路由</title>
+      <link>https://chain-code.github.io/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/%E5%8A%A8%E6%80%81%E8%B7%AF%E7%94%B1%E4%B8%8E%E9%9D%99%E6%80%81%E8%B7%AF%E7%94%B1/</link>
+      <pubDate>Tue, 27 Dec 2022 21:22:31 +0000</pubDate>
+      
+      <guid>https://chain-code.github.io/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/%E5%8A%A8%E6%80%81%E8%B7%AF%E7%94%B1%E4%B8%8E%E9%9D%99%E6%80%81%E8%B7%AF%E7%94%B1/</guid>
+      <description>静态路由 # 静态路由：静态路由是在路由器中设置固定的路由表；除非网络管理员进行干预，否则静态路由表不会发生变化。
+动态路由 # 动态路由：由网络中的路由器之间相互通信，传递路由信息，利用收到的路由信息更新路由表的路由方式。
+动态路由是与静态路由相对的一个概念，指路由器能够根据路由器之间交换的特定路由信息自动建立自己的路由表，并且能够根据链路和节点的变化适时地进行自动调整。
+当网络节点或节点间的链路发生故障，或者存在其它可用路由时候，动态路由可以自行选择“最佳”的可用路由。
+换句话说，动态路由就好比我们选择自由行，我们根据目的地和每个景区的情况实时地变更我们的旅行安排。比如深圳遇到交通管控，我们可以选择从广州绕行，不会因为一些意外情况耽误旅行。但是也要承担自由的“代价”，就是需要根据变化实时费心安排。
+相似的，动态路由可以自动根据网络拓扑结构变化进行调整，同时也会占用路由器的CPU、内存和链路带宽。
+常见的动态路由协议有：
+RIP（Routing Information Protocol，路由信息协议）、OSPF（Open Shortest Path First，开放最短路径优先）、IS-IS（Intermediate System-to-Intermediate System，中间系统到中间系统）、BGP（Border Gateway Protocol，边界网关协议）。
+每种动态路由协议的工作方式、选路原则等都有所不同，想要理解它们的工作原理需要更深的专业知识。
+想进一步了解各种动态路由协议的话，请给文档君留言，让我看到你们的双手~动态路由协议虽然有很多，但是有两条通用规则：
+（1）路由器之间需要实时地交换路由信息。你的路由表给我看看，我的路由表给你看看，你好我也好~
+动态路由之所以能够根据网络的情况自动计算路由、选择转发路径，是由于当网络发生变化时，路由器之间彼此交换的路由信息会告知对方网络的这种变化，通过信息扩散使得所有路由器都能得知网络的变化。
+（2）路由器根据路由算法把收集到的路由信息加工成路由表，供路由器在转发IP报文时查阅。
+在网络发生变化时，路由器收集到最新的路由信息后，重新计算路由，从而可以得到最新的路由表。
+需要说明的是， 路由器之间的路由信息在不同路由协议中交换的过程和原则是不同的。交换路由信息的最终目的在于通过路由表找到一条转发IP报文的最佳路径。
+每一种路由算法都有其衡量”最佳“的一套原则，大多数是在综合多个特性的基础上进行计算。
+这些特性有：路径所包含的路由节点数（hop count）、网络传输费用（cost）、带宽（bandwidth）、延迟（delay）、负载（load）、可靠性（reliability）和最大传输单元MTU（maximum transmission unit）。
+特征对比 # 动态路由和静态路由的特点对比如下：
+静态路由 动态路由 配置复杂性 随着网络规模的增大而越趋复杂 通常不受网络规模限制 管理员所需知识 不需要额外的专业知识 需要了解动态路由协议和技能 拓扑结构变化 需要管理员参与 自动根据拓扑变化进行调整 可扩展性 适合简单的网络拓扑结构 简单拓扑结构和复杂拓扑结构都适合 安全性 更安全 没有静态路由安全 资源占用 不需要额外的资源 占用CPU、内存和链路带宽 可预测性 总是通过同一路径到达目的地 根据当前网络拓扑结构确定路径 优点： # 静态路由：简单、高效、可靠、网络安全、转发效率高。
+动态路由：灵活，能够适时适应网络结构的变化，无需管理员手工维护，减轻了管理员的工作负担。
+缺点： # 静态路由：不能灵活的适应网络的动态变化。
+动态路由：占用网络带宽（用于传输路由更新信息）。
+使用场景： # 静态路由：网络规模不大，拓扑结构固定的网络中。</description>
+    </item>
+    
+    <item>
+      <title>gin框架</title>
+      <link>https://chain-code.github.io/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/gin%E6%A1%86%E6%9E%B6/</link>
+      <pubDate>Mon, 27 Dec 2021 21:22:31 +0000</pubDate>
+      
+      <guid>https://chain-code.github.io/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/gin%E6%A1%86%E6%9E%B6/</guid>
+      <description>简介 # 介绍 # Gin是一个golang的微框架，封装比较优雅，API友好，源码注释比较明确，具有快速灵活，容错方便等特点 对于golang而言，web框架的依赖要远比Python，Java之类的要小。自身的net/http足够简单，性能也非常不错 借助框架开发，不仅可以省去很多常用的封装带来的时间，也有助于团队的编码风格和形成规范 安装 # 要安装Gin软件包，您需要安装Go并首先设置Go工作区。
+1.首先需要安装Go（需要1.10+版本），然后可以使用下面的Go命令安装Gin。
+go get -u github.com/gin-gonic/gin
+2.将其导入您的代码中：
+import &amp;ldquo;github.com/gin-gonic/gin&amp;rdquo;
+3.（可选）导入net/http。例如，如果使用常量，则需要这样做http.StatusOK。
+import &amp;ldquo;net/http&amp;rdquo;
+hello word # package main import ( &amp;#34;net/http&amp;#34; &amp;#34;github.com/gin-gonic/gin&amp;#34; ) func main() { // 1.创建路由 r := gin.Default() // 2.绑定路由规则，执行的函数 // gin.Context，封装了request和response r.GET(&amp;#34;/&amp;#34;, func(c *gin.Context) { c.String(http.StatusOK, &amp;#34;hello World!&amp;#34;) }) // 3.监听端口，默认在8080 // Run(&amp;#34;里面不指定端口号默认为8080&amp;#34;) r.Run(&amp;#34;:8000&amp;#34;) } Gin路由基础 # 1 路由的基本使 # gin 框架中采用的路由库是基于httprouter做的 地址为：https://github.com/julienschmidt/httprouter
+1.1 基本路由 # package main import ( &amp;#34;github.</description>
+    </item>
+    
+    <item>
+      <title>流式数据</title>
+      <link>https://chain-code.github.io/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/%E6%B5%81%E5%BC%8F%E6%95%B0%E6%8D%AE/</link>
+      <pubDate>Mon, 27 Dec 2021 21:22:31 +0000</pubDate>
+      
+      <guid>https://chain-code.github.io/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/%E6%B5%81%E5%BC%8F%E6%95%B0%E6%8D%AE/</guid>
+      <description>流式数据SSE # func (v *VideoApi) VideosInfo(c *gin.Context, p *param.VideosParam) { setSSEHeaders(c) callback := func(progress *param.VideoAnalyzeProgress) { d, err := json.Marshal(progress) if err != nil { common.Log.Errorf(&amp;#34;Marshal progress error: %v&amp;#34;, err) return } _, err = fmt.Fprintf(c.Writer, &amp;#34;data: %s\n\n&amp;#34;, d) if err != nil { common.Log.Infof(&amp;#34;sse sending json err: %v&amp;#34;, err) return } c.Writer.Flush() //这里推送 } filePaths, err := service.AnalyzeVideosFromParamWithProgress(p) if err != nil { common.Log.Errorf(&amp;#34;AnalyzeVideo: %v&amp;#34;, err) callback(&amp;amp;param.VideoAnalyzeProgress{ Type: param.</description>
+    </item>
+    
+    <item>
+      <title>群聊系统设计</title>
+      <link>https://chain-code.github.io/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/%E7%BE%A4%E8%81%8A%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1/</link>
+      <pubDate>Mon, 27 Dec 2021 21:22:31 +0000</pubDate>
+      
+      <guid>https://chain-code.github.io/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/%E7%BE%A4%E8%81%8A%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1/</guid>
+      <description>系统特点与功能需求 # 创建群聊：用户可以创建新的聊天群组，邀请其他好友用户加入或与陌生人面对面建群。 群组管理：群主和管理员能够管理群成员，设置规则和权限。 消息发送和接收：允许群成员发送文本、图片、音频、视频等多种类型的消息，并推送给所有群成员。 实时通信：消息应该能够快速传递，确保实时互动。 抢红包：用户在群聊中发送任意个数和金额的红包，群成员可以抢到随机金额的红包。 非功能需求 # 除了功能需要，当我们面对 10 亿微信用户每天都可能使用建群功能的情景时，还需要处理大规模的用户并发。
+这就引出了系统的非功能需求，包括：
+高并发：系统需要支持大量用户同时创建和使用群组，以确保无延迟的用户体验。 高性能：快速消息传递、即时响应，是数字社交的关键。 海量存储：系统必须可扩展，以容纳用户生成的海量消息文本、图片及音视频数据。 核心组件 # 客户端：接收手机或 PC 端微信群聊的消息，并实时传输给后台服务器；
+Websocket传输协议：支持客户端和后台服务端的实时交互，开销低，实时性高，常用于微信、QQ 等 IM 系统通信系统；
+长连接集群：与客户端进行 Websocket 长连接的系统集群，并将消息通过中间件转发到应用服务器；
+消息处理服务器集群：提供实时消息的处理能力，包括数据存储、查询、与数据库交互等；
+消息推送服务器集群：这是信息的中转站，负责将消息传递给正确的群组成员；
+数据库服务器集群：用于存储用户文本数据、图片的缩略图、音视频元数据等；
+分布式文件存储集群：存储用户图片、音视频等文件数据。
+面对面建群 # 数据库表设计 # User 表：存储用户信息，包括用户 ID、昵称、头像等。 Group 表：存储群组信息，包括群 ID、群名称、创建者 ID、群成员个数等。 GroupMember 表：关联用户和群组，包括用户 ID 和群 ID。 RandomCode 表：存储面对面建群的随机码和关联的群 ID。 核心业务交互流程 # 用户 A 在手机端应用中发起面对面建群，并输入一个随机码，校验通过后，等待周围（50 米之内）的用户加入。此时，系统将用户信息以 HashMap 的方式存入缓存中，并设置过期时间为 3min。
+用户 B 在另一个手机端发起面对面建群，输入指定的随机码，如果该用户周围有这样的随机码，则进入同一个群聊等待页面，并可以看到其它群员的头像和昵称信息。
+此时，系统除了根据随机码获取所有用户信息，也会实时更新缓存里的用户信息。
+成员A进群 # 当第一个用户点击进入该群时，就可以加入群聊，系统将生成的随机码保存在 RandomCode 表中，并关联到新创建的群 ID，更新群成员的个数。</description>
+    </item>
+    
+    <item>
+      <title>Beego框架</title>
+      <link>https://chain-code.github.io/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/beego%E6%A1%86%E6%9E%B6/</link>
+      <pubDate>Sun, 07 Mar 2021 13:48:22 +0000</pubDate>
+      
+      <guid>https://chain-code.github.io/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/beego%E6%A1%86%E6%9E%B6/</guid>
+      <description>beego框架 # beego框架了解 # Beego框架是go语言开发的web框架。
+beego是中国人开发的，开发文档比较详细
+beego网址 MVC架构 # Beego是MVC架构。MVC 是一种应用非常广泛的体系架构，几乎所有的编程语言都会使用到，而且所有的程序员在工作中都会遇到！用 MVC 的方式开发程序，可以让程序的结构更加合理和清晰。 我们画图说明
+环境搭建 # 这里默认大家已经搭建好了go语言的开发环境。
+需要安装Beego go get -u github.com/beego/bee/v2@master go install github.com/beego/bee/v2@master //上面没用就试试这个 而后运行 bee version | ___ \| |_/ / ___ ___| ___ \ / _ \ / _ \| |_/ /| __/| __/\____/ \___| \___| v2.0.2├── Beego : Beego is not installed. Please do consider installing it first: https://github.com/beego/beego/v2. If you are using go mod, and you don&amp;#39;t install the beego under $GOPATH/src/github.</description>
+    </item>
+    
+  </channel>
+</rss>

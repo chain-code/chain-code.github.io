@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>NoSQL on Soulmate</title>
+    <link>https://chain-code.github.io/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/</link>
+    <description>Recent content in NoSQL on Soulmate</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>zh-cn</language>
+    <lastBuildDate>Mon, 21 Mar 2022 15:23:09 +0000</lastBuildDate><atom:link href="https://chain-code.github.io/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Mongodb安装</title>
+      <link>https://chain-code.github.io/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/mongodb%E5%AE%89%E8%A3%85/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      
+      <guid>https://chain-code.github.io/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/mongodb%E5%AE%89%E8%A3%85/</guid>
+      <description> Mac版 # 官网下载
+https://www.mongodb.com/try/download/community
+解压
+目录 重新命名为mongodb，并把挪到：/usr/local目录下
+添加环境变量
+vi ~/.bash_profile export PATH=$PATH:/usr/local/mongoDB/bin source ~/.bash_profile mongod -version #返回下面信息生效 db version v7.0.4 Build Info: { &amp;#34;version&amp;#34;: &amp;#34;7.0.4&amp;#34;, &amp;#34;gitVersion&amp;#34;: &amp;#34;38f3e37057a43d2e9f41a39142681a76062d582e&amp;#34;, &amp;#34;modules&amp;#34;: [], &amp;#34;allocator&amp;#34;: &amp;#34;system&amp;#34;, &amp;#34;environment&amp;#34;: { &amp;#34;distarch&amp;#34;: &amp;#34;x86_64&amp;#34;, &amp;#34;target_arch&amp;#34;: &amp;#34;x86_64&amp;#34; } } 在目录：/usr/local/mongoDB 创建两个文件夹: data 和 log
+chmod 777 /usr/local/mongodb mkdir /usr/local/mongodb/data mkdir /usr/local/mongodb/log 启动MongoDB
+mongod --dbpath /usr/local/mongodb/data --logpath /usr/local/mongodb/log/mongod.log --logappend </description>
+    </item>
+    
+    <item>
+      <title>Redis面试题总结2</title>
+      <link>https://chain-code.github.io/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/redis%E9%9D%A2%E8%AF%95%E9%A2%98%E6%80%BB%E7%BB%932/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      
+      <guid>https://chain-code.github.io/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/redis%E9%9D%A2%E8%AF%95%E9%A2%98%E6%80%BB%E7%BB%932/</guid>
+      <description> # </description>
+    </item>
+    
+    <item>
+      <title>Redis集群搭建</title>
+      <link>https://chain-code.github.io/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/2022-03-21-redis%E9%9B%86%E7%BE%A4%E6%90%AD%E5%BB%BA/</link>
+      <pubDate>Mon, 21 Mar 2022 15:23:09 +0000</pubDate>
+      
+      <guid>https://chain-code.github.io/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/2022-03-21-redis%E9%9B%86%E7%BE%A4%E6%90%AD%E5%BB%BA/</guid>
+      <description>有空再说
+https://www.cnblogs.com/wuxl360/p/5920330.html
+还没整理
+为什么要有集群
+a) 服务器可能因为代码原因，人为原因，或者自然灾害等造成服务器损坏。数据服务就挂掉了
+b) 大公司都会有很多的服务器(华东地区、华南地区、华中地区、华北地区、西北地区、西南地区、东北地区、台港澳地区机房)
+集群的概念
+集群是一组相互独立的、通过高速网络互联的计算机，它们构成了一个组，并以单一系统的模式加以管理。一个客户与集群相互作用时，集群像是一个独立的服务器。集群配置是用于提高可用性和可缩放性。
+当请求到来首先由负载均衡服务器处理，把请求转发到另外的一台服务器上。
+百度的ip地址 119.75.217.109/
+​ 61.135.169.121/
+Redis集群
+分类
+Ø 软件层面
+Ø 硬件层面
+软件层面：只有一台电脑，在这台电脑上启动了多台redis服务
+硬件层面：存在多台实体电脑,每台电脑都启动了一个redis或者多个redis服务
+参考阅读
+Redis搭建集群http://www.cnblogs.com/wuxl360/p/5920330.html
+go语言redis-cluster开源客户端https://github.com/gitstliu/go-redis-cluster
+配置机器1 # Ø 在演示中，192.168.110.37为当前ubuntu机器的ip
+Ø 在192.168.110.37上进⼊Desktop⽬录，创建conf⽬录
+Ø 在conf⽬录下创建⽂件7000.conf，编辑内容如下
+port 7000 bind 192.168.110.37 daemonize yes pidfile 7000.pid cluster-enabled yes cluster-config-file 7000_node.conf cluster-node-timeout 15000 appendonly yese Ø 在conf⽬录下创建⽂件7001.conf，编辑内容如下
+port 7001 bind 192.168.110.37 daemonize yes pidfile 7001.pid cluster-enabled yes cluster-config-file 7001_node.conf cluster-node-timeout 15000 appendonly yes Ø 在conf⽬录下创建⽂件7002.conf，编辑内容如下</description>
+    </item>
+    
+    <item>
+      <title>Redis基础</title>
+      <link>https://chain-code.github.io/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/2022-03-20-redis%E5%9F%BA%E7%A1%80/</link>
+      <pubDate>Sun, 20 Mar 2022 14:47:04 +0000</pubDate>
+      
+      <guid>https://chain-code.github.io/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/2022-03-20-redis%E5%9F%BA%E7%A1%80/</guid>
+      <description>Redis # 是一种高性能的Key-Value数据库
+NoSQL介绍 # NoSQL：一类新出现的数据库(not only sql)，它的特点：
+1.不支持SQL语法
+2.存储结构跟传统关系型数据库中的那种关系表完全不同，nosql中存储的数据都是Key-Value形式
+3.NoSQL的世界中没有一种通用的语言，每种nosql数据库都有自己的api和语法，以及擅长的业务场景
+NoSQL和SQL数据库的比较： # 适用场景不同：sql数据库适合用于关系特别复杂的数据查询场景，nosql反之
+两者在不断地取长补短，呈现融合趋势
+Redis简介 # Redis是一个开源的使用ANSI C语言编写、支持网络、可基于内存亦可持久化的日志型、Key-Value数据库，并提供多种语言的API。从2010年3月15日起，Redis的开发工作由VMware主持。从2013年5月开始，Redis的开发由Pivotal赞助。
+Redis是 NoSQL技术阵营中的一员，它通过多种键值数据类型来适应不同场景下的存储需求，借助一些高层级的接口使用其可以胜任，如缓存、队列系统的不同角色。
+Redis特性 # Redis 与其他 key - value 缓存产品有以下三个特点：
+Redis支持数据的持久化，可以将内存中的数据保存在磁盘中，重启的时候可以再次加载进行使用。 Redis不仅仅支持简单的key-value类型的数据，同时还提供list列表，set集合，zset有序集合，hash等数据结构的存储。 Redis支持数据的备份，即master-slave模式的数据备份。 Redis 优势 # 性能极高 – Redis能读的速度是110000次/s,写的速度是81000次/s 。 丰富的数据类型 – Redis支持二进制案例的 Strings, Lists, Hashes, Sets 及 Ordered Sets 数据类型操作。 原子 – Redis的所有操作都是原子性的，同时Redis还支持对几个操作全并后的原子性执行。 丰富的特性 – Redis还支持 publish/subscribe, 通知, key 过期等等特性。 Redis应用场景 # 用来做缓存(ehcache/memcached)——redis的所有数据是放在内存中的（内存数据库） 可以在某些特定应用场景下替代传统数据库——比如社交类的应用 在一些大型系统中，巧妙地实现一些特定的功能：session共享、购物车 只要你有丰富的想象力，redis可以用在可以给你无限的惊喜……. 中文官网
+Redis安装（Mac） # 直接brew安装</description>
+    </item>
+    
+    <item>
+      <title>redis面试总结</title>
+      <link>https://chain-code.github.io/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/2021-05-02-redis%E9%9D%A2%E8%AF%95%E6%80%BB%E7%BB%93/</link>
+      <pubDate>Sun, 02 May 2021 20:45:09 +0000</pubDate>
+      
+      <guid>https://chain-code.github.io/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/2021-05-02-redis%E9%9D%A2%E8%AF%95%E6%80%BB%E7%BB%93/</guid>
+      <description>什么是redis? # redis是一个高性能的key-value数据库，它是完全开源免费的，而且redis是一个NOSQL类型数据库，是为了解决高并发、高扩展，大数据存储等一系列的问题而产生的数据库解决方案，是一个非关系型的数据库
+Reids的特点 # Redis本质上是一个Key-Value类型的内存数据库，很像memcached（一个高性能的分布式内存缓存系统），整个数据库统统加载在内存当中进行操作，定期通过异步操作把数据库数据flush到硬盘上进行保存。因为是纯内存操作，Redis的性能非常出色，每秒可以处理超过 10万次读写操作，是已知性能最快的Key-Value DB。
+Redis的出色之处不仅仅是性能，Redis最大的魅力是支持保存多种数据结构，此外单个value的最大限制是1GB，不像 memcached只能保存1MB的数据，因此Redis可以用来实现很多有用的功能，比方说用他的List来做FIFO双向链表，实现一个轻量级的高性 能消息队列服务，用他的Set可以做高性能的tag系统等等。另外Redis也可以对存入的Key-Value设置expire时间，因此也可以被当作一 个功能加强版的memcached来用。
+Redis的主要缺点是数据库容量受到物理内存的限制，不能用作海量数据的高性能读写，因此Redis适合的场景主要局限在较小数据量的高性能操作和运算上。
+Redis是AP的还是CP的？ # CAP理论：分布式系统最多只能同时满足一致性（Consistency)、可用性（Availability）和分区容错性（Partition tolerance)三项中的两项。
+AP
+Redis的设计目标是高性能、高可扩展性和高可用性，Redis的一致性模型是最终一致性，即在某个时间节点的数据可能并不是最新的，但最终会达到一致性的状态。
+Reids没办法保证强一致性的主要原因是，因为它的分布式设计中采用的是异步复制，这导致在节点之间的数据同步延迟和不一致的可能性。
+也就是说，当某个节点上的数据发生改变时，Redis会将这个修改操作发送给其他节点进行同步，但由于网络传输的延迟等原因，这些操作不一定会立即被其他节点接收到和执行，这就可能导致节点之间存在数据不一致的情况。
+Reids的集群模式 # 主从模式 # 这个模式主要为了解决单节点故障问题
+主从模式包括一个主节点和多个从节点。主节点负责处理写操作和读操作，从节点则复制主节点的数据，并且只能处理读操作。当主节点发生故障时，可以将一个从节点升级为主节点，实现故障转移（需要手动实现）。
+优势：简单易用，适合读多写少的场景
+缺点：不具备故障自动转移能力，没办法做容错和恢复。主节点宕机若数据没有及时复制到从节点，会导致数据丢失。
+哨兵模式 # 为了解决主从模式无法自动容错及恢复问题，引入哨兵模式。
+哨兵模式是在主从模式的基础上加入哨兵节点。哨兵节点是一种特殊的Redis节点，用于监控主节点和从节点的状态。当主节点发生故障时，哨兵节点可以自动进行故障转移，选择一个合适的从节点升级为主节点，并通知其他从节点和应用程序进行更新。
+通常需要不俗多个哨兵节点，以确保故障转移的可靠性。
+哨兵节点定期发送ping命令到主节点和从节点，当指定时间内为收到相应，则哨兵节点会将该节点标记为主管下线。如果一个主节点被多数哨兵标记为主观下线，则认为它客观下线。挂了
+此时，哨兵节点触发故障转移，从所有健康从节点中选择一个新的主节点，并将所有从节点切换到新的主节点，实现故障自动转移。同时，哨兵节点会更新所有客户端的配置，指向新的主节点。
+Cluster模式 # 它将数据自动分片到多个节点上，每个节点只负责一部分数据。
+Redis Cluster采用主从复制模式来提高可用性。每个分片都有一个主节点和多个从节点。主节点负责处理写操作，而从节点负责复制主节点的数据并处理读请求。
+Redis Cluster能够自动检测节点的故障。当一个主节点失去连接或不可达时，Redis Cluster会尝试将该节点标记为不可用，并从可用的从节点中提升一个新的主节点。
+Redis Cluster是适用于大规模应用的解决方案，它提供了更好的横向扩展和容错能力。它自动管理数据分片和故障转移，减少了运维的负担。
+Cluster模式的特点是数据分片存储在不同的节点上，每个节点都可以单独对外提供读写服务。不存在单点故障的问题。
+Redis Cluster中使用事务和lua有什么限制？ # **在 Redis Cluster 中，事务不能跨多个节点执行。**事务中涉及的所有键必须位于同一节点上。如果尝试在一个事务中包含多个分片的键，事务将失败。另外，对 WATCH 命令也用同样的限制，要求他只能监视位于同一分片上的键。
+**执行 Lua 脚本时，脚本中访问的所有键也必须位于同一节点。**Redis 不会在节点之间迁移数据来支持跨节点的脚本执行。
+RDB和AOD的写回策略分别是什么？ # 写回策略是指将数据从内存写入到持久化存储（如磁盘）的方式和时机。在Redis中，不同的持久化机制有着不同的写回策略。
+RDB # 定时出发
+Redis通过配置文件中 save 参数定义了 RDB 的自动保存条件。</description>
+    </item>
+    
+  </channel>
+</rss>

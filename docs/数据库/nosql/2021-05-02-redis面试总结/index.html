@@ -1,0 +1,5964 @@
+<!DOCTYPE html>
+<html lang="zh-cn" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="什么是redis? # redis是一个高性能的key-value数据库，它是完全开源免费的，而且redis是一个NOSQL类型数据库，是为了解决高并发、高扩展，大数据存储等一系列的问题而产生的数据库解决方案，是一个非关系型的数据库
+Reids的特点 # Redis本质上是一个Key-Value类型的内存数据库，很像memcached（一个高性能的分布式内存缓存系统），整个数据库统统加载在内存当中进行操作，定期通过异步操作把数据库数据flush到硬盘上进行保存。因为是纯内存操作，Redis的性能非常出色，每秒可以处理超过 10万次读写操作，是已知性能最快的Key-Value DB。
+Redis的出色之处不仅仅是性能，Redis最大的魅力是支持保存多种数据结构，此外单个value的最大限制是1GB，不像 memcached只能保存1MB的数据，因此Redis可以用来实现很多有用的功能，比方说用他的List来做FIFO双向链表，实现一个轻量级的高性 能消息队列服务，用他的Set可以做高性能的tag系统等等。另外Redis也可以对存入的Key-Value设置expire时间，因此也可以被当作一 个功能加强版的memcached来用。
+Redis的主要缺点是数据库容量受到物理内存的限制，不能用作海量数据的高性能读写，因此Redis适合的场景主要局限在较小数据量的高性能操作和运算上。
+Redis是AP的还是CP的？ # CAP理论：分布式系统最多只能同时满足一致性（Consistency)、可用性（Availability）和分区容错性（Partition tolerance)三项中的两项。
+AP
+Redis的设计目标是高性能、高可扩展性和高可用性，Redis的一致性模型是最终一致性，即在某个时间节点的数据可能并不是最新的，但最终会达到一致性的状态。
+Reids没办法保证强一致性的主要原因是，因为它的分布式设计中采用的是异步复制，这导致在节点之间的数据同步延迟和不一致的可能性。
+也就是说，当某个节点上的数据发生改变时，Redis会将这个修改操作发送给其他节点进行同步，但由于网络传输的延迟等原因，这些操作不一定会立即被其他节点接收到和执行，这就可能导致节点之间存在数据不一致的情况。
+Reids的集群模式 # 主从模式 # 这个模式主要为了解决单节点故障问题
+主从模式包括一个主节点和多个从节点。主节点负责处理写操作和读操作，从节点则复制主节点的数据，并且只能处理读操作。当主节点发生故障时，可以将一个从节点升级为主节点，实现故障转移（需要手动实现）。
+优势：简单易用，适合读多写少的场景
+缺点：不具备故障自动转移能力，没办法做容错和恢复。主节点宕机若数据没有及时复制到从节点，会导致数据丢失。
+哨兵模式 # 为了解决主从模式无法自动容错及恢复问题，引入哨兵模式。
+哨兵模式是在主从模式的基础上加入哨兵节点。哨兵节点是一种特殊的Redis节点，用于监控主节点和从节点的状态。当主节点发生故障时，哨兵节点可以自动进行故障转移，选择一个合适的从节点升级为主节点，并通知其他从节点和应用程序进行更新。
+通常需要不俗多个哨兵节点，以确保故障转移的可靠性。
+哨兵节点定期发送ping命令到主节点和从节点，当指定时间内为收到相应，则哨兵节点会将该节点标记为主管下线。如果一个主节点被多数哨兵标记为主观下线，则认为它客观下线。挂了
+此时，哨兵节点触发故障转移，从所有健康从节点中选择一个新的主节点，并将所有从节点切换到新的主节点，实现故障自动转移。同时，哨兵节点会更新所有客户端的配置，指向新的主节点。
+Cluster模式 # 它将数据自动分片到多个节点上，每个节点只负责一部分数据。
+Redis Cluster采用主从复制模式来提高可用性。每个分片都有一个主节点和多个从节点。主节点负责处理写操作，而从节点负责复制主节点的数据并处理读请求。
+Redis Cluster能够自动检测节点的故障。当一个主节点失去连接或不可达时，Redis Cluster会尝试将该节点标记为不可用，并从可用的从节点中提升一个新的主节点。
+Redis Cluster是适用于大规模应用的解决方案，它提供了更好的横向扩展和容错能力。它自动管理数据分片和故障转移，减少了运维的负担。
+Cluster模式的特点是数据分片存储在不同的节点上，每个节点都可以单独对外提供读写服务。不存在单点故障的问题。
+Redis Cluster中使用事务和lua有什么限制？ # **在 Redis Cluster 中，事务不能跨多个节点执行。**事务中涉及的所有键必须位于同一节点上。如果尝试在一个事务中包含多个分片的键，事务将失败。另外，对 WATCH 命令也用同样的限制，要求他只能监视位于同一分片上的键。
+**执行 Lua 脚本时，脚本中访问的所有键也必须位于同一节点。**Redis 不会在节点之间迁移数据来支持跨节点的脚本执行。
+RDB和AOD的写回策略分别是什么？ # 写回策略是指将数据从内存写入到持久化存储（如磁盘）的方式和时机。在Redis中，不同的持久化机制有着不同的写回策略。
+RDB # 定时出发
+Redis通过配置文件中 save 参数定义了 RDB 的自动保存条件。">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#343a40">
+<meta name="color-scheme" content="light dark"><meta property="og:title" content="redis面试总结" />
+<meta property="og:description" content="什么是redis? # redis是一个高性能的key-value数据库，它是完全开源免费的，而且redis是一个NOSQL类型数据库，是为了解决高并发、高扩展，大数据存储等一系列的问题而产生的数据库解决方案，是一个非关系型的数据库
+Reids的特点 # Redis本质上是一个Key-Value类型的内存数据库，很像memcached（一个高性能的分布式内存缓存系统），整个数据库统统加载在内存当中进行操作，定期通过异步操作把数据库数据flush到硬盘上进行保存。因为是纯内存操作，Redis的性能非常出色，每秒可以处理超过 10万次读写操作，是已知性能最快的Key-Value DB。
+Redis的出色之处不仅仅是性能，Redis最大的魅力是支持保存多种数据结构，此外单个value的最大限制是1GB，不像 memcached只能保存1MB的数据，因此Redis可以用来实现很多有用的功能，比方说用他的List来做FIFO双向链表，实现一个轻量级的高性 能消息队列服务，用他的Set可以做高性能的tag系统等等。另外Redis也可以对存入的Key-Value设置expire时间，因此也可以被当作一 个功能加强版的memcached来用。
+Redis的主要缺点是数据库容量受到物理内存的限制，不能用作海量数据的高性能读写，因此Redis适合的场景主要局限在较小数据量的高性能操作和运算上。
+Redis是AP的还是CP的？ # CAP理论：分布式系统最多只能同时满足一致性（Consistency)、可用性（Availability）和分区容错性（Partition tolerance)三项中的两项。
+AP
+Redis的设计目标是高性能、高可扩展性和高可用性，Redis的一致性模型是最终一致性，即在某个时间节点的数据可能并不是最新的，但最终会达到一致性的状态。
+Reids没办法保证强一致性的主要原因是，因为它的分布式设计中采用的是异步复制，这导致在节点之间的数据同步延迟和不一致的可能性。
+也就是说，当某个节点上的数据发生改变时，Redis会将这个修改操作发送给其他节点进行同步，但由于网络传输的延迟等原因，这些操作不一定会立即被其他节点接收到和执行，这就可能导致节点之间存在数据不一致的情况。
+Reids的集群模式 # 主从模式 # 这个模式主要为了解决单节点故障问题
+主从模式包括一个主节点和多个从节点。主节点负责处理写操作和读操作，从节点则复制主节点的数据，并且只能处理读操作。当主节点发生故障时，可以将一个从节点升级为主节点，实现故障转移（需要手动实现）。
+优势：简单易用，适合读多写少的场景
+缺点：不具备故障自动转移能力，没办法做容错和恢复。主节点宕机若数据没有及时复制到从节点，会导致数据丢失。
+哨兵模式 # 为了解决主从模式无法自动容错及恢复问题，引入哨兵模式。
+哨兵模式是在主从模式的基础上加入哨兵节点。哨兵节点是一种特殊的Redis节点，用于监控主节点和从节点的状态。当主节点发生故障时，哨兵节点可以自动进行故障转移，选择一个合适的从节点升级为主节点，并通知其他从节点和应用程序进行更新。
+通常需要不俗多个哨兵节点，以确保故障转移的可靠性。
+哨兵节点定期发送ping命令到主节点和从节点，当指定时间内为收到相应，则哨兵节点会将该节点标记为主管下线。如果一个主节点被多数哨兵标记为主观下线，则认为它客观下线。挂了
+此时，哨兵节点触发故障转移，从所有健康从节点中选择一个新的主节点，并将所有从节点切换到新的主节点，实现故障自动转移。同时，哨兵节点会更新所有客户端的配置，指向新的主节点。
+Cluster模式 # 它将数据自动分片到多个节点上，每个节点只负责一部分数据。
+Redis Cluster采用主从复制模式来提高可用性。每个分片都有一个主节点和多个从节点。主节点负责处理写操作，而从节点负责复制主节点的数据并处理读请求。
+Redis Cluster能够自动检测节点的故障。当一个主节点失去连接或不可达时，Redis Cluster会尝试将该节点标记为不可用，并从可用的从节点中提升一个新的主节点。
+Redis Cluster是适用于大规模应用的解决方案，它提供了更好的横向扩展和容错能力。它自动管理数据分片和故障转移，减少了运维的负担。
+Cluster模式的特点是数据分片存储在不同的节点上，每个节点都可以单独对外提供读写服务。不存在单点故障的问题。
+Redis Cluster中使用事务和lua有什么限制？ # **在 Redis Cluster 中，事务不能跨多个节点执行。**事务中涉及的所有键必须位于同一节点上。如果尝试在一个事务中包含多个分片的键，事务将失败。另外，对 WATCH 命令也用同样的限制，要求他只能监视位于同一分片上的键。
+**执行 Lua 脚本时，脚本中访问的所有键也必须位于同一节点。**Redis 不会在节点之间迁移数据来支持跨节点的脚本执行。
+RDB和AOD的写回策略分别是什么？ # 写回策略是指将数据从内存写入到持久化存储（如磁盘）的方式和时机。在Redis中，不同的持久化机制有着不同的写回策略。
+RDB # 定时出发
+Redis通过配置文件中 save 参数定义了 RDB 的自动保存条件。" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://chain-code.github.io/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/2021-05-02-redis%E9%9D%A2%E8%AF%95%E6%80%BB%E7%BB%93/" /><meta property="article:section" content="docs" />
+<meta property="article:published_time" content="2021-05-02T20:45:09+00:00" />
+<meta property="article:modified_time" content="2021-05-02T20:45:09+00:00" />
+<title>redis面试总结 | Soulmate</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/favicon.png" >
+<link rel="stylesheet" href="/book.min.f8de3645fe00591b41524aee174e19edd98a22255a2930a0cdc82a94835ba387.css" integrity="sha256-&#43;N42Rf4AWRtBUkruF04Z7dmKIiVaKTCgzcgqlINbo4c=" crossorigin="anonymous">
+  <script defer src="/flexsearch.min.js"></script>
+  <script defer src="/en.search.min.9894200e33a0a93d2af6254dc561cb07c10757b39840774a8eba2434712d8feb.js" integrity="sha256-mJQgDjOgqT0q9iVNxWHLB8EHV7OYQHdKjrokNHEtj&#43;s=" crossorigin="anonymous"></script>
+<!--
+Made with Book Theme
+https://github.com/alex-shpak/hugo-book
+-->
+  
+</head>
+<body dir="ltr">
+  <input type="checkbox" class="hidden toggle" id="menu-control" />
+  <input type="checkbox" class="hidden toggle" id="toc-control" />
+  <main class="container flex">
+    <aside class="book-menu">
+      <div class="book-menu-content">
+        
+  <nav>
+<h2 class="book-brand">
+  <a class="flex align-center" href="/"><img src="/logo.png" alt="Logo" /><span>Soulmate</span>
+  </a>
+</h2>
+
+
+<div class="book-search">
+  <input type="text" id="book-search-input" placeholder="Search" aria-label="Search" maxlength="64" data-hotkeys="s/" />
+  <div class="book-search-spinner hidden"></div>
+  <ul id="book-search-results"></ul>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+
+
+  
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-074eed0fb8c6f9d99dfeff898388792f" class="toggle"  />
+    <label for="section-074eed0fb8c6f9d99dfeff898388792f" class="flex justify-between">
+      <a role="button" class="">计算机基础</a>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>操作系统</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E5%9F%BA%E7%A1%80/" class="">操作系统基础</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E7%89%9B%E5%AE%A2%E5%85%AB%E8%82%A1/" class="">牛客八股</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E9%97%AE%E9%A2%98%E6%80%BB%E7%BB%93&#43;%E7%AD%94%E6%A1%88/" class="">问题总结&#43;答案</a>
+  
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>计算机网络</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/localhost%E4%B8%8E127.0.0.1/" class="">localhost与127.0.0.1</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" class="">计算机网络基础</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>数据结构与算法</span>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>LeetCode刷题</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/leetcode%E5%88%B7%E9%A2%98/2021-10-14-golang%E5%8A%9B%E6%89%A3%E5%88%B7%E9%A2%98%E4%B8%80/" class="">golang力扣刷题（一）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/leetcode%E5%88%B7%E9%A2%98/%E6%AF%8F%E6%97%A5%E4%B8%80%E9%A2%98%E4%B8%80/" class="">每日一题（一）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/leetcode%E5%88%B7%E9%A2%98/%E7%BC%96%E7%A8%8B%E9%A2%98/" class="">编程题</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/leetcode%E5%88%B7%E9%A2%98/2021-11-04-golang%E5%8A%9B%E6%89%A3%E5%88%B7%E9%A2%98%E4%BA%8C/" class="">golang力扣刷题（二）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/leetcode%E5%88%B7%E9%A2%98/%E5%BF%85%E5%88%B7top101/" class="">必刷top101</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>算法总结</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/%E7%AE%97%E6%B3%95%E6%80%BB%E7%BB%93/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84-go/" class="">数据结构-go</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/%E7%AE%97%E6%B3%95%E6%80%BB%E7%BB%93/%E5%B8%83%E9%9A%86%E8%BF%87%E6%BB%A4%E5%99%A8/" class="">布隆过滤器</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/%E7%AE%97%E6%B3%95%E6%80%BB%E7%BB%93/%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/" class="">算法基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/%E7%AE%97%E6%B3%95%E6%80%BB%E7%BB%93/2021-10-28-leetcode%E7%AE%97%E6%B3%95%E6%80%BB%E7%BB%93/" class="">LeetCode算法总结</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>文件解析与逆向</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%96%87%E4%BB%B6%E8%A7%A3%E6%9E%90%E4%B8%8E%E9%80%86%E5%90%91/mp4%E6%A0%BC%E5%BC%8F%E5%88%86%E6%9E%90/" class="">MP4格式分析</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%96%87%E4%BB%B6%E8%A7%A3%E6%9E%90%E4%B8%8E%E9%80%86%E5%90%91/%E6%9F%90%E8%A1%8C%E8%BD%A6%E8%AE%B0%E5%BD%95%E4%BB%AA%E8%A7%A3%E6%9E%90/" class="">某行车记录仪解析</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-a01330b7fdf6ac9265b5aa8ddaeb4445" class="toggle"  />
+    <label for="section-a01330b7fdf6ac9265b5aa8ddaeb4445" class="flex justify-between">
+      <a role="button" class="">编程语言</a>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>Go</span>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>基础</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/2021-04-07-go%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80%E4%B8%80/" class="">go语言基础（一）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/channel/" class="">Channel</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/go-%E4%B8%AD%E4%BD%BF%E7%94%A8-sync.pool-%E6%97%B6%E5%8F%AF%E8%83%BD%E9%81%87%E5%88%B0%E7%9A%84%E9%99%B7%E9%98%B1/" class="">Go 中使用 sync.Pool 时可能遇到的陷阱</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/golangci-lint/" class="">golangci-lint</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/golang%E6%8E%A7%E6%B5%81/" class="">Golang控流</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/golang%E9%99%90%E6%B5%81%E5%AE%9E%E8%B7%B5/" class="">golang限流实践</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/go%E6%B3%9B%E5%9E%8B%E4%BB%8B%E7%BB%8D/" class="">go泛型介绍</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/g%E7%9A%84%E4%BD%BF%E7%94%A8/" class="">g的使用</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/panic/" class="">panic</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/pprof/" class="">pprof</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/protobuf/" class="">ProtoBuf</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/url/" class="">URL</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E5%8C%85%E7%AE%A1%E7%90%86/" class="">包管理</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E5%8D%95%E5%85%83%E6%B5%8B%E8%AF%95/" class="">单元测试</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/io.copy/" class="">奇怪的io.copy</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E5%B8%B8%E7%94%A8%E4%B8%9A%E5%8A%A1%E4%BB%A3%E7%A0%81/" class="">常用业务代码</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E7%9B%91%E5%90%AC%E6%96%87%E4%BB%B6%E5%A4%B9%E6%96%B0%E5%A2%9E%E6%96%87%E4%BB%B6/" class="">监听文件夹新增文件</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/go%E9%81%BF%E5%9D%91%E6%8C%87%E5%8D%97/" class="">Go避坑指南</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/2021-10-26-go%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80%E4%BA%8C/" class="">go语言基础（二）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/go%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80%E4%B8%89/" class="">go语言基础（三）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/2021-12-20-benchmark%E6%B5%8B%E8%AF%95/" class="">benchmark测试</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/go%E5%AE%89%E5%85%A8%E6%8C%87%E5%8D%97/" class="">Go安全指南</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/json%E5%BA%8F%E5%88%97%E5%8C%96/" class="">Json序列化</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E4%BD%BF%E7%94%A8ollvm%E6%B7%B7%E6%B7%86hello-world/" class="">使用 Ollvm混淆 Hello World</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E7%BB%8F%E9%AA%8C%E5%88%86%E4%BA%AB%E5%90%88%E9%9B%86/" class="">经验分享合集</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/goland%E5%B8%B8%E7%94%A8%E6%8A%80%E5%B7%A7/" class="">Goland常用技巧</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>高阶</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E9%AB%98%E9%98%B6-%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80/" class="">Go高阶-语言基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E5%86%85%E5%AD%98%E5%AF%B9%E9%BD%90/" class="">Go内存对齐</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/%E5%B9%B6%E5%8F%91%E7%BC%96%E7%A8%8B/" class="">并发编程</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E9%AB%98%E9%98%B6-%E8%AF%AD%E8%A8%80%E7%B1%BB%E5%BA%93/" class="">Go高阶 语言类库</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96/" class="">go性能优化</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E9%AB%98%E9%98%B6-%E9%AB%98%E7%BA%A7%E7%89%B9%E6%80%A7/" class="">Go高阶 高级特性</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/%E6%98%93%E9%94%99%E7%BB%86%E8%8A%82/" class="">易错细节</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E8%AF%AD%E8%A8%80%E5%BA%95%E5%B1%82%E5%9F%BA%E7%A1%80/" class="">go语言底层基础</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>标准库</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/cron/" class="">cron</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/flag/" class="">Flag</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/atomic/" class="">Atomic</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/os/" class="">Os</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/strconv/" class="">Strconv</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/sort/" class="">Sort</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/strings/" class="">Strings</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/reflect/" class="">Reflect</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/context/" class="">context</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/filepath/" class="">filepath</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/math/" class="">math</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/time/" class="">Time</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/sync/" class="">Sync</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>第三方库</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93/resty/" class="">resty</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93/diskqueue/" class="">diskqueue</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93/gofpdf/" class="">gofpdf</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>面试题</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%9D%A2%E8%AF%95%E9%A2%98/%E9%9D%A2%E8%A7%86%E9%A2%98%E6%80%BB%E7%BB%93%E4%B8%80/" class="">面视题总结（一）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%9D%A2%E8%AF%95%E9%A2%98/%E9%9D%A2%E8%A7%86%E9%A2%98%E6%80%BB%E7%BB%93%E4%BA%8C/" class="">面视题总结（二）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%9D%A2%E8%AF%95%E9%A2%98/%E9%9D%A2%E8%AF%95%E9%9B%86%E9%94%A6/" class="">面试集锦</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>Python</span>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>基础</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/python%E5%86%85%E5%AD%98%E6%B3%84%E6%BC%8F%E6%8E%92%E6%9F%A5%E6%96%B9%E6%B3%95/" class="">python内存泄漏排查方法</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/python%E5%9F%BA%E7%A1%80/" class="">python基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/python%E5%AE%89%E8%A3%85/" class="">python安装</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/venv%E8%99%9A%E6%8B%9F%E7%8E%AF%E5%A2%83/" class="">venv虚拟环境</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/%E5%BC%80%E5%8F%91%E5%AE%9E%E4%BE%8B/" class="">开发实例</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/%E6%97%A5%E5%B8%B8%E5%B0%8F%E8%84%9A%E6%9C%AC/" class="">日常小脚本</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>标准库</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/argparse/" class="">argparse</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/collections/" class="">collections</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/detetime/" class="">datetime</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/decord/" class="">Decord</a>
+  
+
+        </li>
+      
+    
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/uvicorn/" class="">uvicorn</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/%E6%AD%A3%E5%88%99%E8%A1%A8%E8%BE%BE%E5%BC%8F/" class="">正则表达式</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>C&amp;C&#43;&#43;</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/c&#43;&#43;%E9%83%A8%E7%BD%B2paddleocr/" class="">C&#43;&#43;部署PaddleOCR</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/cgo/" class="">CGo</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/cgo%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98%E8%A7%A3%E5%86%B3/" class="">CGO遇到的问题解决</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/libewf%E5%BA%93%E7%BC%96%E8%AF%91/" class="">libewf库编译</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/%E4%B8%9A%E5%8A%A1%E4%BB%A3%E7%A0%81/" class="">业务代码</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/%E5%9C%A8cgo%E4%B8%AD%E9%9B%86%E6%88%90%E5%92%8C%E8%B0%83%E7%94%A8dll%E6%96%87%E4%BB%B6/" class="">在CGO中集成和调用DLL文件</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>前端</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/restfulapi/" class="">Restful API</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/vite&#43;vue%E5%BF%AB%E9%80%9F%E6%90%AD%E5%BB%BA%E9%A1%B9%E7%9B%AE/" class="">Vite&#43;Vue快速搭建项目</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/vue3/" class="">Vue3</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/vue%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA/" class="">Vue环境搭建</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/websocket/" class="">Web Socket</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/webstorm-debug/" class="">WebStorm-debug</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-b31e631947361bcc6bd542af782f5419" class="toggle" checked />
+    <label for="section-b31e631947361bcc6bd542af782f5419" class="flex justify-between">
+      <a role="button" class="">数据库</a>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>关系型</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/mysql%E7%9B%B8%E5%85%B3%E9%97%AE%E9%A2%982/" class="">MySql相关问题2</a>
+  
+
+        </li>
+      
+    
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80-%E7%89%9B%E5%AE%A2/" class="">数据库基础-牛客</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/" class="">数据库基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/mysql%E7%9B%B8%E5%85%B3%E9%97%AE%E9%A2%981/" class="">MySql相关问题1</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/mysql%E9%94%81%E7%9B%B8%E5%85%B3%E6%80%BB%E7%BB%93/" class="">MySql锁相关总结</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/fts/" class="">fts</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/sqlite/" class="">Sqlite</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/2021-04-20-mysql%E5%9F%BA%E7%A1%80%E6%80%BB%E7%BB%93/" class="">MySql基础总结</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/mac%E8%BF%9E%E6%8E%A5%E6%95%B0%E6%8D%AE%E5%BA%93%E6%89%80%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98/" class="">Mac连接数据库所遇到的问题</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/sqlite%E6%95%B0%E6%8D%AE%E5%BA%93%E6%8F%92%E5%85%A5%E4%BC%98%E5%8C%96/" class="">Sqlite数据库插入优化</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>NoSQL</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/mongodb%E5%AE%89%E8%A3%85/" class="">Mongodb安装</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/redis%E9%9D%A2%E8%AF%95%E9%A2%98%E6%80%BB%E7%BB%932/" class="">Redis面试题总结2</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/2022-03-21-redis%E9%9B%86%E7%BE%A4%E6%90%AD%E5%BB%BA/" class="">Redis集群搭建</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/2022-03-20-redis%E5%9F%BA%E7%A1%80/" class="">Redis基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/2021-05-02-redis%E9%9D%A2%E8%AF%95%E6%80%BB%E7%BB%93/" class="active">redis面试总结</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>向量数据库</span>
+  
+
+          
+  <ul>
+    
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>图数据库</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%9B%BE%E6%95%B0%E6%8D%AE%E5%BA%93/kuzu/" class="">kuzu</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%9B%BE%E6%95%B0%E6%8D%AE%E5%BA%93/neo4j/" class="">Neo4j</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>数据库基础</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/%E5%88%86%E5%BA%93%E5%88%86%E8%A1%A8/" class="">分库分表</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E5%BA%93%E8%A7%84%E8%8C%83%E5%8C%96/" class="">数据库规范化</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E5%BA%93%E8%AE%BE%E8%AE%A1/" class="">数据库设计</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/xorm/" class="">Xorm</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/gorm/" class="">Gorm</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/%E5%B8%B8%E8%A7%81%E6%95%B0%E6%8D%AE%E5%BA%93%E7%9A%84%E5%A4%87%E4%BB%BD%E4%B8%8E%E6%81%A2%E5%A4%8D/" class="">常见数据库的备份与恢复</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-20a918af67717636f20ffe753cafeb6b" class="toggle"  />
+    <label for="section-20a918af67717636f20ffe753cafeb6b" class="flex justify-between">
+      <a role="button" class="">后端与架构</a>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>架构基础</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/" class="">系统架构基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E6%95%B4%E4%BD%93%E6%9E%B6%E6%9E%84-ai%E7%BB%84%E4%BB%B6%E4%B8%8Emcp/" class="">demo架构</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E6%9E%B6%E6%9E%84%E6%80%BB%E8%A7%88/" class="">架构总览</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E9%9B%B6%E6%8B%B7%E8%B4%9Dzero-copy%E4%B8%8E-mmap-%E5%86%85%E5%AD%98%E6%98%A0%E5%B0%84/" class="">零拷贝（Zero-Copy）与 mmap 内存映射</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E5%BA%94%E7%94%A8%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E/" class="">项目使用</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>Web框架</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/gin%E5%8F%82%E6%95%B0%E7%BB%91%E5%AE%9A/" class="">Gin参数绑定</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/jwtcookie-%E4%B8%8E-session/" class="">JWT、Cookie 与 Session</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/swagger/" class="">Swagger</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/%E5%8A%A8%E6%80%81%E8%B7%AF%E7%94%B1%E4%B8%8E%E9%9D%99%E6%80%81%E8%B7%AF%E7%94%B1/" class="">动态路由与静态路由</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/gin%E6%A1%86%E6%9E%B6/" class="">gin框架</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/%E6%B5%81%E5%BC%8F%E6%95%B0%E6%8D%AE/" class="">流式数据</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/%E7%BE%A4%E8%81%8A%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1/" class="">群聊系统设计</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/beego%E6%A1%86%E6%9E%B6/" class="">Beego框架</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>微服务</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/consul/" class="">consul</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/grpc/" class="">Grpc</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/grpc%E6%8B%A6%E6%88%AA%E5%99%A8retry/" class="">grpc拦截器retry</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/kratos/" class="">kratos</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/traefik/" class="">traefik</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/%E5%BE%AE%E6%9C%8D%E5%8A%A1/" class="">微服务</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>消息队列</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%B6%88%E6%81%AF%E9%98%9F%E5%88%97/nats%E6%B6%88%E6%81%AF%E9%98%9F%E5%88%97/" class="">NATS消息队列</a>
+  
+
+        </li>
+      
+    
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>分布式</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%88%86%E5%B8%83%E5%BC%8F/elasticsearch%E9%9D%A2%E8%AF%95%E9%A2%98/" class="">Elastic Search面试题</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%88%86%E5%B8%83%E5%BC%8F/%E5%88%86%E5%B8%83%E5%BC%8F%E9%9D%A2%E8%AF%95%E9%A2%98/" class="">分布式面试题</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%88%86%E5%B8%83%E5%BC%8F/%E5%9C%BA%E6%99%AF%E9%A2%98/" class="">场景题</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%88%86%E5%B8%83%E5%BC%8F/%E9%AB%98%E5%B9%B6%E5%8F%91%E9%AB%98%E5%8F%AF%E7%94%A8/" class="">高并发高可用</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>设计模式</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/%E5%88%9B%E5%BB%BA%E5%9E%8B%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/" class="">创建型设计模式</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/%E7%BB%93%E6%9E%84%E5%9E%8B%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/" class="">结构型设计模式</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/%E8%A1%8C%E4%B8%BA%E5%9E%8B%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/" class="">行为型设计模式</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F%E6%89%A9%E5%B1%95/" class="">设计模式扩展</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-8ba21bf2e3c2a65f2391a20e1fdc273a" class="toggle"  />
+    <label for="section-8ba21bf2e3c2a65f2391a20e1fdc273a" class="flex justify-between">
+      <a role="button" class="">人工智能</a>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>基础理论</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA/%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86/" class="">基础知识</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA/%E5%9F%BA%E7%A1%80%E9%97%AE%E9%A2%98/" class="">基础问题</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA/ai%E7%9F%A5%E8%AF%86%E6%99%AE%E5%8F%8A/" class="">Ai知识普及</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>计算机视觉</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/ocr%E8%AF%86%E5%88%AB/" class="">Ocr识别</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/reid%E6%95%B0%E6%8D%AE%E9%9B%86/" class="">Reid数据集</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/reid%E8%A1%8C%E4%BA%BA%E9%87%8D%E8%AF%86%E5%88%AB/" class="">Reid行人重识别</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/tracker%E7%9B%AE%E6%A0%87%E8%BF%BD%E8%B8%AA/" class="">tracker目标追踪</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/yolo-world/" class="">yolo-world</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/yolo%E5%BA%95%E5%B1%82%E5%8E%9F%E7%90%86/" class="">yolo底层原理</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/yolo%E6%95%B0%E6%8D%AE%E9%9B%86/" class="">yolo数据集</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/%E4%BA%BA%E8%84%B8%E8%AF%86%E5%88%AB/" class="">人脸识别</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/%E5%9B%BE%E5%83%8F%E5%A2%9E%E5%BC%BA%E4%BB%8B%E7%BB%8D/" class="">图像增强介绍</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/%E5%9B%BE%E5%83%8F%E8%B6%85%E5%88%86%E5%8E%9F%E7%90%86/" class="">图像超分原理</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/%E8%A7%86%E9%A2%91%E8%B6%85%E5%88%86/" class="">视频超分</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/yolov8%E5%BF%AB%E9%80%9F%E4%B8%8A%E6%89%8B&#43;%E5%AE%9E%E8%B7%B5/" class="">Yolov8快速上手 实践</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>生成式AI</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/agent-skills/" class="">agent skills</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/agent%E7%BB%8F%E5%85%B8%E8%8C%83%E5%BC%8F%E6%9E%84%E5%BB%BA/" class="">Agent经典范式构建</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/mcp%E6%9C%8D%E5%8A%A1/" class="">MCP服务</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/qwen-embedding%E6%A8%A1%E5%9E%8B/" class="">qwen-embedding模型</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/qwen2.5-vl%E6%BA%90%E7%A0%81%E9%83%A8%E7%BD%B2/" class="">Qwen2.5-vl源码部署</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/skills/" class="">skills</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/xinference%E5%9F%BA%E7%A1%80/" class="">Xinference基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/%E5%90%91%E9%87%8F%E5%85%A5%E5%BA%93%E6%B5%81%E7%A8%8B/" class="">向量入库</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/%E5%88%A9%E7%94%A8dspy%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90prompt/" class="">利用 Dspy自动生成 Prompt</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>AI编程工具</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/claude/" class="">claude</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/cursor%E7%BB%AD%E6%9D%AF/" class="">cursor续杯</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/trae%E4%BD%BF%E7%94%A8%E5%BF%83%E5%BE%97%E5%88%86%E4%BA%AB/" class="">Trae使用心得分享</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/%E5%80%9F%E5%8A%A9ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7%E4%BB%8E%E9%9B%B6%E6%9E%84%E5%BB%BA%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%A7%86%E5%8C%96%E5%B9%B3%E5%8F%B0%E5%A4%8D%E7%9B%98-/" class="">借助AI编程工具从零构建数据可视化平台复盘</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/%E9%A1%B9%E7%9B%AE%E6%94%B6%E8%97%8F/" class="">项目收藏</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>框架与部署</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E6%A1%86%E6%9E%B6%E4%B8%8E%E9%83%A8%E7%BD%B2/opencv_cuda%E7%BC%96%E8%AF%91/" class="">Opencv Cuda编译</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E6%A1%86%E6%9E%B6%E4%B8%8E%E9%83%A8%E7%BD%B2/pytorch%E9%A3%9F%E8%B0%B1/" class="">pytorch食谱</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E6%A1%86%E6%9E%B6%E4%B8%8E%E9%83%A8%E7%BD%B2/%E5%8D%8E%E4%B8%BA%E6%98%87%E8%85%BE910b%E9%80%82%E9%85%8D%E8%AE%B0%E5%BD%95/" class="">华为昇腾910B适配记录</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E6%A1%86%E6%9E%B6%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%9B%B8%E5%85%B3%E5%B7%A5%E5%85%B7%E5%BA%93/" class="">相关工具库</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-5ee6dbeeb93d5d07b824c3368271f046" class="toggle"  />
+    <label for="section-5ee6dbeeb93d5d07b824c3368271f046" class="flex justify-between">
+      <a role="button" class="">区块链</a>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>Fabric</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2022-02-25-fabric%E7%9B%B8%E5%85%B3%E6%9C%BA%E5%88%B6%E4%B8%8E%E5%8E%9F%E7%90%86/" class="">fabric相关机制与原理</a>
+  
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>环境测试</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/fabric%E7%BD%91%E7%BB%9C%E4%B8%AD%E7%9A%84%E6%8A%A5%E9%94%99%E4%B8%80/" class="">fabric网络中的报错（一）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-03-22-fabric%E7%BD%91%E7%BB%9C%E4%B8%AD%E7%9A%84%E6%8A%A5%E9%94%99%E4%BA%8C/" class="">fabric网络中的报错（二）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-03-24-fabric%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA/" class="">fabric环境搭建</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-03-25-fabric-solo%E8%8A%82%E7%82%B9%E6%B5%8B%E8%AF%95/" class="">solo节点测试</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-03-25-fabric%E5%A4%9A%E6%9C%BA%E6%90%AD%E5%BB%BA/" class="">fabric多机搭建</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-12-20-%E9%83%A8%E7%BD%B2tape%E6%B5%8B%E8%AF%95/" class="">部署tape测试</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-05-01-%E6%89%8B%E5%8A%A8%E7%94%9F%E6%88%90ca%E8%AF%81%E4%B9%A6%E6%90%AD%E5%BB%BAfabric%E7%BD%91%E7%BB%9C/" class="">手动生成ca证书搭建fabric网络</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-03-18-centos%E5%AE%89%E8%A3%85fabric1.2/" class="">centos安装fabric1.2</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>配置文件</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/2021-05-01-cryptogen%E7%94%9F%E6%88%90%E7%9A%84%E8%AF%81%E4%B9%A6%E8%AF%A6%E8%A7%A3/" class="">cryptogen生成的证书详解</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/2021-03-30-config-yaml%E6%96%87%E4%BB%B6%E8%AF%A6%E8%A7%A3/" class="">config.yaml文件详解</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/2021-03-30-docker-compose-yaml%E6%96%87%E4%BB%B6%E8%AF%A6%E8%A7%A3/" class="">docker-compose.yaml文件详解</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/2021-03-29-configtx-yaml%E6%96%87%E4%BB%B6%E8%AF%A6%E8%A7%A3/" class="">configtx.yaml文件详解</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/2021-03-29-crypto-config-yaml%E6%96%87%E4%BB%B6%E8%AF%A6%E8%A7%A3/" class="">crypto-config.yaml文件详解</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-05-10-%E6%99%BA%E8%83%BD%E5%90%88%E7%BA%A6/" class="">智能合约</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-05-08-fabric-sdk-go%E8%AF%A6%E8%A7%A3/" class="">fabric-sdk-go详解</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-04-15-fabric-ca%E8%AF%A6%E8%A7%A3/" class="">fabric-ca详解</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2022-04-14-%E5%8D%87%E7%BA%A7%E9%93%BE%E7%A0%81/" class="">升级链码</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2022-03-25-%E5%8C%BA%E5%9D%97%E9%93%BE%E7%BD%91%E7%BB%9C%E6%B7%BB%E5%8A%A0%E7%BB%84%E7%BB%87/" class="">区块链网络添加组织</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-05-02-fabric%E6%B5%8F%E8%A7%88%E5%99%A8%E6%90%AD%E5%BB%BA/" class="">fabric浏览器搭建</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-04-17-%E5%A6%82%E4%BD%95%E5%9C%A8%E5%B7%B2%E6%9C%89%E7%BB%84%E7%BB%87%E4%B8%AD%E5%A2%9E%E5%8A%A0%E8%8A%82%E7%82%B9/" class="">如何在已有组织中增加节点</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-04-15-fabric1.4%E5%A4%9A%E9%80%9A%E9%81%93%E5%AE%9E%E9%AA%8C/" class="">Fabric1.4多通道实验</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>IPFS</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/ipfs/2021-12-05-go-ipfs-api/" class="">go-ipfs-api</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/ipfs/2021-07-12-ipfs-webui%E5%8F%AF%E8%A7%86%E5%8C%96%E5%B7%A5%E5%85%B7%E6%90%AD%E5%BB%BA/" class="">ipfs-webui可视化工具搭建</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/ipfs/2021-07-08-ipfs%E5%9F%BA%E6%9C%AC%E5%8E%9F%E7%90%86%E4%B8%80/" class="">IPFS基本原理（一）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/ipfs/2021-06-02-ipfs%E7%A7%81%E6%9C%89%E7%BD%91%E7%BB%9C%E6%90%AD%E5%BB%BA/" class="">IPFS私有网络搭建</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>共识算法</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95/%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/" class="">共识算法基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95/2022-03-26-raft%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95/" class="">Raft共识算法</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>密码学</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E5%AF%86%E7%A0%81%E5%AD%A6/2022-08-15-%E5%8C%BA%E5%9D%97%E9%93%BE%E5%AE%89%E5%85%A8%E5%9F%BA%E7%A1%80/" class="">区块链安全基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E5%AF%86%E7%A0%81%E5%AD%A6/2021-04-12-%E6%A4%AD%E5%9C%86%E6%9B%B2%E7%BA%BF%E5%8A%A0%E5%AF%86/" class="">椭圆曲线加密</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E5%AF%86%E7%A0%81%E5%AD%A6/2021-03-04-%E5%AF%86%E7%A0%81%E5%AD%A6%E5%9F%BA%E7%A1%80/" class="">密码学基础</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>比特币</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E6%AF%94%E7%89%B9%E5%B8%81/2022-02-25-%E6%AF%94%E7%89%B9%E5%B8%81%E7%9B%B8%E5%85%B3%E6%9C%BA%E5%88%B6%E4%B8%8E%E5%8E%9F%E7%90%86/" class="">比特币相关机制与原理</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-ec5b53d2dfc55170b156aa6e887421d7" class="toggle"  />
+    <label for="section-ec5b53d2dfc55170b156aa6e887421d7" class="flex justify-between">
+      <a role="button" class="">运维与部署</a>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>Docker</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/docker/docker%E5%9F%BA%E7%A1%80/" class="">Docker基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/docker/docker%E9%97%AE%E9%A2%98/" class="">Docker问题</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/docker/dockerfile/" class="">Dockerfile</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/docker/2021-04-30-docker%E5%B8%B8%E7%94%A8%E7%9F%A5%E8%AF%86%E6%80%BB%E7%BB%93/" class="">docker常用知识总结</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>Linux</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/linux/linux%E9%97%AE%E9%A2%98%E6%80%BB%E7%BB%93/" class="">Linux问题总结</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/linux/%E9%85%8D%E7%BD%AEkylinv10/" class="">配置 Kylin V10</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/linux/linux%E5%9F%BA%E7%A1%80/" class="">Linux基础</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>网络运维</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/v2ray%E8%AE%B0%E5%BD%95/" class="">V2ray记录</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/%E6%8C%82%E8%BD%BD-windows-%E5%85%B1%E4%BA%AB%E7%9B%AE%E5%BD%95%E5%88%B0-linux/" class="">挂载 Windows 共享目录到 Linux</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/%E8%8E%B7%E5%8F%96%E5%86%85%E7%BD%91%E6%B4%BB%E8%B7%83ip/" class="">获取内网活跃IP</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/%E9%80%9A%E8%BF%87%E5%AD%90%E7%BD%91%E6%8E%A9%E7%A0%81%E8%AE%A1%E7%AE%97ip%E5%9C%B0%E5%9D%80%E8%8C%83%E5%9B%B4/" class="">通过子网掩码计算IP地址范围</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/%E8%99%9A%E6%8B%9F%E7%BB%84%E7%BD%91/" class="">虚拟组网</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E6%90%AD%E5%BB%BA%E8%87%AA%E5%B7%B1%E6%B5%81%E5%AA%92%E4%BD%93%E5%BA%93/" class="">搭建自己流媒体库</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-478fdbd2c8c17df0d1fd295cdc3b3dc3" class="toggle"  />
+    <label for="section-478fdbd2c8c17df0d1fd295cdc3b3dc3" class="flex justify-between">
+      <a role="button" class="">工具与效率</a>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>开发工具</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/crontab%E4%BD%BF%E7%94%A8/" class="">crontab使用</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/goland%E8%BF%9C%E7%A8%8B%E8%B0%83%E8%AF%95linux%E4%BB%A3%E7%A0%81/" class="">Goland远程调试Linux代码</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/schtasks%E4%BD%BF%E7%94%A8/" class="">schtask使用</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/vim%E7%BC%96%E7%A8%8B%E5%B8%B8%E7%94%A8%E5%BF%AB%E6%8D%B7%E9%94%AE/" class="">Vim编程常用快捷键</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/%E5%90%8C%E6%97%B6%E4%BD%BF%E7%94%A8github%E5%92%8Cgitlab/" class="">同时使用github和gitlab</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/git%E5%9F%BA%E7%A1%80/" class="">Git基础</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>博客搭建</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%8D%9A%E5%AE%A2%E6%90%AD%E5%BB%BA/2022-08-27-%E4%B8%AA%E4%BA%BA%E5%8D%9A%E5%AE%A2%E6%90%AD%E5%BB%BAhugo/" class="">个人博客搭建Hugo</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%8D%9A%E5%AE%A2%E6%90%AD%E5%BB%BA/%E4%B8%AA%E4%BA%BA%E5%8D%9A%E5%AE%A2%E6%90%AD%E5%BB%BAhexo/" class="">个人博客搭建Hexo</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <span>工程规范</span>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%B7%A5%E7%A8%8B%E8%A7%84%E8%8C%83/%E4%BB%A3%E7%A0%81%E6%95%B4%E6%B4%81%E4%B9%8B%E9%81%93/" class="">代码整洁之道</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%B7%A5%E7%A8%8B%E8%A7%84%E8%8C%83/%E4%BB%A3%E7%A0%81%E6%B3%A8%E9%87%8A/" class="">代码注释</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <a href="/docs/%E5%BC%80%E6%BA%90%E9%A1%B9%E7%9B%AE%E6%94%B6%E8%97%8F/" class="">开源项目收藏</a>
+  
+
+          
+  <ul>
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</nav>
+
+
+
+
+  <script>(function(){var e=document.querySelector("aside .book-menu-content");addEventListener("beforeunload",function(){localStorage.setItem("menu.scrollTop",e.scrollTop)}),e.scrollTop=localStorage.getItem("menu.scrollTop")})()</script>
+
+
+ 
+      </div>
+    </aside>
+
+    <div class="book-page">
+      <header class="book-header">
+        
+  <div class="flex align-center justify-between">
+  <label for="menu-control">
+    <img src="/svg/menu.svg" class="book-icon" alt="Menu" />
+  </label>
+
+  <strong>redis面试总结</strong>
+
+  <label for="toc-control">
+    
+    <img src="/svg/toc.svg" class="book-icon" alt="Table of Contents" />
+    
+  </label>
+</div>
+
+
+  
+  <aside class="hidden clearfix">
+    
+  
+<nav id="TableOfContents">
+  <ul>
+    <li>
+      <ul>
+        <li>
+          <ul>
+            <li><a href="#什么是redis">什么是redis?</a></li>
+            <li><a href="#reids的特点">Reids的特点</a></li>
+            <li><a href="#redis是ap的还是cp的">Redis是AP的还是CP的？</a></li>
+            <li><a href="#reids的集群模式">Reids的集群模式</a></li>
+            <li><a href="#redis-cluster中使用事务和lua有什么限制">Redis Cluster中使用事务和lua有什么限制？</a></li>
+            <li><a href="#rdb和aod的写回策略分别是什么">RDB和AOD的写回策略分别是什么？</a></li>
+            <li><a href="#redis能完全保证数据不丢失吗">Redis能完全保证数据不丢失吗？</a></li>
+            <li><a href="#redis的事务和mysql的事务区别">Redis的事务和MySQL的事务区别？</a></li>
+            <li><a href="#redis中的setnx和setex有什么区别">Redis中的setnx和setex有什么区别？</a></li>
+            <li><a href="#是否使用过redis集群集群的原理是什么">是否使用过Redis集群，集群的原理是什么？</a></li>
+            <li><a href="#是redis的数据分片">是Redis的数据分片？</a></li>
+            <li><a href="#redis使用什么协议进行通信">Redis使用什么协议进行通信？</a></li>
+            <li><a href="#redis为什么这么快">Redis为什么这么快？</a></li>
+            <li><a href="#使用redis有哪些好处">使用redis有哪些好处？</a></li>
+            <li><a href="#redis相比memcached有哪些优势">redis相比memcached有哪些优势？</a></li>
+            <li><a href="#memcache与redis的区别都有哪些">Memcache与Redis的区别都有哪些？</a></li>
+            <li><a href="#redis为什么要自己定义sds">Redis为什么要自己定义SDS？</a></li>
+            <li><a href="#除了做缓存redis还能用来干什么">除了做缓存，Redis还能用来干什么？</a></li>
+          </ul>
+        </li>
+        <li><a href="#7redis的缓存失效策略和主键失效机制">7、redis的缓存失效策略和主键失效机制</a></li>
+        <li><a href="#8为什么redis需要把所有数据放到内存中">8、为什么redis需要把所有数据放到内存中?</a>
+          <ul>
+            <li><a href="#redis是单进程单线程的">Redis是单进程单线程的</a></li>
+            <li><a href="#为什么redis的单线程这么快">为什么Redis的单线程这么快？</a></li>
+            <li><a href="#为什么redis60引入了多线程">为什么Redis6.0引入了多线程？</a></li>
+            <li><a href="#为什么lua脚本可以保证原子性">为什么Lua脚本可以保证原子性？</a></li>
+            <li><a href="#redis中的setnx命令为什么是原子性的">Redis中的setnx命令为什么是原子性的？</a></li>
+            <li><a href="#redis-50中的stream是什么">Redis 5.0中的Stream是什么？</a></li>
+            <li><a href="#redis如何实现发布订阅">Redis如何实现发布/订阅？</a></li>
+            <li><a href="#redis的持久化机制是怎么样的">Redis的持久化机制是怎么样的？</a></li>
+          </ul>
+        </li>
+        <li><a href="#11redis常见性能问题和解决方案">11、redis常见性能问题和解决方案</a>
+          <ul>
+            <li><a href="#redis事物的了解cascheck-and-set-操作实现乐观锁-">redis事物的了解CAS(check-and-set 操作实现乐观锁 )?</a></li>
+            <li><a href="#redis的过期策略是怎么样的">Redis的过期策略是怎么样的？</a></li>
+            <li><a href="#redis的内存淘汰策略是怎么样的">Redis的内存淘汰策略是怎么样的？</a></li>
+            <li><a href="#如果有大量的key需要设置同一时间过期一般需要注意什么">如果有大量的key需要设置同一时间过期，一般需要注意什么？</a></li>
+            <li><a href="#什么是热key问题如何解决热key问题">什么是热Key问题，如何解决热Key问题？</a></li>
+            <li><a href="#什么是大key问题如何解决">什么是大key问题，如何解决？</a></li>
+            <li><a href="#什么是缓存击穿缓存穿透缓存雪崩">什么是缓存击穿、缓存穿透、缓存雪崩？</a></li>
+            <li><a href="#什么情况下会出现数据库和缓存不一致的问题">什么情况下会出现数据库和缓存不一致的问题？</a></li>
+            <li><a href="#如何解决redis和数据库一致性问题">如何解决Redis和数据库一致性问题？</a></li>
+            <li><a href="#为什么需要延迟双删删两次的原因是什么">为什么需要延迟双删，删两次的原因是什么？</a></li>
+            <li><a href="#redis如何实现延迟消息">Redis如何实现延迟消息？</a></li>
+            <li><a href="#为什么zset既能支持高效的范围查询还能以o1复杂度获取元素权重">为什么ZSet既能支持高效的范围查询，还能以O(1)复杂度获取元素权重</a></li>
+            <li><a href="#redis操作最佳实践">Redis操作最佳实践</a></li>
+            <li><a href="#如何用setnx实现分布式锁">如何用SETNX实现分布式锁？</a></li>
+            <li><a href="#如何利用redisson实现分布式锁">如何利用Redisson实现分布式锁？</a></li>
+            <li><a href="#什么是redlock他解决了什么问题">什么是RedLock,他解决了什么问题？</a></li>
+            <li><a href="#redisson里面的锁是如何实现可重入的">Redisson里面的锁是如何实现可重入的？</a></li>
+            <li><a href="#redisson里面的锁是如何防止误删的">Redisson里面的锁是如何防止误删的？</a></li>
+            <li><a href="#redisson的watchdog机制是怎么样的">Redisson的watchdog机制是怎么样的？</a></li>
+            <li><a href="#什么是redis的渐进式rehash">什么是Redis的渐进式rehash?</a></li>
+            <li><a href="#介绍下redis集群的脑裂问题">介绍下Redis集群的脑裂问题？</a></li>
+            <li><a href="#redis中的key过期了一定立即删除吗">Redis中的key过期了一定立即删除吗？</a></li>
+            <li><a href="#redis中有一批key瞬间过期为什么其它key的读写效率会降低">Redis中有一批key瞬间过期，为什么其它key的读写效率会降低？</a></li>
+            <li><a href="#如何基于redis实现滑动窗口限流">如何基于Redis实现滑动窗口限流？</a></li>
+            <li><a href="#redis的key和value的设计原则">Redis的Key和Value的设计原则？</a></li>
+            <li><a href="#什么是redis和pipeline和事务什么区别">什么是Redis和Pipeline，和事务什么区别？</a></li>
+            <li><a href="#redis事务和lua之间有哪些区别">Redis事务和Lua之间有哪些区别？</a></li>
+            <li><a href="#redis为什么不支持回滚">Redis为什么不支持回滚？</a></li>
+            <li><a href="#redisson的lock和trylock有什么区别">Redisson的lock和tryLock有什么区别？</a></li>
+            <li><a href="#如何使用setnx实现一个可重入锁">如何使用setnx实现一个可重入锁？</a></li>
+            <li><a href="#redis实现分布式锁等时候哪些问题需要考虑">Redis实现分布式锁等时候，哪些问题需要考虑？</a></li>
+            <li><a href="#redis如何高效安全的遍历所有key">Redis如何高效安全的遍历所有key?</a></li>
+            <li><a href="#zset为什么在数据量少的时候用ziplist而在数据量大的时候用skiplist">zset为什么在数据量少的时候用ziplist，而在数据量大的时候用skiplist?</a></li>
+          </ul>
+        </li>
+        <li><a href="#13watch命令和基于cas的乐观锁">13、WATCH命令和基于CAS的乐观锁?</a></li>
+        <li><a href="#15假如redis里面有1亿个key其中有10w个key是以某个固定的已知的前缀开头的如果将它们全部找出来">15、假如Redis里面有1亿个key，其中有10w个key是以某个固定的已知的前缀开头的，如果将它们全部找出来？</a></li>
+        <li><a href="#16使用过redis做异步队列么你是怎么用的">16、使用过Redis做异步队列么，你是怎么用的？</a></li>
+        <li><a href="#18redis如何做持久化的">18、Redis如何做持久化的？</a></li>
+        <li><a href="#19pipeline有什么好处为什么要用pipeline">19、Pipeline有什么好处，为什么要用pipeline？</a></li>
+        <li><a href="#20redis的同步机制了解么">20、Redis的同步机制了解么？</a>
+          <ul>
+            <li><a href="#redis中的hash和go语言中map什么区别">Redis中的hash和go语言中map什么区别？</a></li>
+            <li><a href="#了解redis的内存碎片吗">了解Redis的内存碎片吗？</a></li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+
+
+
+  </aside>
+  
+ 
+      </header>
+
+      
+      
+  <article class="markdown"><h3 id="什么是redis">
+  什么是redis?
+  <a class="anchor" href="#%e4%bb%80%e4%b9%88%e6%98%afredis">#</a>
+</h3>
+<p>redis是一个高性能的key-value数据库，它是完全开源免费的，而且redis是一个NOSQL类型数据库，是为了解决高并发、高扩展，大数据存储等一系列的问题而产生的数据库解决方案，是一个非关系型的数据库</p>
+<h3 id="reids的特点">
+  Reids的特点
+  <a class="anchor" href="#reids%e7%9a%84%e7%89%b9%e7%82%b9">#</a>
+</h3>
+<p>Redis本质上是一个Key-Value类型的内存数据库，很像memcached（一个<strong>高性能的分布式内存缓存系统</strong>），<u>整个数据库统统加载在内存当中进行操作</u>，<strong>定期通过异步操作把数据库数据flush到硬盘上进行保存</strong>。因为是纯内存操作，Redis的性能非常出色，<strong>每秒可以处理超过 10万次读写操作</strong>，是已知性能最快的Key-Value DB。</p>
+<p>Redis的出色之处不仅仅是性能，<strong>Redis最大的魅力是支持保存多种数据结构</strong>，此外<strong>单个value的最大限制是1GB</strong>，不像 memcached只能保存1MB的数据，因此Redis可以用来实现很多有用的功能，比方说用他的List来做FIFO双向链表，实现一个轻量级的高性 能消息队列服务，用他的Set可以做高性能的tag系统等等。另外Redis也可以对存入的Key-Value设置expire时间，因此也可以被当作一 个功能加强版的memcached来用。</p>
+<p>Redis的主要缺点是数据库容量受到物理内存的限制，不能用作海量数据的高性能读写，因此Redis适合的场景主要局限在较小数据量的高性能操作和运算上。</p>
+<h3 id="redis是ap的还是cp的">
+  Redis是AP的还是CP的？
+  <a class="anchor" href="#redis%e6%98%afap%e7%9a%84%e8%bf%98%e6%98%afcp%e7%9a%84">#</a>
+</h3>
+<blockquote>
+<p>CAP理论：分布式系统最多只能同时满足一致性（Consistency)、可用性（Availability）和分区容错性（Partition tolerance)三项中的两项。</p>
+</blockquote>
+<p>AP</p>
+<p>Redis的设计目标是高性能、高可扩展性和高可用性，<strong>Redis的一致性模型是最终一致性</strong>，即在某个时间节点的数据可能并不是最新的，但最终会达到一致性的状态。</p>
+<p>Reids没办法保证强一致性的主要原因是，因为它的分布式设计中采用的是异步复制，这导致在节点之间的数据同步延迟和不一致的可能性。</p>
+<p><strong>也就是说，当某个节点上的数据发生改变时，Redis会将这个修改操作发送给其他节点进行同步，但由于网络传输的延迟等原因，这些操作不一定会立即被其他节点接收到和执行，这就可能导致节点之间存在数据不一致的情况。</strong></p>
+<h3 id="reids的集群模式">
+  Reids的集群模式
+  <a class="anchor" href="#reids%e7%9a%84%e9%9b%86%e7%be%a4%e6%a8%a1%e5%bc%8f">#</a>
+</h3>
+<h4 id="主从模式">
+  主从模式
+  <a class="anchor" href="#%e4%b8%bb%e4%bb%8e%e6%a8%a1%e5%bc%8f">#</a>
+</h4>
+<p>这个模式主要为了解决单节点故障问题</p>
+<p>主从模式包括一个主节点和多个从节点。主节点负责处理写操作和读操作，从节点则复制主节点的数据，并且只能处理读操作。当主节点发生故障时，可以将一个从节点升级为主节点，实现故障转移（需要手动实现）。</p>
+<p><img src="https://blockchaincode.oss-cn-hangzhou.aliyuncs.com/202603011717198.png" alt="" /></p>
+<p>优势：简单易用，适合读多写少的场景</p>
+<p>缺点：不具备故障自动转移能力，没办法做容错和恢复。主节点宕机若数据没有及时复制到从节点，会导致数据丢失。</p>
+<h4 id="哨兵模式">
+  哨兵模式
+  <a class="anchor" href="#%e5%93%a8%e5%85%b5%e6%a8%a1%e5%bc%8f">#</a>
+</h4>
+<p>为了解决主从模式无法自动容错及恢复问题，引入哨兵模式。</p>
+<p>哨兵模式是在主从模式的基础上加入哨兵节点。哨兵节点是一种特殊的Redis节点，用于监控主节点和从节点的状态。当主节点发生故障时，哨兵节点可以自动进行故障转移，选择一个合适的从节点升级为主节点，并通知其他从节点和应用程序进行更新。</p>
+<p><img src="https://blockchaincode.oss-cn-hangzhou.aliyuncs.com/202603011728107.png" alt="" /></p>
+<p>通常需要不俗多个哨兵节点，以确保故障转移的可靠性。</p>
+<p>哨兵节点定期发送ping命令到主节点和从节点，当指定时间内为收到相应，则哨兵节点会将该节点标记为主管下线。如果一个主节点被多数哨兵标记为主观下线，则认为它客观下线。挂了</p>
+<p>此时，哨兵节点触发故障转移，从所有健康从节点中选择一个新的主节点，并将所有从节点切换到新的主节点，实现故障自动转移。同时，哨兵节点会更新所有客户端的配置，指向新的主节点。</p>
+<h4 id="cluster模式">
+  Cluster模式
+  <a class="anchor" href="#cluster%e6%a8%a1%e5%bc%8f">#</a>
+</h4>
+<p>它将数据自动分片到多个节点上，每个节点只负责一部分数据。</p>
+<p><img src="https://blockchaincode.oss-cn-hangzhou.aliyuncs.com/202603011735301.png" alt="" /></p>
+<p>Redis Cluster采用主从复制模式来提高可用性。每个分片都有一个主节点和多个从节点。主节点负责处理写操作，而从节点负责复制主节点的数据并处理读请求。</p>
+<p>Redis Cluster能够自动检测节点的故障。当一个主节点失去连接或不可达时，Redis Cluster会尝试将该节点标记为不可用，并从可用的从节点中提升一个新的主节点。</p>
+<p>Redis Cluster是适用于大规模应用的解决方案，它提供了更好的横向扩展和容错能力。它自动管理数据分片和故障转移，减少了运维的负担。</p>
+<p>Cluster模式的特点是数据分片存储在不同的节点上，每个节点都可以单独对外提供读写服务。不存在单点故障的问题。</p>
+<h3 id="redis-cluster中使用事务和lua有什么限制">
+  Redis Cluster中使用事务和lua有什么限制？
+  <a class="anchor" href="#redis-cluster%e4%b8%ad%e4%bd%bf%e7%94%a8%e4%ba%8b%e5%8a%a1%e5%92%8clua%e6%9c%89%e4%bb%80%e4%b9%88%e9%99%90%e5%88%b6">#</a>
+</h3>
+<p>**在 Redis Cluster 中，事务不能跨多个节点执行。**事务中涉及的所有键必须位于同一节点上。如果尝试在一个事务中包含多个分片的键，事务将失败。另外，对 WATCH 命令也用同样的限制，要求他只能监视位于同一分片上的键。</p>
+<p>**执行 Lua 脚本时，脚本中访问的所有键也必须位于同一节点。**Redis 不会在节点之间迁移数据来支持跨节点的脚本执行。</p>
+<h3 id="rdb和aod的写回策略分别是什么">
+  RDB和AOD的写回策略分别是什么？
+  <a class="anchor" href="#rdb%e5%92%8caod%e7%9a%84%e5%86%99%e5%9b%9e%e7%ad%96%e7%95%a5%e5%88%86%e5%88%ab%e6%98%af%e4%bb%80%e4%b9%88">#</a>
+</h3>
+<p>写回策略是指将数据从内存写入到持久化存储（如磁盘）的方式和时机。在Redis中，不同的持久化机制有着不同的写回策略。</p>
+<h4 id="rdb">
+  RDB
+  <a class="anchor" href="#rdb">#</a>
+</h4>
+<ul>
+<li>
+<p>定时出发</p>
+<p>Redis通过配置文件中 save 参数定义了 RDB 的自动保存条件。</p>
+<p>Redis会定期检查这些条件，如果满足，触发 RDB 的保存操作。</p>
+</li>
+<li>
+<p>手动触发</p>
+<p>我们可以通过以下命令手动生成 RDB 文件：</p>
+<ul>
+<li>SAVE：会阻塞 Redis 服务器，直到快照完成。</li>
+<li>BGSAVE：在后台异步生成 RDB 文件，不会阻塞 Redis。</li>
+</ul>
+</li>
+</ul>
+<h4 id="aof">
+  AOF
+  <a class="anchor" href="#aof">#</a>
+</h4>
+<p>AOF有三种数据写回策略，分别是Always，Everysec和No。</p>
+<ul>
+<li>Always，同步写回：每个写命令执行完，立马同步地将日志写回磁盘；</li>
+<li>Everysec，每秒写回：每个写命令执行完，只是先把日志写到AOF文件的内存缓冲区，每隔一秒把缓冲区中的内容写入磁盘；</li>
+<li>No，操作系统控制的写回：每个写命令执行完，只是先把日志写到AOF文件的内存缓冲区，由操作系统决定何时将缓冲区内容写回磁盘。</li>
+</ul>
+<h3 id="redis能完全保证数据不丢失吗">
+  Redis能完全保证数据不丢失吗？
+  <a class="anchor" href="#redis%e8%83%bd%e5%ae%8c%e5%85%a8%e4%bf%9d%e8%af%81%e6%95%b0%e6%8d%ae%e4%b8%8d%e4%b8%a2%e5%a4%b1%e5%90%97">#</a>
+</h3>
+<p>不能</p>
+<ul>
+<li>磁盘和系统故障</li>
+<li>操作系统缓冲区：即使Redis请求立即将数据同步到磁盘，操作系统的I/O缓冲区可能会导致实际写入磁盘的操作延迟发生。如果在写入缓冲区之后，没写磁盘前，机器挂了，那么数据就丢了。</li>
+<li>磁盘写入延迟</li>
+</ul>
+<h3 id="redis的事务和mysql的事务区别">
+  Redis的事务和MySQL的事务区别？
+  <a class="anchor" href="#redis%e7%9a%84%e4%ba%8b%e5%8a%a1%e5%92%8cmysql%e7%9a%84%e4%ba%8b%e5%8a%a1%e5%8c%ba%e5%88%ab">#</a>
+</h3>
+<p>Redis中提供了一种<strong>简单的事务机制</strong>，通过 MULTI、EXEC、DISCARD 和 WATCH 命令来实现的。<strong>他可以保证一组命令按顺序执行，中间不会被其他客户端的命令打断。</strong></p>
+<p>但是，Redis 的事务<strong>不支持回滚</strong>，**一旦事务中的某条命令出错，其他命令仍会继续执行。**而且Redis的事务也没有隔离级别的定义，本身是单线程的，也没啥隔离的必要了。</p>
+<p>Redis的事务的好处是，简单，轻量，不需要复杂的事务管理，之所以这么设计，是因为Redis天生就是一个缓存框架，他的目的就是为了性能。所以他放弃了数据的强一致性，而选择了优先保性能！</p>
+<h3 id="redis中的setnx和setex有什么区别">
+  Redis中的setnx和setex有什么区别？
+  <a class="anchor" href="#redis%e4%b8%ad%e7%9a%84setnx%e5%92%8csetex%e6%9c%89%e4%bb%80%e4%b9%88%e5%8c%ba%e5%88%ab">#</a>
+</h3>
+<p>SETNX ，SET if Not eXists ， 只有键不存在时才设置值</p>
+<ul>
+<li>不能设置过期时间</li>
+</ul>
+<p>SETEX  ,   SET with EXpiration，  设置值并指定过期时间</p>
+<ul>
+<li>无条件进行设置，并带有过期时间</li>
+</ul>
+<h3 id="是否使用过redis集群集群的原理是什么">
+  是否使用过Redis集群，集群的原理是什么？
+  <a class="anchor" href="#%e6%98%af%e5%90%a6%e4%bd%bf%e7%94%a8%e8%bf%87redis%e9%9b%86%e7%be%a4%e9%9b%86%e7%be%a4%e7%9a%84%e5%8e%9f%e7%90%86%e6%98%af%e4%bb%80%e4%b9%88">#</a>
+</h3>
+<p>Redis Sentinal着眼于高可用，在master宕机时会自动将slave提升为master，继续提供服务。</p>
+<p>Redis Cluster着眼于扩展性，在单个redis内存不足时，使用Cluster进行分片存储。</p>
+<h3 id="是redis的数据分片">
+  是Redis的数据分片？
+  <a class="anchor" href="#%e6%98%afredis%e7%9a%84%e6%95%b0%e6%8d%ae%e5%88%86%e7%89%87">#</a>
+</h3>
+<p>是一种将一个Redis数据集分割成多个部分，分别存储在不同的Redis节点上的技术。从而提高Redis集群的性能和可扩展性。</p>
+<p>通常是按照Key的hash值分配到不同的节点上。先计算key应该存储在那个节点上，然后到该节点进行操作。</p>
+<p>**在Cluster集群模式中，使用哈希槽（hash slot)的方式进行数据分片。**将整个数据集划分为多个槽，每个槽分配给一个节点。</p>
+<p><img src="https://blockchaincode.oss-cn-hangzhou.aliyuncs.com/202603011743375.png" alt="" /></p>
+<p>Redis Cluster将整个数据集划分为16384个槽，每个槽都有一个编号（0~16383），集群的每个节点可以负责多个hash槽，客户端访问数据时，先根据key计算出对应的槽编号，然后根据槽编号找到负责该槽的节点，向该节点发送请求。</p>
+<p>2^14=16384  权衡利弊后的结果，2kb</p>
+<p>在 Redis 的每一个节点上，都有这么两个东西，一个是槽（slot），它的的取值范围是：0-16383。还有一个就是 cluster，可以理解为是一个集群管理的插件。当我们在存取的 Key 的时候，Redis 会根据 CRC16 算法得出一个结果，然后把结果对 16384 求余数，这样每个 key 都会对应一个编号在 0-16383 之间的哈希槽，通过这个值，去找到对应的插槽所对应的节点，然后直接自动跳转到这个对应的节点上进行存取操作。</p>
+<h4 id="特点">
+  特点：
+  <a class="anchor" href="#%e7%89%b9%e7%82%b9">#</a>
+</h4>
+<ul>
+<li>提高性能和吞吐量</li>
+<li>提高可扩展性</li>
+<li>更好的资源利用</li>
+<li>避免单节点故障</li>
+<li>数据冗余和高可用性</li>
+</ul>
+<h3 id="redis使用什么协议进行通信">
+  Redis使用什么协议进行通信？
+  <a class="anchor" href="#redis%e4%bd%bf%e7%94%a8%e4%bb%80%e4%b9%88%e5%8d%8f%e8%ae%ae%e8%bf%9b%e8%a1%8c%e9%80%9a%e4%bf%a1">#</a>
+</h3>
+<p>RESP协议，自己设计的，基于TCP协议，简单高效、易于解析。</p>
+<h3 id="redis为什么这么快">
+  Redis为什么这么快？
+  <a class="anchor" href="#redis%e4%b8%ba%e4%bb%80%e4%b9%88%e8%bf%99%e4%b9%88%e5%bf%ab">#</a>
+</h3>
+<ul>
+<li>
+<p>基于内存，数据存储在内存中，数据的读写速度非常快。</p>
+</li>
+<li>
+<p>单线程模式：它所有的操作都是在一个线程内完成，不需要进行线程切换和上下文切换。</p>
+</li>
+<li>
+<p>多路复用I/O模型：在单线程基础上使用了I/O多路复用技术，实现了单个线程同时处理多个客户端连接的能力，从而提高了Redis的并发性能。</p>
+<blockquote>
+<p>多路复用 I/O（I/O Multiplexing）是一种<strong>让单个线程可以同时监听多个文件描述符（FD）</strong> 的 I/O 模型，核心是 “一个线程管多个连接”，而非 “一个连接一个线程”。</p>
+</blockquote>
+</li>
+<li>
+<p>高效的数据结构：哈希表、有序集合、无序集合、列表、string。</p>
+</li>
+<li>
+<p>多线程的引入：6.0引入多线程进一步提升I/O性能。</p>
+</li>
+</ul>
+<h3 id="使用redis有哪些好处">
+  使用redis有哪些好处？
+  <a class="anchor" href="#%e4%bd%bf%e7%94%a8redis%e6%9c%89%e5%93%aa%e4%ba%9b%e5%a5%bd%e5%a4%84">#</a>
+</h3>
+<p><strong>3.1</strong> 速度快，因为数据存在内存中，类似于HashMap，HashMap的优势就是查找和操作的时间复杂度都是O(1)</p>
+<p><strong>3.2</strong> 支持丰富数据类型，支持string，list，set，sorted set，hash</p>
+<h4 id="string">
+  String
+  <a class="anchor" href="#string">#</a>
+</h4>
+<p><strong>常用命令</strong> ：set/get/decr/incr/mget等；</p>
+<p><strong>应用场景</strong> ：String是最常用的一种数据类型，普通的key/value存储都可以归为此类；</p>
+<p>实现方式：String在redis内部存储默认就是一个字符串，被redisObject所引用，当遇到incr、decr等操作时会转成数值型进行计算，此时redisObject的encoding字段为int。</p>
+<h4 id="hash">
+  Hash
+  <a class="anchor" href="#hash">#</a>
+</h4>
+<p><strong>常用命令</strong> ：hget/hset/hgetall等</p>
+<p><strong>应用场景</strong> ：我们要存储一个用户信息对象数据，其中包括用户ID、用户姓名、年龄和生日，通过用户ID我们希望获取该用户的姓名或者年龄或者生日；</p>
+<p>实现方式：Redis的Hash实际是内部存储的Value为一个HashMap，并提供了直接存取这个Map成员的接口。如图所示，Key是用户ID, value是一个Map。这个Map的key是成员的属性名，value是属性值。这样对数据的修改和存取都可以直接通过其内部Map的Key(Redis里称内部Map的key为field)，也就是通过 key(用户ID) + field(属性标签) 就可以操作对应属性数据。当前HashMap的实现有两种方式：当HashMap的成员比较少时Redis为了节省内存会采用类似一维数组的方式来紧凑存储，而不会采用真正的HashMap结构，这时对应的value的redisObject的encoding为zipmap，当成员数量增大时会自动转成真正的HashMap,此时redisObject的encoding字段为int。</p>
+<h4 id="list">
+  List
+  <a class="anchor" href="#list">#</a>
+</h4>
+<p><strong>常用命令</strong> ：lpush/rpush/lpop/rpop/lrange等；</p>
+<p><strong>应用场景</strong> ：Redis list的<strong>应用场景</strong> 非常多，也是Redis最重要的数据结构之一，比如twitter的关注列表，粉丝列表等都可以用Redis的list结构来实现；</p>
+<p>实现方式：Redis list的实现为一个双向链表，即可以支持反向查找和遍历，更方便操作，不过带来了部分额外的内存开销，Redis内部的很多实现，包括发送缓冲队列等也都是用的这个数据结构。</p>
+<h4 id="set">
+  Set
+  <a class="anchor" href="#set">#</a>
+</h4>
+<p><strong>常用命令</strong> ：sadd/spop/smembers/sunion等；</p>
+<p><strong>应用场景</strong> ：Redis set对外提供的功能与list类似是一个列表的功能，特殊之处在于set是可以自动排重的，当你需要存储一个列表数据，又不希望出现重复数据时，set是一个很好的选择，并且set提供了判断某个成员是否在一个set集合内的重要接口，这个也是list所不能提供的；</p>
+<p>实现方式：set 的内部实现是一个 value永远为null的HashMap，实际就是通过计算hash的方式来快速排重的，这也是set能提供判断一个成员是否在集合内的原因。</p>
+<h4 id="sorted-set-有序集合">
+  Sorted Set 有序集合
+  <a class="anchor" href="#sorted-set-%e6%9c%89%e5%ba%8f%e9%9b%86%e5%90%88">#</a>
+</h4>
+<p><strong>常用命令</strong> ：zadd/zrange/zrem/zcard等；</p>
+<p><strong>应用场景</strong> ：Redis sorted set的使用场景与set类似，区别是set不是自动有序的，而sorted set可以通过用户额外提供一个优先级(score)的参数来为成员排序，并且是插入有序的，即自动排序。当你需要一个有序的并且不重复的集合列表，那么可以选择sorted set数据结构，比如twitter 的public timeline可以以发表时间作为score来存储，这样获取时就是自动按时间排好序的。</p>
+<p>实现方式：Redis sorted set的内部使用HashMap和跳跃表(SkipList)来保证数据的存储和有序，HashMap里放的是成员到score的映射，而跳跃表里存放的是所有的成员，排序依据是HashMap里存的score,使用跳跃表的结构可以获得比较高的查找效率，并且在实现上比较简单。</p>
+<h5 id="如何实现的">
+  如何实现的？
+  <a class="anchor" href="#%e5%a6%82%e4%bd%95%e5%ae%9e%e7%8e%b0%e7%9a%84">#</a>
+</h5>
+<p><strong>Redis中的ZSet在实现中，有多种结构，大类分两种，分别是ziplist（压缩列表）和skiplist（跳跃表），5.0版本新增了一个listpack（紧凑列表）的数据结构，这种数据结构就是为了代替ziplist的，而在7.0之后就彻底不使用ziplist了。</strong></p>
+<p><img src="https://blockchaincode.oss-cn-hangzhou.aliyuncs.com/202603011917696.png" alt="" /></p>
+<p>跳表（Skip List）的<strong>核心底层结构确实是链表</strong>，但它是一种<strong>经过优化和增强的多层有序链表</strong>，不能简单等同于普通的单链表 / 双向链表。</p>
+<p>当ZSet的元素数量比较少时，Redis会采用ZipList（ListPack）来存储ZSet的数据。ZipList（ListPack）是一种紧凑的列表结构，它通过连续存储元素来节约内存空间。当ZSet的元素数量增多时，Redis会自动将ZipList（ListPack）转换为SkipList，以保持元素的有序性和支持范围查询操作。</p>
+<p>而ZipList是一个压缩的数据结构，它的每个元素都是连续存储的，因此内存的使用非常紧凑。与其他数据结构相比，ZipList在小规模数据存储时显著减少了内存占用。</p>
+<p>但是ZipList也有缺点，正因为他是紧凑的线性结构，所以如果在 ZipList 中查找一个元素时，可能需要遍历整个列表，同理插入和删除操作也是线性的。所以ZipList的插入、删除和查找操作的时间复杂度通常是 O(N)。相对来说是比较慢的。</p>
+<p><strong>当元素数量少于128，每个元素的长度都小于64字节的时候，使用ZipList（ListPack），否则，使用SkipList！</strong></p>
+<p>在这个过程中，Redis会遍历ZipList（ListPack）中的所有元素，按照元素的分数值依次将它们插入到SkipList中，这样就可以保持元素的有序性。</p>
+<p><img src="https://blockchaincode.oss-cn-hangzhou.aliyuncs.com/202603011919640.png" alt="" /></p>
+<p>其中，SkipList用来实现有序集合，其中每个元素按照其分值大小在跳表中进行排序。跳表的插入、删除和查找操作的时间复杂度都是O(log n),可以保证较好的性能。</p>
+<p>dict用来实现元素到分值的映射关系，其中元素作为键，分值作为值。哈希表的插入、删除和查找操作的时间复杂度都是O(1),具有非常高的性能。</p>
+<p><img src="https://blockchaincode.oss-cn-hangzhou.aliyuncs.com/202603011922151.png" alt="" /></p>
+<h3 id="redis相比memcached有哪些优势">
+  redis相比memcached有哪些优势？
+  <a class="anchor" href="#redis%e7%9b%b8%e6%af%94memcached%e6%9c%89%e5%93%aa%e4%ba%9b%e4%bc%98%e5%8a%bf">#</a>
+</h3>
+<p>memcached所有的值均是简单的字符串，redis作为其替代者，支持更为丰富的数据类型</p>
+<p>redis的速度比memcached快很多 (3) redis可以持久化其数据</p>
+<h3 id="memcache与redis的区别都有哪些">
+  Memcache与Redis的区别都有哪些？
+  <a class="anchor" href="#memcache%e4%b8%8eredis%e7%9a%84%e5%8c%ba%e5%88%ab%e9%83%bd%e6%9c%89%e5%93%aa%e4%ba%9b">#</a>
+</h3>
+<p><strong>存储方式</strong></p>
+<p>Memecache把数据全部存在内存之中，断电后会挂掉，数据不能超过内存大小。Redis有部份存在硬盘上，这样能保证数据的持久性。</p>
+<p><strong>数据支持类型</strong></p>
+<p>Memcache对数据类型支持相对简单。Redis有复杂的数据类型。</p>
+<p><strong>使用底层模型不同</strong></p>
+<p>它们之间底层实现方式 以及与客户端之间通信的应用协议不一样。Redis直接自己构建了VM 机制 ，因为一般的系统调用系统函数的话，会浪费一定的时间去移动和请求。</p>
+<h3 id="redis为什么要自己定义sds">
+  Redis为什么要自己定义SDS？
+  <a class="anchor" href="#redis%e4%b8%ba%e4%bb%80%e4%b9%88%e8%a6%81%e8%87%aa%e5%b7%b1%e5%ae%9a%e4%b9%89sds">#</a>
+</h3>
+<p>SDS即简单动态字符串</p>
+<p>Redis本身用C语言实现，却没有使用C语言点字符串。</p>
+<ul>
+<li>字符串在Redis中使用广泛，要求支持任意字符的存储，要求各种操作都高效。C的不适合。</li>
+</ul>
+<h3 id="除了做缓存redis还能用来干什么">
+  除了做缓存，Redis还能用来干什么？
+  <a class="anchor" href="#%e9%99%a4%e4%ba%86%e5%81%9a%e7%bc%93%e5%ad%98redis%e8%bf%98%e8%83%bd%e7%94%a8%e6%9d%a5%e5%b9%b2%e4%bb%80%e4%b9%88">#</a>
+</h3>
+<ul>
+<li>
+<p>消息队列（不建议）：Redis 支持发布/订阅模式和Stream，可以作为轻量级消息队列使用，用于异步处理任务或处理高并发请求。</p>
+</li>
+<li>
+<p>延迟消息（不建议）：Redis的ZSET可以用来实现延迟消息，也可以基于Key的过期消息实现延迟消息，还可以借助Redisson的RDelayQueue来实现延迟消息，都是可以的。</p>
+</li>
+<li>
+<p>排行榜（建议）：利用Redis 的有序集合和列表结构，可以成为设计实时排行榜的绝佳选择，例如各类热门排行榜、热门商品列表等。</p>
+</li>
+<li>
+<p>计数器（建议）：基于Redis可以实现一些计数器的功能，比如网站的访问量、朋友圈点赞等。通过 incr 命令就能实现原子性的自增操作，从而实现一个全局计数器。·</p>
+</li>
+<li>
+<p>分布式ID（可以）：因为他有全局自增计数的功能，所以在分布式场景，我们也可以利用Redis来实现一个分布式ID来保障全局的唯一且自增。</p>
+</li>
+<li>
+<p>分布式锁（建议）：Redis 的单线程特性可以保证多个客户端之间对同一把锁的操作是原子性的，可以轻松实现分布式锁，用于控制多个进程对共享资源的访问。</p>
+</li>
+<li>
+<p>地理位置应用（建议）：Redis 支持GEO，支持地理位置定位和查询，可以存储地理位置信息并通过 Redis 的查询功能获取附近的位置信息。比如&quot;附近的人&quot;用它来实现就非常方便。</p>
+</li>
+<li>
+<p>分布式限流（可以）：Redis提供了令牌桶和漏桶算法的实现，可以用于实现分布式限流。</p>
+<p>Redis 实现限流主要方式：</p>
+<ul>
+<li>固定窗口限流：统计单位时间内（比如 1 秒）的请求数，超过阈值则拒绝；</li>
+<li>滑动窗口限流：更精准，把单位时间拆分成多个小窗口，计算滑动窗口内的总请求数；</li>
+<li>令牌桶算法：Redis 存储令牌数，请求时先取令牌，无令牌则拒绝（适合突发流量）。</li>
+</ul>
+</li>
+<li>
+<p>分布式Session（建议）：可以使用Redis实现分布式Session管理，保证多台服务器之间用户的会话状态同步。</p>
+<p>传统 Session 存在单节点内存中，多节点部署时会话不共享。Redis 实现分布式 Session 的核心：</p>
+<ul>
+<li>生成唯一 SessionID（比如 UUID），作为 Cookie 返回给客户端；</li>
+<li>把 Session 数据（用户 ID、登录状态、过期时间）存入 Redis，Key 为session:{sessionID}；</li>
+<li>客户端每次请求携带 SessionID，服务端从 Redis 读取 Session 数据。</li>
+</ul>
+</li>
+<li>
+<p>布隆过滤器（建议）：Redis提供了布隆过滤器（Bloom Filter）数据结构的实现，可以高效地检测一个元素是否存在于一个集合中</p>
+</li>
+<li>
+<p>状态统计（数据量大建议用）：Redis中支持BitMap这种数据结构，它不仅查询和存储高效，更能节省很多空间，所以我们可以借助他做状态统计，比如记录亿级用户的登录状态，或者是拿他来做签到统计也比较常见。</p>
+</li>
+<li>
+<p>共同关注（建议）：Redis中支持Set集合类型，这个类型非常适合我们做一些取并集、交集、差集等，基于这个特性，我们就能取交集的方式非常方便的实现共同好友、或者共同关注的功能。</p>
+</li>
+<li>
+<p>推荐关注（可以）：和上面的共同关注类似，交集实现共同好友，那么并集或者差集就能实现推荐关注的功能。</p>
+</li>
+</ul>
+<h2 id="7redis的缓存失效策略和主键失效机制">
+  7、redis的缓存失效策略和主键失效机制
+  <a class="anchor" href="#7redis%e7%9a%84%e7%bc%93%e5%ad%98%e5%a4%b1%e6%95%88%e7%ad%96%e7%95%a5%e5%92%8c%e4%b8%bb%e9%94%ae%e5%a4%b1%e6%95%88%e6%9c%ba%e5%88%b6">#</a>
+</h2>
+<p>作为缓存系统都要定期清理无效数据，就需要一个主键失效和淘汰策略.</p>
+<p>在Redis当中，有生存期的key被称为volatile。在创建缓存时，要为给定的key设置生存期，当key过期的时候（生存期为0），它可能会被删除。</p>
+<p><strong>1、影响生存时间的一些操作</strong></p>
+<p>生存时间可以通过使用 DEL 命令来删除整个 key 来移除，或者被 SET 和 GETSET 命令覆盖原来的数据，也就是说，修改key对应的value和使用另外相同的key和value来覆盖以后，当前数据的生存时间不同。</p>
+<p>比如说，对一个 key 执行INCR命令，对一个列表进行LPUSH命令，或者对一个哈希表执行HSET命令，这类操作都不会修改 key 本身的生存时间。另一方面，如果使用RENAME对一个 key 进行改名，那么改名后的 key的生存时间和改名前一样。</p>
+<p>RENAME命令的另一种可能是，尝试将一个带生存时间的 key 改名成另一个带生存时间的 another_key ，这时旧的 another_key (以及它的生存时间)会被删除，然后旧的 key 会改名为 another_key ，因此，新的 another_key 的生存时间也和原本的 key 一样。使用PERSIST命令可以在不删除 key 的情况下，移除 key 的生存时间，让 key 重新成为一个persistent key 。</p>
+<p><strong>2、如何更新生存时间</strong></p>
+<p>可以对一个已经带有生存时间的 key 执行EXPIRE命令，新指定的生存时间会取代旧的生存时间。过期时间的精度已经被控制在1ms之内，主键失效的时间复杂度是O（1），</p>
+<p>EXPIRE和TTL命令搭配使用，TTL可以查看key的当前生存时间。设置成功返回 1；当 key 不存在或者不能为 key 设置生存时间时，返回 0 。</p>
+<p>最大缓存配置 在 redis 中，允许用户设置最大使用内存大小 server.maxmemory 默认为0，没有指定最大缓存，如果有新的数据添加，超过最大内存，则会使redis崩溃，所以一定要设置。redis 内存数据集大小上升到一定大小的时候，就会实行数据淘汰策略。redis 提供 6种数据淘汰策略：</p>
+<p><strong>volatile-lru：</strong> 从已设置过期时间的数据集（ <code>server.db\[i\].expires</code>）中挑选最近最少使用的数据淘汰</p>
+<p><strong>volatile-ttl：</strong> 从已设置过期时间的数据集（ <code>server.db\[i\].expires</code>）中挑选将要过期的数据淘汰</p>
+<p><strong>volatile-random：</strong> 从已设置过期时间的数据集（ <code>server.db\[i\].expires</code>）中任意选择数据淘汰</p>
+<p><strong>allkeys-lru：</strong> 从数据集（ <code>server.db\[i\].dict</code>）中挑选最近最少使用的数据淘汰</p>
+<p><strong>allkeys-random：</strong> 从数据集（ <code>server.db\[i\].dict</code>）中任意选择数据淘汰</p>
+<p><strong>no-enviction（驱逐）：</strong> 禁止驱逐数据</p>
+<p>注意这里的6种机制，volatile和allkeys规定了是对已设置过期时间的数据集淘汰数据还是从全部数据集淘汰数据，后面的lru、ttl以及random是三种不同的淘汰策略，再加上一种no-enviction永不回收的策略。</p>
+<p>使用策略规则：</p>
+<p><strong>1、</strong> 如果数据呈现幂律分布，也就是一部分数据访问频率高，一部分数据访问频率低，则使用allkeys-lru<strong>2、</strong> 如果数据呈现平等分布，也就是所有的数据访问频率都相同，则使用allkeys-random</p>
+<p>三种数据淘汰策略：</p>
+<p>ttl和random比较容易理解，实现也会比较简单。主要是Lru最近最少使用淘汰策略，设计上会对key 按失效时间排序，然后取最先失效的key进行淘汰</p>
+<h2 id="8为什么redis需要把所有数据放到内存中">
+  8、为什么redis需要把所有数据放到内存中?
+  <a class="anchor" href="#8%e4%b8%ba%e4%bb%80%e4%b9%88redis%e9%9c%80%e8%a6%81%e6%8a%8a%e6%89%80%e6%9c%89%e6%95%b0%e6%8d%ae%e6%94%be%e5%88%b0%e5%86%85%e5%ad%98%e4%b8%ad">#</a>
+</h2>
+<p>Redis为了达到最快的读写速度将数据都读到内存中，并通过异步的方式将数据写入磁盘。所以redis具有快速和数据持久化的特征。如果不将数据放在内存中，磁盘I/O速度为严重影响redis的性能。在内存越来越便宜的今天，redis将会越来越受欢迎。</p>
+<p>如果设置了最大使用的内存，则数据已有记录数达到内存限值后不能继续插入新值。</p>
+<h3 id="redis是单进程单线程的">
+  Redis是单进程单线程的
+  <a class="anchor" href="#redis%e6%98%af%e5%8d%95%e8%bf%9b%e7%a8%8b%e5%8d%95%e7%ba%bf%e7%a8%8b%e7%9a%84">#</a>
+</h3>
+<p>redis利用队列技术将并发访问变为串行访问，消除了传统数据库串行控制的开销</p>
+<p><strong>Redis中只有网络请求模块和数据操作模块是单线程的。而其他的如持久化存储模块、集群支撑模块等是多线程的。</strong></p>
+<h4 id="为什么被设计成单线程">
+  为什么被设计成单线程？
+  <a class="anchor" href="#%e4%b8%ba%e4%bb%80%e4%b9%88%e8%a2%ab%e8%ae%be%e8%ae%a1%e6%88%90%e5%8d%95%e7%ba%bf%e7%a8%8b">#</a>
+</h4>
+<p>**主要是因为，Redis的操作基本都是基于内存的，CPU资源根本就不是Redis的性能瓶颈。**所以没有必要</p>
+<p>**多线程的目的，就是通过并发的方式来提升I/O的利用率和CPU的利用率。**Redis不需要提升CPU利用率</p>
+<h3 id="为什么redis的单线程这么快">
+  为什么Redis的单线程这么快？
+  <a class="anchor" href="#%e4%b8%ba%e4%bb%80%e4%b9%88redis%e7%9a%84%e5%8d%95%e7%ba%bf%e7%a8%8b%e8%bf%99%e4%b9%88%e5%bf%ab">#</a>
+</h3>
+<h4 id="多路复用">
+  多路复用
+  <a class="anchor" href="#%e5%a4%9a%e8%b7%af%e5%a4%8d%e7%94%a8">#</a>
+</h4>
+<p>这里先讲讲<strong>Linux多路复用技术，就是多个进程的IO可以注册到同一个管道上，这个管道会统一和内核进行交互。当管道中的某一个请求需要的数据准备好之后，进程再把对应的数据拷贝到用户空间中。</strong></p>
+<p><img src="https://blockchaincode.oss-cn-hangzhou.aliyuncs.com/202603011933470.png" alt="" /></p>
+<h3 id="为什么redis60引入了多线程">
+  为什么Redis6.0引入了多线程？
+  <a class="anchor" href="#%e4%b8%ba%e4%bb%80%e4%b9%88redis60%e5%bc%95%e5%85%a5%e4%ba%86%e5%a4%9a%e7%ba%bf%e7%a8%8b">#</a>
+</h3>
+<p>只是针对网络请求过程引入了多线程，数据操作还是单线程</p>
+<p>随着越来越复杂的业务场景，有些公司动不动就上亿的交易量，因此需要更大的 QPS。为了提升QPS，很多公司的做法是部署Redis集群，并且尽可能提升Redis机器数。但是这种做法的资源消耗是巨大的。</p>
+<p><strong>如果能采用多线程，使得网络处理的请求并发进行，就可以大大的提升性能。多线程除了可以减少由于网络 I/O 等待造成的影响，还可以充分利用 CPU 的多核优势。</strong></p>
+<h3 id="为什么lua脚本可以保证原子性">
+  为什么Lua脚本可以保证原子性？
+  <a class="anchor" href="#%e4%b8%ba%e4%bb%80%e4%b9%88lua%e8%84%9a%e6%9c%ac%e5%8f%af%e4%bb%a5%e4%bf%9d%e8%af%81%e5%8e%9f%e5%ad%90%e6%80%a7">#</a>
+</h3>
+<p>原子性在并发编程中，和在数据库中是两种不同的概念。</p>
+<p>在数据库中，原子性代表要么执行，要么会滚</p>
+<p>在编程中，原子性指操作不可拆分，不被中断</p>
+<p><strong>Lua脚本可以保证原子性，因为Redis是单线程执行命令的，当客户端提交一个Lua脚本的时候，Redis会把他当做一个命令来执行，在这个脚本执行期间，不会有其他的命令插入进来执行。</strong></p>
+<p>因此，Redis保证了编程的原子性，没有保证数据库的原子性</p>
+<blockquote>
+<p>Lua语言：轻量小巧的脚本语言</p>
+<ul>
+<li>高效性</li>
+<li>简单性</li>
+<li>可移植性</li>
+<li>灵活性</li>
+<li>安全性</li>
+</ul>
+</blockquote>
+<h3 id="redis中的setnx命令为什么是原子性的">
+  Redis中的setnx命令为什么是原子性的？
+  <a class="anchor" href="#redis%e4%b8%ad%e7%9a%84setnx%e5%91%bd%e4%bb%a4%e4%b8%ba%e4%bb%80%e4%b9%88%e6%98%af%e5%8e%9f%e5%ad%90%e6%80%a7%e7%9a%84">#</a>
+</h3>
+<p><code>SETNX</code> 是 <strong>SET if Not Exists</strong> 的缩写，直译就是 “当键不存在时才设置值”。它是 Redis 中一个原子性命令，核心逻辑是：</p>
+<ul>
+<li>如果指定的 <code>key</code> 不存在，则为该 <code>key</code> 设置指定的 <code>value</code>，返回 <code>1</code>；</li>
+<li>如果指定的 <code>key</code> 已经存在，则不做任何操作，返回 <code>0</code>。</li>
+</ul>
+<p>它利用了Redis单线程的特点，所有的命令都是在主线程中顺序执行的，<strong>这意味着每个命令在执行时不会被其他命令打断。</strong></p>
+<h3 id="redis-50中的stream是什么">
+  Redis 5.0中的Stream是什么？
+  <a class="anchor" href="#redis-50%e4%b8%ad%e7%9a%84stream%e6%98%af%e4%bb%80%e4%b9%88">#</a>
+</h3>
+<p>Redis Stream 是 Redis 5.0 版本引入的一种<strong>持久化的、有序的、可追加的消息流数据结构</strong>，专门用于处理 “消息队列” 类场景。你可以把它理解成一个：</p>
+<ul>
+<li>按时间戳（精确到毫秒）有序排列的 “消息日志”；</li>
+<li>支持多消费者组、消息确认、消息回溯的高性能消息队列；</li>
+<li>数据持久化（重启 Redis 不丢失），且支持按 ID 精准定位消息。</li>
+</ul>
+<h4 id="stream-的核心特性">
+  Stream 的核心特性
+  <a class="anchor" href="#stream-%e7%9a%84%e6%a0%b8%e5%bf%83%e7%89%b9%e6%80%a7">#</a>
+</h4>
+<p>相比 Redis 其他 “伪消息队列” 方案（如 List + BRPOP），Stream 具备更完善的消息队列能力：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">特性</th>
+<th style="text-align:left">说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">有序性</td>
+<td style="text-align:left">每个消息有唯一的 ID（格式：<code>时间戳-序列号</code>，如 <code>1719820000000-0</code>），按 ID 递增排列</td>
+</tr>
+<tr>
+<td style="text-align:left">持久化</td>
+<td style="text-align:left">消息写入后持久化到 RDB/AOF，重启不丢失</td>
+</tr>
+<tr>
+<td style="text-align:left">消费者组（Consumer Group）</td>
+<td style="text-align:left">支持多组消费者独立消费，每组消费进度互不干扰（核心特性）</td>
+</tr>
+<tr>
+<td style="text-align:left">消息确认（ACK）</td>
+<td style="text-align:left">消费者获取消息后需确认，未确认的消息会被标记为 “待处理”，支持重试</td>
+</tr>
+<tr>
+<td style="text-align:left">消息回溯</td>
+<td style="text-align:left">可通过消息 ID 读取历史消息，支持 “从头读”“从指定位置读”“读新消息”</td>
+</tr>
+<tr>
+<td style="text-align:left">阻塞读取</td>
+<td style="text-align:left">支持阻塞等待新消息（类似 Kafka 的 consume）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="redis如何实现发布订阅">
+  Redis如何实现发布/订阅？
+  <a class="anchor" href="#redis%e5%a6%82%e4%bd%95%e5%ae%9e%e7%8e%b0%e5%8f%91%e5%b8%83%e8%ae%a2%e9%98%85">#</a>
+</h3>
+<p>即在Redis中定义频道，客户端可以订阅一个或多个频道并接收它们所发布的消息。发布者向一个或多个频道发布消息，所有订阅该频道的客户端都会收到该消息。</p>
+<p><img src="https://blockchaincode.oss-cn-hangzhou.aliyuncs.com/202603071753101.png" alt="" /></p>
+<p>Redis的发布/订阅模式一般用于实时消息传递和事件驱动的应用程序中，例如：</p>
+<ul>
+<li>即时通讯：发布/订阅模式可以用于实现即时消息传递应用程序，例如聊天室或社交媒体应用程序。订阅者可以订阅特定频道以接收他们感兴趣的消息，并能够实时更新。</li>
+<li>日志处理：发布/订阅模式可以用于日志处理应用程序，例如日志聚合或日志监控系统。订阅者可以订阅特定频道以接收他们感兴趣的日志消息，例如错误或异常消息，并能够实时更新。</li>
+<li>实时数据更新：发布/订阅模式可以用于实时数据更新应用程序，例如股票市场或在线游戏。订阅者可以订阅特定频道以接收他们感兴趣的实时数据更新，并能够实时更新。</li>
+<li>缓存刷新：发布/订阅模式可以用于缓存刷新应用程序，例如缓存的数据过期时自动更新。当数据被更新时，发布者将消息发布到特定频道，订阅者将接收到消息并更新其本地缓存。</li>
+</ul>
+<p>Redis的发布/订阅模式有以下优点和缺点：</p>
+<p>优点：</p>
+<ul>
+<li>实时性高：发布/订阅模式可以实现实时消息传递，能够提高应用程序的实时性和响应速度。</li>
+<li>灵活性高：发布/订阅模式可以根据需要订阅特定频道，订阅者只会接收他们感兴趣的消息，从而提高了灵活性。</li>
+<li>可扩展性高：发布/订阅模式能够支持多个订阅者同时订阅特定频道，从而提高了可扩展性。</li>
+</ul>
+<p>缺点：</p>
+<ul>
+<li>可靠性低：发布/订阅模式是一种异步通信方式，发布者不会等待订阅者接收到消息，因此消息的可靠性可能会受到影响。</li>
+<li>可靠性难以保证：发布/订阅模式在传输过程中可能会出现消息丢失的情况，尤其是在高负载情况下。</li>
+<li>不适合高频次的请求：在高频次的请求场景下，发布/订阅模式可能会对性能造成影响，因为每个订阅者都需要对每个发布的消息进行处理。</li>
+</ul>
+<h3 id="redis的持久化机制是怎么样的">
+  Redis的持久化机制是怎么样的？
+  <a class="anchor" href="#redis%e7%9a%84%e6%8c%81%e4%b9%85%e5%8c%96%e6%9c%ba%e5%88%b6%e6%98%af%e6%80%8e%e4%b9%88%e6%a0%b7%e7%9a%84">#</a>
+</h3>
+<h4 id="rdb-1">
+  RDB
+  <a class="anchor" href="#rdb-1">#</a>
+</h4>
+<p>RDB是将Redis的内存中的数据定期存储到磁盘上，以防止数据在Redis进程异常退出或服务器断电等情况下丢失。</p>
+<p>优点：快照文件小，恢复速度快，适合做备份和灾难恢复</p>
+<p>缺点：定期更新可能会丢失数据</p>
+<h4 id="aof-1">
+  AOF
+  <a class="anchor" href="#aof-1">#</a>
+</h4>
+<p>AOF是将Redis的所有写操作追加到AOF文件（Append Only File）的末尾，从而记录了Redis服务器运行期间所有修改操作的详细记录。当Redis重新启动时，可以通过执行AOF文件中保存的写操作来恢复数据。</p>
+<p><strong>AOF的优点是：可以实现更高的数据可靠性、支持更细粒度的数据恢复，适合做数据存档和数据备份。</strong></p>
+<p><strong>AOF的缺点是：文件大占用空间更多，每次写操作都需要写磁盘导致负载较高</strong></p>
+<h4 id="混合持久化">
+  混合持久化
+  <a class="anchor" href="#%e6%b7%b7%e5%90%88%e6%8c%81%e4%b9%85%e5%8c%96">#</a>
+</h4>
+<p>混合持久化结合了 RDB 和 AOF 持久化的优点，开头为 RDB 的格式，使得 Redis 可以更快的启动，同时结合 AOF 的优点，又减低了大量数据丢失的风险。</p>
+<h2 id="11redis常见性能问题和解决方案">
+  11、redis常见性能问题和解决方案
+  <a class="anchor" href="#11redis%e5%b8%b8%e8%a7%81%e6%80%a7%e8%83%bd%e9%97%ae%e9%a2%98%e5%92%8c%e8%a7%a3%e5%86%b3%e6%96%b9%e6%a1%88">#</a>
+</h2>
+<p><strong>11.1</strong> Master写内存快照，save命令调度rdbSave函数，会阻塞主线程的工作，当快照比较大时对性能影响是非常大的，会间断性暂停服务，所以Master最好不要写内存快照。</p>
+<p><strong>11.2</strong> Master AOF持久化，如果不重写AOF文件，这个持久化方式对性能的影响是最小的，但是AOF文件会不断增大，AOF文件过大会影响Master重启的恢复速度。Master最好不要做任何持久化工作，包括内存快照和AOF日志文件，特别是不要启用内存快照做持久</p>
+<p>化,如果数据比较关键，某个Slave开启AOF备份数据，策略为每秒同步一次。</p>
+<p><strong>11.3</strong> Master调用BGREWRITEAOF重写AOF文件，AOF在重写的时候会占大量的CPU和内存资源，导致服务load过高，出现短暂服务暂停现象。</p>
+<p><strong>11.4</strong> Redis主从复制的性能问题，为了主从复制的速度和连接的稳定性，Slave和Master最好在同一个局域网内。</p>
+<h3 id="redis事物的了解cascheck-and-set-操作实现乐观锁-">
+  redis事物的了解CAS(check-and-set 操作实现乐观锁 )?
+  <a class="anchor" href="#redis%e4%ba%8b%e7%89%a9%e7%9a%84%e4%ba%86%e8%a7%a3cascheck-and-set-%e6%93%8d%e4%bd%9c%e5%ae%9e%e7%8e%b0%e4%b9%90%e8%a7%82%e9%94%81-">#</a>
+</h3>
+<p>和众多其它数据库一样，Redis作为NoSQL数据库也同样提供了事务机制。在Redis中，MULTI/EXEC/DISCARD/WATCH这四个命令是我们实现事务的基石。相信对有关系型数据库开发经验的开发者而言这一概念并不陌生，即便如此，我们还是会简要的列出</p>
+<ul>
+<li>MULTI：标记一个事务块的开始。</li>
+<li>DISCARD：取消事务，放弃执行事务块内的所有命令。</li>
+<li>EXEC：执行所有事务块内的命令。</li>
+<li>UNWATCH：取消 WATCH 命令对所有 key 的监视。</li>
+<li>WATCH key [key &hellip;]：监视一个(或多个) key ，如果在事务执行之前这个(或这些) key 被其他命令所改动，那么事务将被打断。</li>
+</ul>
+<p><strong>Reids中事务不支持回滚</strong></p>
+<p>Redis中<strong>事务的实现特征：</strong></p>
+<p>在事务中的所有命令都将会被串行化的顺序执行，事务执行期间，Redis不会再为其它客户端的请求提供任何服务，从而保证了事物中的所有命令被原子的执行。</p>
+<p>和关系型数据库中的事务相比，在Redis事务中如果有某一条命令执行失败，其后的命令仍然会被继续执行。</p>
+<p>在事务开启之前，如果客户端与服务器之间出现通讯故障并导致网络断开，其后所有待执行的语句都将不会被服务器执行。然而如果网络中断事件是发生在客户端执行EXEC命令之后，那么该事务中的所有命令都会被服务器执行。</p>
+<p>使用Append-Only模式时，Redis会通过调用系统函数write将该事务内的所有写操作在本次调用中全部写入磁盘。然而如果在写入的过程中出现系统崩溃，如电源故障导致的宕机，那么此时也许只有部分数据被写入到磁盘，而另外一部分数据却已经丢失。Redis服务器会在重新启动时执行一系列必要的一致性检测，一旦发现类似问题，就会立即退出并给出相应的错误提示。此时，我们就要充分利用Redis工具包中提供的redis-check-aof工具，该工具可以帮助我们定位到数据不一致的错误，并将已经写入的部分数据进行回滚。修复之后我们就可以再次重新启动Redis服务器了。</p>
+<h3 id="redis的过期策略是怎么样的">
+  Redis的过期策略是怎么样的？
+  <a class="anchor" href="#redis%e7%9a%84%e8%bf%87%e6%9c%9f%e7%ad%96%e7%95%a5%e6%98%af%e6%80%8e%e4%b9%88%e6%a0%b7%e7%9a%84">#</a>
+</h3>
+<p>通过设置过期时间来控制键值对的生命周期。过期时间可以通过EXPIRE、EXPIREAT、PERSIST等命令设置。</p>
+<p>Redis的过期策略采用的是定期删除和惰性删除相结合的方式。</p>
+<h4 id="惰性删除">
+  惰性删除
+  <a class="anchor" href="#%e6%83%b0%e6%80%a7%e5%88%a0%e9%99%a4">#</a>
+</h4>
+<p>当key过期后，不会立即删除，而是在访问这个key的时候会触发删除操作。先检查是否设置了过期时间，再检查是否过期。</p>
+<p>可能存在内存泄露，如果永远不被访问。</p>
+<h4 id="定期删除">
+  定期删除
+  <a class="anchor" href="#%e5%ae%9a%e6%9c%9f%e5%88%a0%e9%99%a4">#</a>
+</h4>
+<p>每过100ms随机抽取一些设置了过期时间的key,定期删除。</p>
+<p><strong>默认开启定期删除和惰性删除两种策略</strong></p>
+<h4 id="内存释放">
+  内存释放？
+  <a class="anchor" href="#%e5%86%85%e5%ad%98%e9%87%8a%e6%94%be">#</a>
+</h4>
+<p>Redis有内存回收操作，不代表删除的内存立马会被回收。</p>
+<ul>
+<li>缓存与池化：当Reids释放（删除）一个键值对时，它只是把这部分内存归还给了它内部的内存分配器。分配器会保留这块内存，并将其放入空闲的内存池中，目的是为了在未来Redis需要分配新的内存时，可以快速地从池中取出复用，而无需每次都向操作系统申请（系统调用是昂贵的）。</li>
+<li>碎片化：频繁的分配和释放不同大小的内存块，会导致内存碎片。即使有足够的总空闲内存，也可能因为找不到一块连续的、足够大的内存来满足新的大对象分配请求，从而导致实质上的内存浪费。</li>
+<li>归还OS的延迟与不彻底：内存分配器通常不会每次释放内存都立即munmap（解除内存映射）还给操作系统。它只会在满足特定条件时，比如空闲内存块非常大，或者总空闲内存超过某个阈值时，才会将部分内存归还给OS。这是一个权衡，目的是为了性能。</li>
+</ul>
+<h3 id="redis的内存淘汰策略是怎么样的">
+  Redis的内存淘汰策略是怎么样的？
+  <a class="anchor" href="#redis%e7%9a%84%e5%86%85%e5%ad%98%e6%b7%98%e6%b1%b0%e7%ad%96%e7%95%a5%e6%98%af%e6%80%8e%e4%b9%88%e6%a0%b7%e7%9a%84">#</a>
+</h3>
+<p>Redis 的内存淘汰策略用于在内存满了之后，决定哪些 key 要被删除。Redis 支持多种内存淘汰策略，可以通过配置文件中的 maxmemory-policy 参数来指定。</p>
+<ul>
+<li>noeviction：不会淘汰任何键值对，而是直接返回错误信息。</li>
+<li>allkeys-lru：从所有 key 中选择最近最少使用的那个 key 并删除。</li>
+<li>volatile-lru：从设置了过期时间的 key 中选择最近最少使用的那个 key 并删除。</li>
+<li>allkeys-random：从所有 key 中随机选择一个 key 并删除。</li>
+<li>volatile-random：从设置了过期时间的 key 中随机选择一个 key 并删除。</li>
+<li>volatile-ttl：从设置了过期时间的 key 中选择剩余时间最短的 key 并删除。</li>
+<li>volatile-lfu：淘汰的对象是带有过期时间的键值对中，访问频率最低的那个。</li>
+<li>allkeys-lfu：淘汰的对象则是所有键值对中，访问频率最低的那个。</li>
+</ul>
+<h3 id="如果有大量的key需要设置同一时间过期一般需要注意什么">
+  如果有大量的key需要设置同一时间过期，一般需要注意什么？
+  <a class="anchor" href="#%e5%a6%82%e6%9e%9c%e6%9c%89%e5%a4%a7%e9%87%8f%e7%9a%84key%e9%9c%80%e8%a6%81%e8%ae%be%e7%bd%ae%e5%90%8c%e4%b8%80%e6%97%b6%e9%97%b4%e8%bf%87%e6%9c%9f%e4%b8%80%e8%88%ac%e9%9c%80%e8%a6%81%e6%b3%a8%e6%84%8f%e4%bb%80%e4%b9%88">#</a>
+</h3>
+<p>如果大量的key过期时间设置的过于集中，到过期的那个时间点，redis可能会出现短暂的卡顿现象。一般需要在时间上加一个随机值，使得过期时间分散一些。</p>
+<h3 id="什么是热key问题如何解决热key问题">
+  什么是热Key问题，如何解决热Key问题？
+  <a class="anchor" href="#%e4%bb%80%e4%b9%88%e6%98%af%e7%83%adkey%e9%97%ae%e9%a2%98%e5%a6%82%e4%bd%95%e8%a7%a3%e5%86%b3%e7%83%adkey%e9%97%ae%e9%a2%98">#</a>
+</h3>
+<p>如果在同一时间点上，Redis中的同一个key被大量访问，就会导致流量过于集中，使得很多物理资源无法支撑，如网络带宽、物理存储空间、数据库连接等。</p>
+<ul>
+<li>
+<p>事前预测</p>
+<p>比如秒杀</p>
+</li>
+<li>
+<p>事中解决</p>
+<p>多级缓存、热key备份、限流等</p>
+<ul>
+<li>
+<p>热点key拆分</p>
+<p>热点key后面加后缀名，A_01,A_02&hellip;.，根据相应规则算出一个下标，再访问</p>
+</li>
+</ul>
+</li>
+</ul>
+<h3 id="什么是大key问题如何解决">
+  什么是大key问题，如何解决？
+  <a class="anchor" href="#%e4%bb%80%e4%b9%88%e6%98%af%e5%a4%a7key%e9%97%ae%e9%a2%98%e5%a6%82%e4%bd%95%e8%a7%a3%e5%86%b3">#</a>
+</h3>
+<p>不仅仅代表key的值很大， 还代表value占用大空间很大</p>
+<ul>
+<li>影响性能</li>
+<li>占用内存</li>
+<li>内存空间不均匀</li>
+<li>影响redis备份恢复</li>
+<li>搜索困难</li>
+<li>迁移困难</li>
+<li>过期执行耗时</li>
+</ul>
+<h4 id="处理">
+  处理
+  <a class="anchor" href="#%e5%a4%84%e7%90%86">#</a>
+</h4>
+<ul>
+<li>有选择的删除</li>
+<li>设置缓存删除</li>
+<li>拆分</li>
+<li>部分迁移</li>
+</ul>
+<h3 id="什么是缓存击穿缓存穿透缓存雪崩">
+  什么是缓存击穿、缓存穿透、缓存雪崩？
+  <a class="anchor" href="#%e4%bb%80%e4%b9%88%e6%98%af%e7%bc%93%e5%ad%98%e5%87%bb%e7%a9%bf%e7%bc%93%e5%ad%98%e7%a9%bf%e9%80%8f%e7%bc%93%e5%ad%98%e9%9b%aa%e5%b4%a9">#</a>
+</h3>
+<p><a href="https://chain-code.github.io/docs/%e8%ae%a1%e7%ae%97%e6%9c%ba%e5%9f%ba%e7%a1%80/%e5%85%ab%e8%82%a1%e6%96%87/%e6%93%8d%e4%bd%9c%e7%b3%bb%e7%bb%9f%e5%9f%ba%e7%a1%80/#%e7%bc%93%e5%ad%98%e7%a9%bf%e9%80%8f">缓存击穿、缓存穿透、缓存雪崩</a></p>
+<h3 id="什么情况下会出现数据库和缓存不一致的问题">
+  什么情况下会出现数据库和缓存不一致的问题？
+  <a class="anchor" href="#%e4%bb%80%e4%b9%88%e6%83%85%e5%86%b5%e4%b8%8b%e4%bc%9a%e5%87%ba%e7%8e%b0%e6%95%b0%e6%8d%ae%e5%ba%93%e5%92%8c%e7%bc%93%e5%ad%98%e4%b8%8d%e4%b8%80%e8%87%b4%e7%9a%84%e9%97%ae%e9%a2%98">#</a>
+</h3>
+<p>不并发情况下，缓存与数据库存在时间差很正常</p>
+<h4 id="并发情况下">
+  并发情况下：
+  <a class="anchor" href="#%e5%b9%b6%e5%8f%91%e6%83%85%e5%86%b5%e4%b8%8b">#</a>
+</h4>
+<p>如果在并发场景中，如果两个线程，同时进行先写数据库，后更新缓存的操作，就可能会出现不一致：</p>
+<table>
+<thead>
+<tr>
+<th>W</th>
+<th>W</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>写数据库，更新成20</td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td>写数据库，更新成10</td>
+</tr>
+<tr>
+<td></td>
+<td>写缓存，更新成10</td>
+</tr>
+<tr>
+<td>写缓存，更新成20（数据不一致）</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>如果在并发场景中，如果两个线程，同时进行先更新缓存，后写数据库的操作，同理，也可能会出现不一致：</p>
+<table>
+<thead>
+<tr>
+<th>W</th>
+<th>W</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>写缓存，更新成20</td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td>写缓存，更新成10</td>
+</tr>
+<tr>
+<td></td>
+<td>写数据库，更新成10</td>
+</tr>
+<tr>
+<td>写数据库，更新成20（数据不一致）</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>在并发场景中，还有一种容易忽略的并发场景，那就是读写并发。</p>
+<p>我们知道，当我们使用了缓存之后，一个读的线程在查询数据的过程是这样的：</p>
+<p>1、查询缓存，如果缓存中有值，则直接返回</p>
+<p>2、查询数据库</p>
+<p>3、把数据库的查询结果更新到缓存中</p>
+<p>所以，对于一个读线程来说，虽然不会写数据库，但是是会更新缓存的，所以，在一些特殊的并发场景中，就会导致数据不一致的情况。</p>
+<p>读写并发的时序如下：</p>
+<table>
+<thead>
+<tr>
+<th>W</th>
+<th>R</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td>读缓存，缓存中没有值</td>
+</tr>
+<tr>
+<td></td>
+<td>读数据库，数据库中得到结果为10</td>
+</tr>
+<tr>
+<td>写数据库和缓存，更新成20</td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td>写缓存，更新成10（数据不一致）</td>
+</tr>
+</tbody>
+</table>
+<p>也就是说，假如一个读线程，在读缓存的时候没查到值，他就会去数据库中查询，但是如果自查询到结果之后，更新缓存之前，数据库被更新了，但是这个读线程是完全不知道的，那么就导致最终缓存会被重新用一个”旧值”覆盖掉。</p>
+<p>这也就导致了缓存和数据库的不一致的现象。</p>
+<p>但是这种现象其实发生的概率比较低，因为一般一个读操作是很快的，数据库+缓存的读操作基本在十几毫秒左右就可以完成了。</p>
+<p>而在这期间，刚好另一个线程执行了一个比较耗时的写操作的概率确实比较低。</p>
+<p>当然，根据墨菲定律，只要有可能发生的事情，就一定会发生。</p>
+<h3 id="如何解决redis和数据库一致性问题">
+  如何解决Redis和数据库一致性问题？
+  <a class="anchor" href="#%e5%a6%82%e4%bd%95%e8%a7%a3%e5%86%b3redis%e5%92%8c%e6%95%b0%e6%8d%ae%e5%ba%93%e4%b8%80%e8%87%b4%e6%80%a7%e9%97%ae%e9%a2%98">#</a>
+</h3>
+<ul>
+<li>先更新数据库，再删除缓存</li>
+<li>延迟双删：先删除缓存，再更新数据库，再删一次缓存</li>
+<li>cache-aside:更新数据库，基于binlog监听进行缓存删除</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>优点</th>
+<th>缺点</th>
+<th>适合场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>先更新数据库，后删除缓存</td>
+<td>简单</td>
+<td>删缓存失败，会导致数据不一致</td>
+<td>95%一般场景都适合，尤其是并发量不大，或者对一致性要求不太高的。</td>
+</tr>
+<tr>
+<td>延迟双删</td>
+<td>数据一致性保证更好</td>
+<td>延迟时间不好控制，太短了没用，太长了也会导致不一致时间长</td>
+<td>对一致性要求高，并发量大的场景。</td>
+</tr>
+<tr>
+<td>cache-aside</td>
+<td>解耦、一致性有保障</td>
+<td>复杂，需要引入新的组件</td>
+<td>适合大厂，有完善的中间件支持，并发高，一致性要求高的场景。</td>
+</tr>
+</tbody>
+</table>
+<h4 id="为什么是删除缓存而不是更新">
+  为什么是删除缓存，而不是更新
+  <a class="anchor" href="#%e4%b8%ba%e4%bb%80%e4%b9%88%e6%98%af%e5%88%a0%e9%99%a4%e7%bc%93%e5%ad%98%e8%80%8c%e4%b8%8d%e6%98%af%e6%9b%b4%e6%96%b0">#</a>
+</h4>
+<ul>
+<li>简单</li>
+<li>更新缓存，比删除操作过程更复杂，也容易出错</li>
+<li>如果是写写并发， 更新缓存很容易造成数据不一致</li>
+</ul>
+<h4 id="先写数据库还是先删缓存">
+  先写数据库还是先删缓存
+  <a class="anchor" href="#%e5%85%88%e5%86%99%e6%95%b0%e6%8d%ae%e5%ba%93%e8%bf%98%e6%98%af%e5%85%88%e5%88%a0%e7%bc%93%e5%ad%98">#</a>
+</h4>
+<ul>
+<li>
+<p>先删缓存</p>
+<p>先删除缓存后写数据库的这种方式，会无形中放大&quot;读写并发&quot;导致的数据不一致的问题。我们知道，当我们使用了缓存之后，一个读的线程在查询数据的过程是这样的：</p>
+<p>1、查询缓存，如果缓存中有值，则直接返回</p>
+<p>2、查询数据库</p>
+<p>3、把数据库的查询结果更新到缓存中</p>
+<p>所以，<strong>对于一个读线程来说，虽然不会写数据库，但是是会更新缓存的</strong>，所以，在一些特殊的并发场景中，就会导致数据不一致的情况。</p>
+<p>读写并发的时序如下：</p>
+<table>
+<thead>
+<tr>
+<th>W</th>
+<th>R</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>删除缓存</td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td>读缓存，缓存中没有值</td>
+</tr>
+<tr>
+<td></td>
+<td>读数据库，数据库中得到结果为10</td>
+</tr>
+<tr>
+<td>更新数据库，更新成20</td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td>写缓存，更新成10（数据不一致）</td>
+</tr>
+</tbody>
+</table>
+<p>也就是说，假如一个读线程，在读缓存的时候没查到值，他就会去数据库中查询，但是如果自查询到结果之后，更新缓存之前，数据库被更新了，但是这个读线程是完全不知道的，那么就导致最终缓存会被重新用一个&quot;旧值&quot;覆盖掉。</p>
+<p>这也就导致了缓存和数据库的不一致的现象。</p>
+<p>因为这种&quot;读写并发&quot;问题发生的前提是读线程读缓存没读到值，而先删缓存的动作一旦发生，刚好可以让读线程就从缓存中读不到值。</p>
+<p>所以，本来一个小概率会发生的&quot;读写并发&quot;问题，在先删缓存的过程中，问题发生的概率会被放大。</p>
+<p>而且这种问题的后果也比较严重，那就是缓存中的值一直是错的，就会导致后续的所有命中缓存的查询结果都是错的！</p>
+</li>
+<li>
+<p>先写数据库</p>
+<p>如果我们先更新数据库，再删除缓存，有一个好处，那就是缓存删除失败的概率还是比较低的，除非是网络问题或者缓存服务器宕机的问题，否则大部分情况都是可以成功的。</p>
+<p>并且这个方案还有一个好处，那就是数据库是作为持久层存储的，先更新数据库就能确保数据先写入持久层可以保证数据的可靠性和一致性，即使在删除缓存失败的情况下，数据库中已有最新数据。</p>
+<p>但是这个方案也存在一个问题，那就是先写数据库，后删除缓存，如果第二步失败了，会导致数据库中的数据已经更新，但是缓存还是旧数据，导致数据不一致。</p>
+<p>那么怎么解决呢？</p>
+</li>
+</ul>
+<h3 id="为什么需要延迟双删删两次的原因是什么">
+  为什么需要延迟双删，删两次的原因是什么？
+  <a class="anchor" href="#%e4%b8%ba%e4%bb%80%e4%b9%88%e9%9c%80%e8%a6%81%e5%bb%b6%e8%bf%9f%e5%8f%8c%e5%88%a0%e5%88%a0%e4%b8%a4%e6%ac%a1%e7%9a%84%e5%8e%9f%e5%9b%a0%e6%98%af%e4%bb%80%e4%b9%88">#</a>
+</h3>
+<ul>
+<li>
+<p>先删缓存</p>
+<p>因为先写数据库存在一个关键的问题是，那就是缓存的更新和数据库的更新不是一个原子性操作，存在失败可能。</p>
+<p>如果写数据库成功了，但缓存删失败了，数据会不一致。</p>
+<p>若先删，后面更新失败了，无所谓，删数据库的失败概率更大。</p>
+</li>
+<li>
+<p>再更新数据库</p>
+</li>
+<li>
+<p>再删缓存</p>
+<p>为了防止并发读写时，另一个线程把脏数据又写入缓存，一般设置1-2秒</p>
+</li>
+</ul>
+<h4 id="有了第二次删除第一次还有意义吗">
+  有了第二次删除，第一次还有意义吗？
+  <a class="anchor" href="#%e6%9c%89%e4%ba%86%e7%ac%ac%e4%ba%8c%e6%ac%a1%e5%88%a0%e9%99%a4%e7%ac%ac%e4%b8%80%e6%ac%a1%e8%bf%98%e6%9c%89%e6%84%8f%e4%b9%89%e5%90%97">#</a>
+</h4>
+<p>如果不要第一次删除，只保留第二次删除那么就这个流程就变成了：</p>
+<p>1、更新数据库2、删除缓存</p>
+<p>那么这个方案的缺点前面讲过了，一旦删除缓存失败，就会导致数据不一致的问题。</p>
+<p>那么有人又问了：延迟双删的第二次删除不也一样可能失败么？</p>
+<p>没错，确实第二次删除也还是有概率失败，但是因为我们在延迟双删的方案中先做了一次删除，而延迟双删的第二次删除只为了<strong>尝试解决</strong> 因为读写并发导致的不一致问题，或者说尽可能降低这种情况发生的概率。</p>
+<p>而如果没有第一次删除，只靠第二次删除，那么第二次删除要解决的可就不只是读写并发情况下的不一致问题了，即使没有并发，第二次只要删除失败，就会存在缓存的不一致问题。所以，第一次删除的目的就是降低不一致的发生的概率。</p>
+<p><img src="https://blockchaincode.oss-cn-hangzhou.aliyuncs.com/202603071724058.png" alt="" /></p>
+<h3 id="redis如何实现延迟消息">
+  Redis如何实现延迟消息？
+  <a class="anchor" href="#redis%e5%a6%82%e4%bd%95%e5%ae%9e%e7%8e%b0%e5%bb%b6%e8%bf%9f%e6%b6%88%e6%81%af">#</a>
+</h3>
+<h4 id="zset有序集合实现延迟消息">
+  zset（有序集合）实现延迟消息
+  <a class="anchor" href="#zset%e6%9c%89%e5%ba%8f%e9%9b%86%e5%90%88%e5%ae%9e%e7%8e%b0%e5%bb%b6%e8%bf%9f%e6%b6%88%e6%81%af">#</a>
+</h4>
+<p>zset是一个有序集合，每一个元素(member)都关联了一个 score，可以通过 score 排序来取集合中的值。</p>
+<p>我们将订单超时时间的时间戳（下单时间+超时时长）与订单号分别设置为 score 和 member。这样redis会对zset按照score延时时间进行排序。然后我们再开启redis扫描任务，获取”当前时间 &gt; score”的延时任务，扫描到之后取出订单号，然后查询到订单进行关单操作即可。</p>
+<p>使用redis zset来实现订单关闭的功能的优点是可以借助redis的持久化、高可用机制。避免数据丢失。但是这个方案也有缺点，那就是在高并发场景中，有可能有多个消费者同时获取到同一个订单号，一般采用加分布式锁解决，但是这样做也会降低吞吐型。</p>
+<p>但是，在大多数业务场景下，如果幂等性做得好的，多个消费者取到同一个订单号也无妨。</p>
+<h4 id="redission实现延迟消息">
+  Redission实现延迟消息
+  <a class="anchor" href="#redission%e5%ae%9e%e7%8e%b0%e5%bb%b6%e8%bf%9f%e6%b6%88%e6%81%af">#</a>
+</h4>
+<p>在 Go 语言中用 Redisson（准确说是 Redisson 的 Go 版本 <code>redisson-go</code>）实现延迟消息，核心是利用 Redis 的 <strong>Sorted Set（有序集合）+ 定时轮询 / 阻塞查询</strong> 机制，Redisson 已经封装好了现成的 <code>RDelayedQueue</code>（延迟队列），不用自己造轮子，开箱即用。</p>
+<h3 id="为什么zset既能支持高效的范围查询还能以o1复杂度获取元素权重">
+  为什么ZSet既能支持高效的范围查询，还能以O(1)复杂度获取元素权重
+  <a class="anchor" href="#%e4%b8%ba%e4%bb%80%e4%b9%88zset%e6%97%a2%e8%83%bd%e6%94%af%e6%8c%81%e9%ab%98%e6%95%88%e7%9a%84%e8%8c%83%e5%9b%b4%e6%9f%a5%e8%af%a2%e8%bf%98%e8%83%bd%e4%bb%a5o1%e5%a4%8d%e6%9d%82%e5%ba%a6%e8%8e%b7%e5%8f%96%e5%85%83%e7%b4%a0%e6%9d%83%e9%87%8d">#</a>
+</h3>
+<p>是因为它的核心数据结构设计采用了跳表，而它又能O(1)的复杂度获取元素权重，这是因为它同时采用了哈希表进行索引。</p>
+<pre tabindex="0"><code>typedef struct zset 
+{ 
+   dict *dict; 
+   zskiplist *zsl;
+
+} zset;
+</code></pre><p>以上是zset的数据结构，其中包含了两个成员，分别是哈希表dict和跳表zsl。</p>
+<p>dict存储 member-&gt;score 之间的映射关系，所以 ZSCORE 的时间复杂度为 O(1)。skiplist 是一个「有序链表 + 多层索引」的结构，查询元素的复杂度是 O(logN)，所以他的查询效率很高。</p>
+<h3 id="redis操作最佳实践">
+  Redis操作最佳实践
+  <a class="anchor" href="#redis%e6%93%8d%e4%bd%9c%e6%9c%80%e4%bd%b3%e5%ae%9e%e8%b7%b5">#</a>
+</h3>
+<ul>
+<li>避免使用 KEYS 命令获取所有 key，因为该命令会遍历所有 key，可能会阻塞 Redis 的主线程。</li>
+<li>避免使用 FLUSHALL 或 FLUSHDB 命令清空 Redis 数据库，因为这会清空所有数据库中的数据，而不仅仅是当前数据库。</li>
+<li>避免在 Redis 中存储大的数据块，因为这会导致 Redis 实例内存占用过高，影响 Redis 的性能。</li>
+<li>合理设置过期时间，避免过期时间设置过短或过长，导致 Redis 实例内存占用过高或数据过期失效时间不准确。</li>
+<li>对于写入操作频繁的数据，考虑使用 Redis 的持久化机制进行数据持久化，以保证数据的可靠性。</li>
+<li>避免使用 Lua 脚本中的无限循环，因为这会导致 Redis 的主线程被阻塞。</li>
+<li><strong>对于需要频繁更新的数据，可以使用 Redis 的 Hash 数据结构，以减少 Redis 实例的内存占用和网络传输数据量。因为Hash可以做部分更新。</strong></li>
+<li>避免在 Redis 实例上运行复杂的计算逻辑，因为这会导致 Redis 的主线程被阻塞，影响 Redis 的性能。</li>
+<li>对于需要高可用的 Redis 实例，可以使用 Redis Sentinel 或 Redis Cluster 进行搭建，以实现 Redis 的高可用性。</li>
+<li>对于需要高并发的场景，可以使用 Redis 的分布式锁机制，以避免并发访问数据的冲突。</li>
+</ul>
+<h3 id="如何用setnx实现分布式锁">
+  如何用SETNX实现分布式锁？
+  <a class="anchor" href="#%e5%a6%82%e4%bd%95%e7%94%a8setnx%e5%ae%9e%e7%8e%b0%e5%88%86%e5%b8%83%e5%bc%8f%e9%94%81">#</a>
+</h3>
+<p><code>SETNX</code> = <code>SET if Not Exists</code>，翻译过来就是：<strong>只有当指定的 key 不存在时，才给这个 key 设置值；如果 key 已经存在，就什么都不做</strong>。</p>
+<h4 id="核心特性最关键">
+  核心特性（最关键）
+  <a class="anchor" href="#%e6%a0%b8%e5%bf%83%e7%89%b9%e6%80%a7%e6%9c%80%e5%85%b3%e9%94%ae">#</a>
+</h4>
+<ul>
+<li><strong>原子性</strong>：整个判断 + 设置的过程是 Redis 单线程一次性完成的，不会被其他命令打断（这也是它能做分布式锁的核心原因）；</li>
+<li><strong>无副作用</strong>：如果 key 已存在，命令直接返回「失败」，不会修改原有值；</li>
+<li><strong>返回值</strong>：
+<ul>
+<li><code>1</code>：表示设置成功（key 原本不存在）；</li>
+<li><code>0</code>：表示设置失败（key 已经存在）。</li>
+</ul>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>核心逻辑</th>
+<th>原子性</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SETNX key value</code></td>
+<td>仅 key 不存在时设置</td>
+<td>是</td>
+<td>分布式锁、防重复提交</td>
+</tr>
+<tr>
+<td><code>SET key value</code></td>
+<td>不管 key 是否存在都覆盖</td>
+<td>是</td>
+<td>普通赋值、更新数据</td>
+</tr>
+<tr>
+<td><code>SET key value NX</code></td>
+<td>等价于 SETNX（新版推荐）</td>
+<td>是</td>
+<td>替代 SETNX（更易加过期时间）</td>
+</tr>
+</tbody>
+</table>
+<p>优点</p>
+<p>（1）实现简单：SETNX命令实现简单，易于理解和使用。</p>
+<p>（2）性能较高：由于SETNX命令的执行原子性，保证了分布式锁的正确性，而且在Redis中，SETNX命令是单线程执行的，所以性能较高。</p>
+<p>缺点</p>
+<p>（1）锁无法续期：如果加锁方在加锁后的执行时间较长，而锁的超时时间设置的较短，可能导致锁被误释放。</p>
+<p>（2）无法避免死锁：如果加锁方在加锁后未能及时解锁（也未设置超时时间），且该客户端崩溃，可能导致死锁。</p>
+<p>（3）存在竞争：由于SETNX命令是对Key的操作，所以在高并发情况下，多个客户端之间仍可能存在竞争，从而影响性能。</p>
+<p>（4）setnx不支持可重入，可以借助redission封装的能力实现可重入锁。</p>
+<h3 id="如何利用redisson实现分布式锁">
+  如何利用Redisson实现分布式锁？
+  <a class="anchor" href="#%e5%a6%82%e4%bd%95%e5%88%a9%e7%94%a8redisson%e5%ae%9e%e7%8e%b0%e5%88%86%e5%b8%83%e5%bc%8f%e9%94%81">#</a>
+</h3>
+<p>Redisson 是一款基于 Redis 实现的分布式框架，可以把它理解成「Redis 的高级功能封装库」—— 它在原生 Redis 命令的基础上，封装了分布式锁、分布式集合、延迟队列、分布式限流器等一系列开箱即用的分布式功能，让开发者不用手动写复杂的 Lua 脚本、处理原子性 / 并发问题，就能轻松实现分布式系统的核心能力。</p>
+<ul>
+<li>
+<p>可重入锁</p>
+<p>就是可以加两次</p>
+</li>
+<li>
+<p>RedLock</p>
+</li>
+<li>
+<p>读写锁</p>
+</li>
+</ul>
+<h3 id="什么是redlock他解决了什么问题">
+  什么是RedLock,他解决了什么问题？
+  <a class="anchor" href="#%e4%bb%80%e4%b9%88%e6%98%afredlock%e4%bb%96%e8%a7%a3%e5%86%b3%e4%ba%86%e4%bb%80%e4%b9%88%e9%97%ae%e9%a2%98">#</a>
+</h3>
+<p>Redlock（红锁）是 Redis 官方提出的<strong>分布式锁高可用方案</strong>，专门解决「单 Redis 节点故障导致锁失效」的问题。它的核心思路是：<strong>在多个独立的 Redis 节点（通常 3 + 个）上同时加锁，只有超过半数节点加锁成功，才算整体加锁成功</strong>；即使个别节点故障，只要多数节点正常，锁依然有效。</p>
+<h4 id="为什么需要-redlock">
+  为什么需要 Redlock？
+  <a class="anchor" href="#%e4%b8%ba%e4%bb%80%e4%b9%88%e9%9c%80%e8%a6%81-redlock">#</a>
+</h4>
+<p>之前讲的单节点 Redis 分布式锁（比如 SETNX/Redisson 单机锁）有个致命问题：</p>
+<ul>
+<li>如果 Redis 节点宕机（比如主节点挂了，从节点还没同步数据），锁会丢失，其他客户端可能重复加锁，导致并发安全问题；</li>
+<li>Redlock 用「多节点投票机制」解决单点故障，是生产环境高可用分布式锁的标准方案。</li>
+</ul>
+<h4 id="redlock-的核心原理5-个步骤">
+  Redlock 的核心原理（5 个步骤）
+  <a class="anchor" href="#redlock-%e7%9a%84%e6%a0%b8%e5%bf%83%e5%8e%9f%e7%90%865-%e4%b8%aa%e6%ad%a5%e9%aa%a4">#</a>
+</h4>
+<p>假设部署 <strong>5 个独立的 Redis 节点</strong>（无主从、无集群，完全独立），加锁流程如下：</p>
+<pre tabindex="0"><code>graph TD
+    A[客户端获取当前时间戳] --&gt; B[依次向5个Redis节点发起加锁请求（SET NX EX）]
+    B --&gt; C{统计加锁成功的节点数}
+    C --&gt;|≥3个节点成功 + 总耗时 &lt; 锁过期时间| D[加锁成功]
+    C --&gt;|否则| E[加锁失败，向所有节点释放锁]
+    D --&gt; F[执行业务逻辑]
+    F --&gt; G[向所有节点释放锁]
+</code></pre><h4 id="关键细节">
+  关键细节：
+  <a class="anchor" href="#%e5%85%b3%e9%94%ae%e7%bb%86%e8%8a%82">#</a>
+</h4>
+<ol>
+<li><strong>节点独立性</strong>：5 个节点必须完全独立（不同服务器 / 容器），避免单点故障影响多个节点；</li>
+<li><strong>超时控制</strong>：向单个节点加锁的超时时间要远小于锁的过期时间（比如锁过期 10 秒，单节点超时 1 秒），防止网络阻塞导致整体耗时过长；</li>
+<li><strong>半数以上成功</strong>：5 个节点中至少 3 个加锁成功，且总耗时 &lt; 锁过期时间，才算加锁成功（满足「拜占庭容错」）；</li>
+<li><strong>解锁逻辑</strong>：无论加锁成功 / 失败，都要向<strong>所有节点</strong>释放锁（包括加锁失败的节点），避免残留锁。</li>
+</ol>
+<h4 id="redlock-的优缺点">
+  Redlock 的优缺点
+  <a class="anchor" href="#redlock-%e7%9a%84%e4%bc%98%e7%bc%ba%e7%82%b9">#</a>
+</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">优点</th>
+<th style="text-align:left">缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">解决单节点 Redis 故障导致的锁失效</td>
+<td style="text-align:left">实现复杂，需要维护多个独立 Redis 节点</td>
+</tr>
+<tr>
+<td style="text-align:left">高可用（只要半数节点正常，锁就有效）</td>
+<td style="text-align:left">性能略低（需向多个节点发请求）</td>
+</tr>
+<tr>
+<td style="text-align:left">锁丢失概率极低</td>
+<td style="text-align:left">对时钟同步敏感（节点时钟偏差不能太大）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="redisson里面的锁是如何实现可重入的">
+  Redisson里面的锁是如何实现可重入的？
+  <a class="anchor" href="#redisson%e9%87%8c%e9%9d%a2%e7%9a%84%e9%94%81%e6%98%af%e5%a6%82%e4%bd%95%e5%ae%9e%e7%8e%b0%e5%8f%af%e9%87%8d%e5%85%a5%e7%9a%84">#</a>
+</h3>
+<p>Redisson 实现可重入锁的核心，是基于 Redis 的 <strong>Hash 数据结构</strong> 记录「锁持有者（线程 ID）+ 重入次数」，而非简单的 SETNX 仅判断 key 是否存在 —— 同一个线程再次加锁时，只递增重入次数，而非重新竞争锁；解锁时递减次数，只有次数归 0 才真正删除锁 key。</p>
+<h4 id="核心实现逻辑3-步极简版">
+  核心实现逻辑（3 步极简版）
+  <a class="anchor" href="#%e6%a0%b8%e5%bf%83%e5%ae%9e%e7%8e%b0%e9%80%bb%e8%be%913-%e6%ad%a5%e6%9e%81%e7%ae%80%e7%89%88">#</a>
+</h4>
+<h5 id="1-第一次加锁初始加锁">
+  1. 第一次加锁（初始加锁）
+  <a class="anchor" href="#1-%e7%ac%ac%e4%b8%80%e6%ac%a1%e5%8a%a0%e9%94%81%e5%88%9d%e5%a7%8b%e5%8a%a0%e9%94%81">#</a>
+</h5>
+<ul>
+<li>Redisson 会在 Redis 中创建一个 <strong>Hash 类型的 key</strong>（比如 <code>lock:order:123</code>）；</li>
+<li>Hash 的 <code>field</code> 是「当前线程的唯一标识」（比如 <code>uuid:threadId</code>），<code>value</code> 是重入次数，初始值为 <code>1</code>；</li>
+<li>同时给这个 Hash key 设置过期时间（避免死锁）。</li>
+</ul>
+<h5 id="2-重入加锁同一线程再次加锁">
+  2. 重入加锁（同一线程再次加锁）
+  <a class="anchor" href="#2-%e9%87%8d%e5%85%a5%e5%8a%a0%e9%94%81%e5%90%8c%e4%b8%80%e7%ba%bf%e7%a8%8b%e5%86%8d%e6%ac%a1%e5%8a%a0%e9%94%81">#</a>
+</h5>
+<ul>
+<li>Redisson 先检查 Redis 中该 Hash key 是否存在，且 Hash 的 <code>field</code> 匹配当前线程 ID；</li>
+<li>若匹配，直接将 Hash 的 <code>value</code>（重入次数）+1，无需重新竞争锁；</li>
+<li>过期时间会重置（续期），保证锁不会提前释放。</li>
+</ul>
+<h5 id="3-解锁重入次数递减">
+  3. 解锁（重入次数递减）
+  <a class="anchor" href="#3-%e8%a7%a3%e9%94%81%e9%87%8d%e5%85%a5%e6%ac%a1%e6%95%b0%e9%80%92%e5%87%8f">#</a>
+</h5>
+<ul>
+<li>解锁时先检查 Hash 的 <code>field</code> 是否匹配当前线程 ID；</li>
+<li>若匹配，将重入次数 - 1；</li>
+<li>只有当重入次数减到 <code>0</code> 时，才真正删除 Redis 中的 Hash key（释放锁）；若次数 &gt; 0，仅递减次数、重置过期时间。</li>
+</ul>
+<h3 id="redisson里面的锁是如何防止误删的">
+  Redisson里面的锁是如何防止误删的？
+  <a class="anchor" href="#redisson%e9%87%8c%e9%9d%a2%e7%9a%84%e9%94%81%e6%98%af%e5%a6%82%e4%bd%95%e9%98%b2%e6%ad%a2%e8%af%af%e5%88%a0%e7%9a%84">#</a>
+</h3>
+<p>Redisson 防止锁被误删的核心，是<strong>给每个锁绑定 “唯一标识（线程 ID / 随机值）”，解锁时先校验标识是否匹配，只有匹配才删除锁</strong>—— 彻底避免线程 A 删除线程 B 持有的锁，或线程重复解锁导致的误删问题。</p>
+<h4 id="核心实现逻辑极简版">
+  核心实现逻辑（极简版）
+  <a class="anchor" href="#%e6%a0%b8%e5%bf%83%e5%ae%9e%e7%8e%b0%e9%80%bb%e8%be%91%e6%9e%81%e7%ae%80%e7%89%88">#</a>
+</h4>
+<h5 id="1-加锁时绑定唯一标识">
+  1. 加锁时：绑定唯一标识
+  <a class="anchor" href="#1-%e5%8a%a0%e9%94%81%e6%97%b6%e7%bb%91%e5%ae%9a%e5%94%af%e4%b8%80%e6%a0%87%e8%af%86">#</a>
+</h5>
+<p>Redisson 加锁时，会为当前线程生成一个<strong>唯一标识</strong>（比如 <code>UUID:线程ID</code>），并把这个标识和锁绑定：</p>
+<ul>
+<li>普通重入锁：存入 Redis Hash 的 <code>field</code>（如 <code>lock:test</code> 的 Hash 中，field = 唯一标识，value = 重入次数）；</li>
+<li>非重入锁：直接把唯一标识作为锁 key 的 value（如 <code>SET lock:test &quot;UUID:1001&quot; NX EX 10</code>）。</li>
+</ul>
+<h5 id="2-解锁时先校验再删除原子操作">
+  2. 解锁时：先校验再删除（原子操作）
+  <a class="anchor" href="#2-%e8%a7%a3%e9%94%81%e6%97%b6%e5%85%88%e6%a0%a1%e9%aa%8c%e5%86%8d%e5%88%a0%e9%99%a4%e5%8e%9f%e5%ad%90%e6%93%8d%e4%bd%9c">#</a>
+</h5>
+<p>解锁时不会直接执行 <code>DEL</code> 命令，而是通过 <strong>Lua 脚本</strong> 实现「校验 + 删除」的原子操作：</p>
+<ul>
+<li>第一步：检查锁的唯一标识是否属于当前线程；</li>
+<li>第二步：仅当标识匹配时，才执行删除（重入锁则先递减次数，次数归 0 再删除）；</li>
+<li>第三步：若标识不匹配，直接返回失败，不做任何操作。</li>
+</ul>
+<h3 id="redisson的watchdog机制是怎么样的">
+  Redisson的watchdog机制是怎么样的？
+  <a class="anchor" href="#redisson%e7%9a%84watchdog%e6%9c%ba%e5%88%b6%e6%98%af%e6%80%8e%e4%b9%88%e6%a0%b7%e7%9a%84">#</a>
+</h3>
+<p>watchdog的作用是防止Redisson实现的分布式锁超时，他可以帮助我们在Redisson实例被关闭前，不断的延长锁的有效期。</p>
+<ul>
+<li>自动续期：当一个Redisson客户端实例获取到一个分布式锁时，如果没有制定锁的超时时间，WatchDog会基于Netty的时间轮启动一个后台任务，定期向Redis发送命令，重新设置锁的过期时间，通常是锁的租约时间的1/3.</li>
+<li>续期时长：默认时间每10秒做一次续期，续期时长30s</li>
+<li>停止续期：当锁被释放或客户端实例被关闭时，会自动停止续期。</li>
+</ul>
+<p><img src="https://blockchaincode.oss-cn-hangzhou.aliyuncs.com/202603141438537.png" alt="" /></p>
+<h3 id="什么是redis的渐进式rehash">
+  什么是Redis的渐进式rehash?
+  <a class="anchor" href="#%e4%bb%80%e4%b9%88%e6%98%afredis%e7%9a%84%e6%b8%90%e8%bf%9b%e5%bc%8frehash">#</a>
+</h3>
+<p>在 Redis 中，他的hash表结构随着数据量的增大可能会导致扩容，通常是将数组大小扩大为原来的两倍，而在扩容过程中，因为容量变化了，所以元素在新的hash表中所处的位置也会随之变化，这个变化过程就是通过rehash实现的。</p>
+<p>而随着Redis的hash表越来越大，rehash的成本也会越来越高。Redis中实现了一种渐进式rehash的方案，他可以在哈希表rehash操作时，分多个步骤逐渐完成的方式，这样不会因为要一次性把所有元素都完成迁移而导致IO升高，线程阻塞。这个特性使得Redis可以在继续提供读写服务的同时，逐步迁移数据到新的哈希表，而不会对性能造成明显的影响。</p>
+<p>在 Redis 中，他的hash结构其实底层是使用了两个全局哈希表的。我们把他们称之为哈希表 1 和哈希表 2。并且会维护一个rehashindex ，初始值为-1，来记录当前rehash的下标位置。</p>
+<p>当我们开始向hash表中插入数据时，只使用哈希表 1，不断向其中添加数据。</p>
+<p><img src="https://blockchaincode.oss-cn-hangzhou.aliyuncs.com/202603141443227.png" alt="" /></p>
+<p>而随着数据逐渐增多，当元素个数和hash表中的数组长度一致时，就会触发rehash动作，这时候，会把哈希表2的容量<strong>扩大一倍</strong>。然后就开始进入rehash流程。</p>
+<p><img src="https://blockchaincode.oss-cn-hangzhou.aliyuncs.com/202603141449329.png" alt="" /></p>
+<p>在进入rehash过程中，不会立刻把哈希表1中的数据全部rehash到哈希表2中，而是在后续有新的增删改查操作时，会从头开始进行rehash动作。</p>
+<p>假如，我们现在要新增一个元素：</p>
+<p><img src="https://blockchaincode.oss-cn-hangzhou.aliyuncs.com/202603141450893.png" alt="" /></p>
+<p>那么就会从当前的hashindex开始，把这个哈希表1的hashindex这个位置的桶中的数据全部rehash到哈希表2中，然后rehashindex +1 。</p>
+<p>然后再在哈希表2中进行添加操作：</p>
+<p><img src="https://blockchaincode.oss-cn-hangzhou.aliyuncs.com/202603141452801.png" alt="" /></p>
+<p>在后续的其他操作中也一样，会沿着hashindex一直往后开始进行逐个桶的rehash，一直到哈希表1中的元素全部完成rehash。</p>
+<p>然后再把哈希表1和哈希表2的指针互换一下（后续会再把哈希表2给直接置为NULL），后续的增删改查继续在新的哈希表1中操作，直到下一次rehash开始。</p>
+<h4 id="查询怎么办">
+  查询怎么办？
+  <a class="anchor" href="#%e6%9f%a5%e8%af%a2%e6%80%8e%e4%b9%88%e5%8a%9e">#</a>
+</h4>
+<p>现在hash1中查找，没有去hash2</p>
+<h3 id="介绍下redis集群的脑裂问题">
+  介绍下Redis集群的脑裂问题？
+  <a class="anchor" href="#%e4%bb%8b%e7%bb%8d%e4%b8%8bredis%e9%9b%86%e7%be%a4%e7%9a%84%e8%84%91%e8%a3%82%e9%97%ae%e9%a2%98">#</a>
+</h3>
+<p><strong>Redis的脑裂问题可能发生在网络分区或者主节点出现问题的时候：</strong></p>
+<ul>
+<li>
+<p>网络分区：网络故障或分区导致了不同子集之间的通信中断。</p>
+<p>Master节点，哨兵和Slave节点被分割为了两个网络，Master处在一个网络中，Slave库和哨兵在另外一个网络中，此时哨兵发现和Master连不上了，就会发起主从切换，选一个新的Master，这时候就会出现两个主节点的情况。</p>
+</li>
+<li>
+<p>主节点问题：集群中的主节点之间出现问题，导致不同的子集认为它们是正常的主节点。</p>
+<p>Master节点有问题，哨兵就会开始选举新的主节点，但是在这个过程中，原来的那个Master节点又恢复了，这时候就可能会导致一部分Slave节点认为他是Master节点，而另一部分Slave新选出了一个Master</p>
+</li>
+</ul>
+<h4 id="脑裂的危害">
+  脑裂的危害
+  <a class="anchor" href="#%e8%84%91%e8%a3%82%e7%9a%84%e5%8d%b1%e5%ae%b3">#</a>
+</h4>
+<ul>
+<li>数据不一致：不同子集之间可能对同一数据进行不同的写入，导致数据不一致。</li>
+<li>重复写入：在脑裂解决后，不同子集可能尝试将相同的写入操作应用到主节点上，导致数据重复。</li>
+<li>数据丢失：新选出来的Master会向所有的实例发送slave of命令，让所有实例重新进行全量同步，而全量同步首先就会将实例上的数据先清空，所以在主从同步期间在原来那个Master上执行的命令将会被清空。</li>
+</ul>
+<h4 id="如何避免">
+  如何避免
+  <a class="anchor" href="#%e5%a6%82%e4%bd%95%e9%81%bf%e5%85%8d">#</a>
+</h4>
+<p>Redis 已经提供了两个配置项可以帮我们做这个事儿，分别是 min-slaves-to-write 和 min-slaves-max-lag。</p>
+<p>min-slaves-to-write：主库能进行数据同步的最少从库数量；</p>
+<p>min-slaves-max-lag：主从库间进行数据复制时，从库给主库发送 ACK 消息的最大延迟秒数。</p>
+<p>这两个配置项必须同时满足，不然主节点拒绝写入。在期间满足min-slaves-to-write和min-slaves-max-lag的要求，那么主节点就会被禁止写入，脑裂造成的数据丢失情况自然也就解决了。</p>
+<h3 id="redis中的key过期了一定立即删除吗">
+  Redis中的key过期了一定立即删除吗？
+  <a class="anchor" href="#redis%e4%b8%ad%e7%9a%84key%e8%bf%87%e6%9c%9f%e4%ba%86%e4%b8%80%e5%ae%9a%e7%ab%8b%e5%8d%b3%e5%88%a0%e9%99%a4%e5%90%97">#</a>
+</h3>
+<ul>
+<li>主动删除：定期删除</li>
+<li>被动删除：再次访问到就删除</li>
+</ul>
+<p>Redis会定期随机检查一些带有过期时间的键</p>
+<p>Redis每秒会执行以下操作10次：</p>
+<ul>
+<li>从带有过期时间的键集合中随机选择20个键。</li>
+<li>删除所有已经过期的键。</li>
+<li>如果已经过期的键占比超过25%，则重新从步骤1开始。</li>
+</ul>
+<p>直到过期Key的比例下降到 25% 或者这次任务的执行耗时超过了25毫秒，才会退出循环</p>
+<h3 id="redis中有一批key瞬间过期为什么其它key的读写效率会降低">
+  Redis中有一批key瞬间过期，为什么其它key的读写效率会降低？
+  <a class="anchor" href="#redis%e4%b8%ad%e6%9c%89%e4%b8%80%e6%89%b9key%e7%9e%ac%e9%97%b4%e8%bf%87%e6%9c%9f%e4%b8%ba%e4%bb%80%e4%b9%88%e5%85%b6%e5%ae%83key%e7%9a%84%e8%af%bb%e5%86%99%e6%95%88%e7%8e%87%e4%bc%9a%e9%99%8d%e4%bd%8e">#</a>
+</h3>
+<p>因为主动删除策略占用了主线程。Redis的命令执行又是单线程的，所以这时候后面来的业务操作请求，就需要等这个删除命令执行完才可以处理业务请求。</p>
+<p>那么这时候就会出现，业务访问延时增大的问题。</p>
+<h3 id="如何基于redis实现滑动窗口限流">
+  如何基于Redis实现滑动窗口限流？
+  <a class="anchor" href="#%e5%a6%82%e4%bd%95%e5%9f%ba%e4%ba%8eredis%e5%ae%9e%e7%8e%b0%e6%bb%91%e5%8a%a8%e7%aa%97%e5%8f%a3%e9%99%90%e6%b5%81">#</a>
+</h3>
+<p>滑动窗口限流的主要<strong>优点是可以在时间内平滑地控制流量</strong>，而不是简单地设置固定的请求数或速率。这使得系统可以<strong>更灵活地应对突发流量或峰值流量</strong>，而不会因为固定速率的限制而浪费资源或降低系统性能。</p>
+<p>利用Redis，我们就可以实现一个简单的滑动窗口限流的功能。因为滑动窗口和时间有关，所以很容易能想到要基于时间进行统计。</p>
+<p><strong>那么我们只需要在每一次有请求进来的时候，记录下请求的时间戳和请求的数据，然后在统计窗口内请求的数量时，只需要统计窗口内的被记录的数据量有多少条就行了。</strong></p>
+<p>在Redis中，我们可以基于ZSET来实现这个功能。假如我们限定login接口一分钟只能调用100次：</p>
+<p>那么，我们就可以把login接口这个需要做限流的资源名作为key在redis中进行存储，然后value我们现在ZSET这种数据结构，把他的score设置为当前请求的时间戳，member的话建议用请求的详情的hash进行存储（或者UUID、MD5什么的），避免在并发时，时间戳一致出现score和memberv一样导致被zadd幂等的问题。</p>
+<p><img src="https://blockchaincode.oss-cn-hangzhou.aliyuncs.com/202603141528746.png" alt="" /></p>
+<p>所以，我们实现滑动窗口限流的主要思想是：只保留在特定时间窗口内的请求记录，而丢弃窗口之外的记录。</p>
+<p>主要步骤：</p>
+<ul>
+<li>定义滑动窗口的时间范围，例如，窗口大小为60秒。</li>
+<li>每次收到一个请求时，我们就定义出一个zset然后存储到redis中。</li>
+<li>然后再通过ZREMRANGEBYSCORE命令来删除分值小于窗口起始时间戳（当前时间戳-60s）的数据。</li>
+<li>最后，再使用ZCARD命令来获取有序集合中的成员数量，即在窗口内的请求量。</li>
+</ul>
+<h3 id="redis的key和value的设计原则">
+  Redis的Key和Value的设计原则？
+  <a class="anchor" href="#redis%e7%9a%84key%e5%92%8cvalue%e7%9a%84%e8%ae%be%e8%ae%a1%e5%8e%9f%e5%88%99">#</a>
+</h3>
+<h4 id="key">
+  Key
+  <a class="anchor" href="#key">#</a>
+</h4>
+<ul>
+<li>可读性</li>
+<li>简洁性</li>
+<li>避免特殊字符串</li>
+<li>命名空间</li>
+<li>长度限制</li>
+</ul>
+<h4 id="value">
+  Value
+  <a class="anchor" href="#value">#</a>
+</h4>
+<ul>
+<li>数据类型选择</li>
+<li>避免大key</li>
+<li>过期时间</li>
+<li>压缩</li>
+<li>合理控制和使用数据结构内存编码优化配置</li>
+</ul>
+<h3 id="什么是redis和pipeline和事务什么区别">
+  什么是Redis和Pipeline，和事务什么区别？
+  <a class="anchor" href="#%e4%bb%80%e4%b9%88%e6%98%afredis%e5%92%8cpipeline%e5%92%8c%e4%ba%8b%e5%8a%a1%e4%bb%80%e4%b9%88%e5%8c%ba%e5%88%ab">#</a>
+</h3>
+<p>Redis 的 <strong>Pipeline 机制是一种用于优化网络延迟的技术</strong>，主要用于在单个请求/响应周期内执行多个命令。在没有 Pipeline 的情况下，每执行一个 Redis 命令，客户端都需要等待服务器响应之后才能发送下一个命令。这种往返通信尤其在网络延迟较高的环境中会显著影响性能。</p>
+<p>在 Pipeline 模式下，客户端可以一次性发送多个命令到 Redis 服务器，而无需等待每个命令的响应。Redis 服务器接收到这批命令后，会依次执行它们并返回响应。</p>
+<p><img src="https://blockchaincode.oss-cn-hangzhou.aliyuncs.com/202603141553053.png" alt="" /></p>
+<p>需要注意的是，Pipeline是不保证原子性的，他的多个命令都是独立执行的，Redis并不保证这些命令可以以不可分割的原子操作进行执行。这是Pipeline和Redis的事务的最大的区别。</p>
+<p>虽然都是执行一些相关命令，但是Redis的事务提供了原子性保障，保证命令执行以不可分割、不可中断的原子性操作进行，而Pipeline则没有原子性保证。</p>
+<p>但是他们在命令执行上有一个相同点，那就是如果执行多个命令过程中，有一个命令失败了，其他命令还是会被执行，而不会回滚的。</p>
+<h3 id="redis事务和lua之间有哪些区别">
+  Redis事务和Lua之间有哪些区别？
+  <a class="anchor" href="#redis%e4%ba%8b%e5%8a%a1%e5%92%8clua%e4%b9%8b%e9%97%b4%e6%9c%89%e5%93%aa%e4%ba%9b%e5%8c%ba%e5%88%ab">#</a>
+</h3>
+<h4 id="原子性保证">
+  原子性保证
+  <a class="anchor" href="#%e5%8e%9f%e5%ad%90%e6%80%a7%e4%bf%9d%e8%af%81">#</a>
+</h4>
+<p>事务和Lua都可以保证原子性操作，但是，这里说的原子性，指定的不可再分，不可中断的操作。<strong>不管是Redis的事务和Lua,都没办法回滚</strong>，一旦命令失败了，都不支持回滚。</p>
+<p><strong>但是，Redis的事务在执行过程中，如果有某一个命令失败了，是不影响后续命令的执行的，而Lua脚本中，如果执行过程中某个命令执行失败了，是会影响后续命令执行的。</strong></p>
+<h4 id="交互次数">
+  交互次数
+  <a class="anchor" href="#%e4%ba%a4%e4%ba%92%e6%ac%a1%e6%95%b0">#</a>
+</h4>
+<p>在Redis的事务执行时，每一条命令都需要和Redis服务器进行一次交互，我们可以在Redis事务过程中，MULTI 和 EXEC 之间发送多个 Redis 命令给到Redis服务器，这些命令会被服务器缓存起来，但并不会立即执行。但是每一条命令的提交都需要进行一次网络交互。</p>
+<p>而Lua脚本则不需要，只需要一次性的把整个脚本提交给Redis即可。网络交互比事务要少。</p>
+<h4 id="前后依赖">
+  前后依赖
+  <a class="anchor" href="#%e5%89%8d%e5%90%8e%e4%be%9d%e8%b5%96">#</a>
+</h4>
+<p>在 Redis 的事务中，事务内的命令都是独立执行的，并且在没有执行EXEC命令之前，命令是没有被真正执行的，所以后续命令是不会也不能依赖于前一个命令的结果的。</p>
+<p>而在Lua 脚本中是可以依赖前一个命令的结果的，Lua 脚本中的多个命令是依次执行的，我们可以利用前一个命令的结果进行后续的处理。</p>
+<h4 id="流程编排">
+  流程编排
+  <a class="anchor" href="#%e6%b5%81%e7%a8%8b%e7%bc%96%e6%8e%92">#</a>
+</h4>
+<p>借助Lua脚本，我们可以实现非常丰富的各种分支流程控制，以及各种运算相关操作。而Redis的事务本身是不支持这些操作的。</p>
+<h3 id="redis为什么不支持回滚">
+  Redis为什么不支持回滚？
+  <a class="anchor" href="#redis%e4%b8%ba%e4%bb%80%e4%b9%88%e4%b8%8d%e6%94%af%e6%8c%81%e5%9b%9e%e6%bb%9a">#</a>
+</h3>
+<p><strong>因为Redis的设计就是简单、高效等，所以引入事务的回滚机制会让系统更加的复杂，并且影响性能。从使用场景上来说，Redis一般都是被用作缓存的，不太需要很复杂的事务支持，当人们需要复杂的事务时会考虑持久化的关系型数据库。相比于关系型数据库，Redis是通过单线程执行的，在执行过程中，出现错误的概率比较低，并且这些问题一般来编译阶段都应该被发现，所以就不太需要引入回滚机制。</strong></p>
+<h3 id="redisson的lock和trylock有什么区别">
+  Redisson的lock和tryLock有什么区别？
+  <a class="anchor" href="#redisson%e7%9a%84lock%e5%92%8ctrylock%e6%9c%89%e4%bb%80%e4%b9%88%e5%8c%ba%e5%88%ab">#</a>
+</h3>
+<p><strong>tryLock是尝试获取锁，如果能获取到直接返回true，如果无法获取到锁，他会按照我们指定的waitTime进行阻塞，在这个时间段内他还会再尝试获取锁。如果超过这个时间还没获取到则返回false。如果我们没有指定waitTime，那么他就在未获取到锁的时候，就直接返回false了。</strong></p>
+<p><strong>lock的原理是以阻塞的方式去获取锁，如果获取锁失败会一直等待，直到获取成功。</strong></p>
+<h3 id="如何使用setnx实现一个可重入锁">
+  如何使用setnx实现一个可重入锁？
+  <a class="anchor" href="#%e5%a6%82%e4%bd%95%e4%bd%bf%e7%94%a8setnx%e5%ae%9e%e7%8e%b0%e4%b8%80%e4%b8%aa%e5%8f%af%e9%87%8d%e5%85%a5%e9%94%81">#</a>
+</h3>
+<p>可重入锁是一种多线程同步机制，允许同一线程多次获取同一个锁而不会导致死锁。</p>
+<p>加锁的逻辑：</p>
+<ul>
+<li>当线程尝试获取锁时，它首先检查锁是否已经存在。</li>
+<li>如果锁不存在（即 SETNX 返回成功），线程设置锁，存储自己的标识符和计数器（初始化为1）。</li>
+<li>如果锁已存在，线程检查锁中的标识符是否与自己的相同。
+<ul>
+<li>如果是，线程已经持有锁，只需增加计数器的值。</li>
+<li>如果不是，获取锁失败，因为锁已被其他线程持有。</li>
+</ul>
+</li>
+</ul>
+<p>解锁逻辑：</p>
+<ul>
+<li>当线程释放锁时，它会减少计数器的值。</li>
+<li>如果计数器降至0，这意味着线程已完成对锁的所有获取请求，可以完全释放锁。</li>
+<li>如果计数器大于0，锁仍被视为被该线程持有。</li>
+</ul>
+<h3 id="redis实现分布式锁等时候哪些问题需要考虑">
+  Redis实现分布式锁等时候，哪些问题需要考虑？
+  <a class="anchor" href="#redis%e5%ae%9e%e7%8e%b0%e5%88%86%e5%b8%83%e5%bc%8f%e9%94%81%e7%ad%89%e6%97%b6%e5%80%99%e5%93%aa%e4%ba%9b%e9%97%ae%e9%a2%98%e9%9c%80%e8%a6%81%e8%80%83%e8%99%91">#</a>
+</h3>
+<h4 id="锁的基本要求">
+  锁的基本要求
+  <a class="anchor" href="#%e9%94%81%e7%9a%84%e5%9f%ba%e6%9c%ac%e8%a6%81%e6%b1%82">#</a>
+</h4>
+<ul>
+<li>互斥性：setnx</li>
+<li>可重入性、锁的性能等</li>
+</ul>
+<h4 id="误解锁问题">
+  误解锁问题
+  <a class="anchor" href="#%e8%af%af%e8%a7%a3%e9%94%81%e9%97%ae%e9%a2%98">#</a>
+</h4>
+<p>确保只有锁的持有者能释放锁，避免其他客户端误解锁。</p>
+<p>setnx加锁时把持有锁owner放进去</p>
+<h4 id="锁的有效时间">
+  锁的有效时间
+  <a class="anchor" href="#%e9%94%81%e7%9a%84%e6%9c%89%e6%95%88%e6%97%b6%e9%97%b4">#</a>
+</h4>
+<h4 id="单点故障问题">
+  单点故障问题
+  <a class="anchor" href="#%e5%8d%95%e7%82%b9%e6%95%85%e9%9a%9c%e9%97%ae%e9%a2%98">#</a>
+</h4>
+<p>首先，在使用单节点Redis实现分布式锁时，如果这个Redis实例挂掉，那么所有使用这个实例的客户端都会出现无法获取锁的情况。</p>
+<p>这个问题是有解的，就是引入集群模式，通过哨兵检测redis实例挂掉的情况，提升整个集群的可用性。</p>
+<p>当使用集群模式部署的时候，如果master一个客户端在master节点加锁成功了，然后没来得及同步数据到其他节点上，他就挂了， 那么这时候如果选出一个新的节点，再有客户端来加锁的时候，就也能加锁成功，因为数据没来得及同步，新的master会认为这个key是不存在的。</p>
+<p>为了解决这个问题，redis的作者提出了一个算法——<strong>RedLock</strong>，他通过这种算法来保证在半数以上加锁成功才认为成功，这样就可以确保即使master挂了，新选出来的master也会有之前的加锁数据。</p>
+<h3 id="redis如何高效安全的遍历所有key">
+  Redis如何高效安全的遍历所有key?
+  <a class="anchor" href="#redis%e5%a6%82%e4%bd%95%e9%ab%98%e6%95%88%e5%ae%89%e5%85%a8%e7%9a%84%e9%81%8d%e5%8e%86%e6%89%80%e6%9c%89key">#</a>
+</h3>
+<p>分别使用KEYS命令和SCAN命令</p>
+<p>KEYS命令用于查找所有符合给定模式的键，例如KEYS *会返回所有键。它在小数据库中使用时非常快，但在包含大量键的数据库中使用可能会阻塞服务器，因为它一次性检索并返回所有匹配的键。</p>
+<p>SCAN命令提供了一种更安全的遍历键的方式，它以游标为基础分批次迭代键集合，每次调用返回一部分匹配的键。SCAN命令不会一次性加载所有匹配的键，因此不会像KEYS命令那样阻塞服务器，更适合用于生产环境中遍历键集合。</p>
+<h3 id="zset为什么在数据量少的时候用ziplist而在数据量大的时候用skiplist">
+  zset为什么在数据量少的时候用ziplist，而在数据量大的时候用skiplist?
+  <a class="anchor" href="#zset%e4%b8%ba%e4%bb%80%e4%b9%88%e5%9c%a8%e6%95%b0%e6%8d%ae%e9%87%8f%e5%b0%91%e7%9a%84%e6%97%b6%e5%80%99%e7%94%a8ziplist%e8%80%8c%e5%9c%a8%e6%95%b0%e6%8d%ae%e9%87%8f%e5%a4%a7%e7%9a%84%e6%97%b6%e5%80%99%e7%94%a8skiplist">#</a>
+</h3>
+<p>默认情况下，当元素数量少于128，每个元素的长度都小于64字节的时候，使用ZipList（ListPack），否则，使用SkipList！</p>
+<p>是出于 <strong>内存优化</strong> 和 <strong>性能考量</strong> 的双重目的。</p>
+<h4 id="内存优化">
+  内存优化
+  <a class="anchor" href="#%e5%86%85%e5%ad%98%e4%bc%98%e5%8c%96">#</a>
+</h4>
+<p>首先ZipList是一个压缩的数据结构，它的每个元素都是连续存储的（和数组有点像），因此内存的使用非常紧凑。与其他数据结构相比，ZipList在小规模数据存储时显著减少了内存占用。</p>
+<p>而在内存方面，SkipList 相比于 ZipList 内存开销要大得多，因为它是通过多个链表层级来实现的，每个元素需要额外的指针来维护层级结构。</p>
+<h4 id="性能对比">
+  性能对比
+  <a class="anchor" href="#%e6%80%a7%e8%83%bd%e5%af%b9%e6%af%94">#</a>
+</h4>
+<p>ZipList 是一个紧凑的线性结构，所以如果在 ZipList 中查找一个元素时，可能需要遍历整个列表，同理插入和删除操作也是线性的。所以它的插入、删除和查找操作的时间复杂度通常是 O(N)。</p>
+<p>而SkipList 采用多级索引结构，它的查找、插入、删除操作的时间复杂度是 O(log N)，远远优于 ZipList 的 O(N)。</p>
+<h4 id="总结">
+  总结
+  <a class="anchor" href="#%e6%80%bb%e7%bb%93">#</a>
+</h4>
+<p>所以，ZipList的存储更节省空间，而SkipList的操作性能会更好。</p>
+<h4 id="listpack">
+  ListPack
+  <a class="anchor" href="#listpack">#</a>
+</h4>
+<p>ListPack是 Redis 在 5.0 版本引入的一种新的内存高效数据结构（在Redis 7.0正式替代ZipList用在ZSet中），它是为了解决 ziplist 和 skiplist 在一些场景下的不足而提出的。</p>
+<p>listpack 是一种 适用于小型有序集合、列表和哈希的压缩数据结构，它比 ziplist 更加灵活、适应性更强，并且提供了对大数据量的更好支持。</p>
+<p>更重要的事，ListPack通过创新的数据结构方案，避免了<strong>级联更新</strong>的问题。</p>
+<h2 id="13watch命令和基于cas的乐观锁">
+  13、WATCH命令和基于CAS的乐观锁?
+  <a class="anchor" href="#13watch%e5%91%bd%e4%bb%a4%e5%92%8c%e5%9f%ba%e4%ba%8ecas%e7%9a%84%e4%b9%90%e8%a7%82%e9%94%81">#</a>
+</h2>
+<p>在Redis的事务中，WATCH命令可用于提供CAS(check-and-set)功能。假设我们通过WATCH命令在事务执行之前监控了多个Keys，倘若在WATCH之后有任何Key的值发生了变化，EXEC命令执行的事务都将被放弃，同时返回Null multi-bulk应答以通知调用者事务</p>
+<p>执行失败。例如，我们再次假设Redis中并未提供incr命令来完成键值的原子性递增，如果要实现该功能，我们只能自行编写相应的代码。其伪码如下：</p>
+<p>val = GET mykey val = val + 1 SET mykey $val</p>
+<p>以上代码只有在单连接的情况下才可以保证执行结果是正确的，因为如果在同一时刻有多个客户端在同时执行该段代码，那么就会出现多线程程序中经常出现的一种错误场景&ndash;竞态争用(race condition)。比如，客户端A和B都在同一时刻读取了mykey的原有值，假设该值为10，此后两个客户端又均将该值加一后set回Redis服务器，这样就会导致mykey的结果为11，而不是我们认为的12。为了解决类似的问题，我们需要借助WATCH命令的帮助，见如下代码：</p>
+<p>WATCH mykey val = GET mykey val = val + 1 MULTI SET mykey $val EXEC</p>
+<p>和此前代码不同的是，新代码在获取mykey的值之前先通过WATCH命令监控了该键，此后又将set命令包围在事务中，这样就可以有效的保证每个连接在执行EXEC之前，如果当前连接获取的mykey的值被其它连接的客户端修改，那么当前连接的EXEC命令将执行失败。这样调用者在判断返回值后就可以获悉val是否被重新设置成功。</p>
+<h2 id="15假如redis里面有1亿个key其中有10w个key是以某个固定的已知的前缀开头的如果将它们全部找出来">
+  15、假如Redis里面有1亿个key，其中有10w个key是以某个固定的已知的前缀开头的，如果将它们全部找出来？
+  <a class="anchor" href="#15%e5%81%87%e5%a6%82redis%e9%87%8c%e9%9d%a2%e6%9c%891%e4%ba%bf%e4%b8%aakey%e5%85%b6%e4%b8%ad%e6%9c%8910w%e4%b8%aakey%e6%98%af%e4%bb%a5%e6%9f%90%e4%b8%aa%e5%9b%ba%e5%ae%9a%e7%9a%84%e5%b7%b2%e7%9f%a5%e7%9a%84%e5%89%8d%e7%bc%80%e5%bc%80%e5%a4%b4%e7%9a%84%e5%a6%82%e6%9e%9c%e5%b0%86%e5%ae%83%e4%bb%ac%e5%85%a8%e9%83%a8%e6%89%be%e5%87%ba%e6%9d%a5">#</a>
+</h2>
+<p>使用keys指令可以扫出指定模式的key列表。</p>
+<p>对方接着追问：如果这个redis正在给线上的业务提供服务，那使用keys指令会有什么问题？</p>
+<p>这个时候你要回答redis关键的一个特性：redis的单线程的。keys指令会导致线程阻塞一段时间，线上服务会停顿，直到指令执行完毕，服务才能恢复。这个时候可以使用scan指令，scan指令可以无阻塞的提取出指定模式的key列表，但是会有一定的重复概率，在客户端做一次去重就可以了，但是整体所花费的时间会比直接用keys指令长。</p>
+<h2 id="16使用过redis做异步队列么你是怎么用的">
+  16、使用过Redis做异步队列么，你是怎么用的？
+  <a class="anchor" href="#16%e4%bd%bf%e7%94%a8%e8%bf%87redis%e5%81%9a%e5%bc%82%e6%ad%a5%e9%98%9f%e5%88%97%e4%b9%88%e4%bd%a0%e6%98%af%e6%80%8e%e4%b9%88%e7%94%a8%e7%9a%84">#</a>
+</h2>
+<p>一般使用list结构作为队列，rpush生产消息，lpop消费消息。当lpop没有消息的时候，要适当sleep一会再重试。</p>
+<p>如果对方追问可不可以不用sleep呢？list还有个指令叫blpop，在没有消息的时候，它会阻塞住直到消息到来。</p>
+<p>如果对方追问能不能生产一次消费多次呢？使用pub/sub主题订阅者模式，可以实现1:N的消息队列。</p>
+<p>如果对方追问pub/sub有什么缺点？在消费者下线的情况下，生产的消息会丢失，得使用专业的消息队列如rabbitmq等。</p>
+<p>如果对方追问redis如何实现延时队列？我估计现在你很想把面试官一棒打死如果你手上有一根棒球棍的话，怎么问的这么详细。但是你很克制，然后神态自若的回答道：使用sortedset，拿时间戳作为score，消息内容作为key调用zadd来生产消息，消费者用zrangebyscore指令获取N秒之前的数据轮询进行处理。</p>
+<p>到这里，面试官暗地里已经对你竖起了大拇指。但是他不知道的是此刻你却竖起了中指，在椅子背后。</p>
+<h2 id="18redis如何做持久化的">
+  18、Redis如何做持久化的？
+  <a class="anchor" href="#18redis%e5%a6%82%e4%bd%95%e5%81%9a%e6%8c%81%e4%b9%85%e5%8c%96%e7%9a%84">#</a>
+</h2>
+<p>bgsave做镜像全量持久化，aof做增量持久化。因为bgsave会耗费较长时间，不够实时，在停机的时候会导致大量丢失数据，所以需要aof来配合使用。在redis实例重启时，会使用bgsave持久化文件重新构建内存，再使用aof重放近期的操作指令来实现完整恢复重启之前的状态。</p>
+<p>对方追问那如果突然机器掉电会怎样？取决于aof日志sync属性的配置，如果不要求性能，在每条写指令时都sync一下磁盘，就不会丢失数据。但是在高性能的要求下每次都sync是不现实的，一般都使用定时sync，比如1s1次，这个时候最多就会丢失1s的数据。</p>
+<p>对方追问bgsave的原理是什么？你给出两个词汇就可以了，fork和cow。fork是指redis通过创建子进程来进行bgsave操作，cow指的是copy on write，子进程创建后，父子进程共享数据段，父进程继续提供读写服务，写脏的页面数据会逐渐和子进程分离开来。</p>
+<h2 id="19pipeline有什么好处为什么要用pipeline">
+  19、Pipeline有什么好处，为什么要用pipeline？
+  <a class="anchor" href="#19pipeline%e6%9c%89%e4%bb%80%e4%b9%88%e5%a5%bd%e5%a4%84%e4%b8%ba%e4%bb%80%e4%b9%88%e8%a6%81%e7%94%a8pipeline">#</a>
+</h2>
+<p>可以将多次IO往返的时间缩减为一次，前提是pipeline执行的指令之间没有因果相关性。使用redis-benchmark进行压测的时候可以发现影响redis的QPS峰值的一个重要因素是pipeline批次指令的数目。</p>
+<h2 id="20redis的同步机制了解么">
+  20、Redis的同步机制了解么？
+  <a class="anchor" href="#20redis%e7%9a%84%e5%90%8c%e6%ad%a5%e6%9c%ba%e5%88%b6%e4%ba%86%e8%a7%a3%e4%b9%88">#</a>
+</h2>
+<p>Redis可以使用主从同步，从从同步。第一次同步时，主节点做一次bgsave，并同时将后续修改操作记录到内存buffer，待完成后将rdb文件全量同步到复制节点，复制节点接受完成后将rdb镜像加载到内存。加载完成后，再通知主节点将期间修改的操作记录同步到复制节点进行重放就完成了同步过程。</p>
+<h3 id="redis中的hash和go语言中map什么区别">
+  Redis中的hash和go语言中map什么区别？
+  <a class="anchor" href="#redis%e4%b8%ad%e7%9a%84hash%e5%92%8cgo%e8%af%ad%e8%a8%80%e4%b8%admap%e4%bb%80%e4%b9%88%e5%8c%ba%e5%88%ab">#</a>
+</h3>
+<p>Redis 的 Hash（哈希）和 Go 语言的 <code>map</code> 虽然都是「键值对（Key-Value）」形式的哈希结构，但一个是<strong>分布式内存数据库中的数据类型</strong>，一个是<strong>编程语言内置的内存数据结构</strong>，核心差异体现在「存储位置、使用场景、特性支持」等维度</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">维度</th>
+<th style="text-align:left">Redis Hash</th>
+<th style="text-align:left">Go map</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>存储位置</strong></td>
+<td style="text-align:left">独立的 Redis 服务器（内存 / 持久化到磁盘），属于「分布式存储」</td>
+<td style="text-align:left">Go 程序进程的内存中，属于「本地存储」</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>访问方式</strong></td>
+<td style="text-align:left">需通过网络 RPC 调用（如 <code>HGET/HSET</code>）</td>
+<td style="text-align:left">直接内存访问，无网络开销</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>线程 / 并发安全</strong></td>
+<td style="text-align:left">天然线程安全（Redis 单线程处理命令）</td>
+<td style="text-align:left">非线程安全，并发读写会 panic</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>持久化</strong></td>
+<td style="text-align:left">支持（RDB/AOF），重启后数据不丢</td>
+<td style="text-align:left">进程退出后数据丢失，仅内存有效</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>数据共享</strong></td>
+<td style="text-align:left">多进程 / 多机器可共享（分布式场景）</td>
+<td style="text-align:left">仅当前 Go 进程内可见，跨进程需序列化传输</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>键值类型</strong></td>
+<td style="text-align:left">仅支持 Redis 基础类型（string/int 等），且 key/field 均为 string</td>
+<td style="text-align:left">键：可比较类型（string/int/ 指针等）；值：任意类型（struct/slice 等）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>过期策略</strong></td>
+<td style="text-align:left">支持给整个 Hash key 设置过期时间（无法给单个 field 设过期）</td>
+<td style="text-align:left">无内置过期，需手动实现</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>容量限制</strong></td>
+<td style="text-align:left">受 Redis 服务器内存限制（TB 级）</td>
+<td style="text-align:left">受当前机器内存 / Go 进程内存限制</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>操作原子性</strong></td>
+<td style="text-align:left">单个命令原子性（如 <code>HINCRBY</code>），多命令需 Lua 脚本</td>
+<td style="text-align:left">无原子性，需手动加锁（<code>sync.Mutex</code>）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="了解redis的内存碎片吗">
+  了解Redis的内存碎片吗？
+  <a class="anchor" href="#%e4%ba%86%e8%a7%a3redis%e7%9a%84%e5%86%85%e5%ad%98%e7%a2%8e%e7%89%87%e5%90%97">#</a>
+</h3>
+<p>所谓内存碎片，就是分配给Redis的内存空间，实际上没有被用到的部分。</p>
+<p>原因：</p>
+<ul>
+<li>分配时无法精准分配</li>
+<li>一些数据结构自动扩容也会导致碎片</li>
+</ul>
+<p>如何清理：</p>
+<ul>
+<li>使用Redis提供的碎片整理功能</li>
+</ul>
+</article>
+ 
+      
+
+      <footer class="book-footer">
+        
+  <div class="flex flex-wrap justify-between">
+
+
+
+
+
+</div>
+
+
+
+  <script>(function(){function e(e){const t=window.getSelection(),n=document.createRange();n.selectNodeContents(e),t.removeAllRanges(),t.addRange(n)}document.querySelectorAll("pre code").forEach(t=>{t.addEventListener("click",function(){if(window.getSelection().toString())return;e(t.parentElement),navigator.clipboard&&navigator.clipboard.writeText(t.parentElement.textContent)})})})()</script>
+
+
+ 
+        
+      </footer>
+
+      
+  
+  <div class="book-comments">
+
+</div>
+  
+ 
+
+      <label for="menu-control" class="hidden book-menu-overlay"></label>
+    </div>
+
+    
+    <aside class="book-toc">
+      <div class="book-toc-content">
+        
+  
+<nav id="TableOfContents">
+  <ul>
+    <li>
+      <ul>
+        <li>
+          <ul>
+            <li><a href="#什么是redis">什么是redis?</a></li>
+            <li><a href="#reids的特点">Reids的特点</a></li>
+            <li><a href="#redis是ap的还是cp的">Redis是AP的还是CP的？</a></li>
+            <li><a href="#reids的集群模式">Reids的集群模式</a></li>
+            <li><a href="#redis-cluster中使用事务和lua有什么限制">Redis Cluster中使用事务和lua有什么限制？</a></li>
+            <li><a href="#rdb和aod的写回策略分别是什么">RDB和AOD的写回策略分别是什么？</a></li>
+            <li><a href="#redis能完全保证数据不丢失吗">Redis能完全保证数据不丢失吗？</a></li>
+            <li><a href="#redis的事务和mysql的事务区别">Redis的事务和MySQL的事务区别？</a></li>
+            <li><a href="#redis中的setnx和setex有什么区别">Redis中的setnx和setex有什么区别？</a></li>
+            <li><a href="#是否使用过redis集群集群的原理是什么">是否使用过Redis集群，集群的原理是什么？</a></li>
+            <li><a href="#是redis的数据分片">是Redis的数据分片？</a></li>
+            <li><a href="#redis使用什么协议进行通信">Redis使用什么协议进行通信？</a></li>
+            <li><a href="#redis为什么这么快">Redis为什么这么快？</a></li>
+            <li><a href="#使用redis有哪些好处">使用redis有哪些好处？</a></li>
+            <li><a href="#redis相比memcached有哪些优势">redis相比memcached有哪些优势？</a></li>
+            <li><a href="#memcache与redis的区别都有哪些">Memcache与Redis的区别都有哪些？</a></li>
+            <li><a href="#redis为什么要自己定义sds">Redis为什么要自己定义SDS？</a></li>
+            <li><a href="#除了做缓存redis还能用来干什么">除了做缓存，Redis还能用来干什么？</a></li>
+          </ul>
+        </li>
+        <li><a href="#7redis的缓存失效策略和主键失效机制">7、redis的缓存失效策略和主键失效机制</a></li>
+        <li><a href="#8为什么redis需要把所有数据放到内存中">8、为什么redis需要把所有数据放到内存中?</a>
+          <ul>
+            <li><a href="#redis是单进程单线程的">Redis是单进程单线程的</a></li>
+            <li><a href="#为什么redis的单线程这么快">为什么Redis的单线程这么快？</a></li>
+            <li><a href="#为什么redis60引入了多线程">为什么Redis6.0引入了多线程？</a></li>
+            <li><a href="#为什么lua脚本可以保证原子性">为什么Lua脚本可以保证原子性？</a></li>
+            <li><a href="#redis中的setnx命令为什么是原子性的">Redis中的setnx命令为什么是原子性的？</a></li>
+            <li><a href="#redis-50中的stream是什么">Redis 5.0中的Stream是什么？</a></li>
+            <li><a href="#redis如何实现发布订阅">Redis如何实现发布/订阅？</a></li>
+            <li><a href="#redis的持久化机制是怎么样的">Redis的持久化机制是怎么样的？</a></li>
+          </ul>
+        </li>
+        <li><a href="#11redis常见性能问题和解决方案">11、redis常见性能问题和解决方案</a>
+          <ul>
+            <li><a href="#redis事物的了解cascheck-and-set-操作实现乐观锁-">redis事物的了解CAS(check-and-set 操作实现乐观锁 )?</a></li>
+            <li><a href="#redis的过期策略是怎么样的">Redis的过期策略是怎么样的？</a></li>
+            <li><a href="#redis的内存淘汰策略是怎么样的">Redis的内存淘汰策略是怎么样的？</a></li>
+            <li><a href="#如果有大量的key需要设置同一时间过期一般需要注意什么">如果有大量的key需要设置同一时间过期，一般需要注意什么？</a></li>
+            <li><a href="#什么是热key问题如何解决热key问题">什么是热Key问题，如何解决热Key问题？</a></li>
+            <li><a href="#什么是大key问题如何解决">什么是大key问题，如何解决？</a></li>
+            <li><a href="#什么是缓存击穿缓存穿透缓存雪崩">什么是缓存击穿、缓存穿透、缓存雪崩？</a></li>
+            <li><a href="#什么情况下会出现数据库和缓存不一致的问题">什么情况下会出现数据库和缓存不一致的问题？</a></li>
+            <li><a href="#如何解决redis和数据库一致性问题">如何解决Redis和数据库一致性问题？</a></li>
+            <li><a href="#为什么需要延迟双删删两次的原因是什么">为什么需要延迟双删，删两次的原因是什么？</a></li>
+            <li><a href="#redis如何实现延迟消息">Redis如何实现延迟消息？</a></li>
+            <li><a href="#为什么zset既能支持高效的范围查询还能以o1复杂度获取元素权重">为什么ZSet既能支持高效的范围查询，还能以O(1)复杂度获取元素权重</a></li>
+            <li><a href="#redis操作最佳实践">Redis操作最佳实践</a></li>
+            <li><a href="#如何用setnx实现分布式锁">如何用SETNX实现分布式锁？</a></li>
+            <li><a href="#如何利用redisson实现分布式锁">如何利用Redisson实现分布式锁？</a></li>
+            <li><a href="#什么是redlock他解决了什么问题">什么是RedLock,他解决了什么问题？</a></li>
+            <li><a href="#redisson里面的锁是如何实现可重入的">Redisson里面的锁是如何实现可重入的？</a></li>
+            <li><a href="#redisson里面的锁是如何防止误删的">Redisson里面的锁是如何防止误删的？</a></li>
+            <li><a href="#redisson的watchdog机制是怎么样的">Redisson的watchdog机制是怎么样的？</a></li>
+            <li><a href="#什么是redis的渐进式rehash">什么是Redis的渐进式rehash?</a></li>
+            <li><a href="#介绍下redis集群的脑裂问题">介绍下Redis集群的脑裂问题？</a></li>
+            <li><a href="#redis中的key过期了一定立即删除吗">Redis中的key过期了一定立即删除吗？</a></li>
+            <li><a href="#redis中有一批key瞬间过期为什么其它key的读写效率会降低">Redis中有一批key瞬间过期，为什么其它key的读写效率会降低？</a></li>
+            <li><a href="#如何基于redis实现滑动窗口限流">如何基于Redis实现滑动窗口限流？</a></li>
+            <li><a href="#redis的key和value的设计原则">Redis的Key和Value的设计原则？</a></li>
+            <li><a href="#什么是redis和pipeline和事务什么区别">什么是Redis和Pipeline，和事务什么区别？</a></li>
+            <li><a href="#redis事务和lua之间有哪些区别">Redis事务和Lua之间有哪些区别？</a></li>
+            <li><a href="#redis为什么不支持回滚">Redis为什么不支持回滚？</a></li>
+            <li><a href="#redisson的lock和trylock有什么区别">Redisson的lock和tryLock有什么区别？</a></li>
+            <li><a href="#如何使用setnx实现一个可重入锁">如何使用setnx实现一个可重入锁？</a></li>
+            <li><a href="#redis实现分布式锁等时候哪些问题需要考虑">Redis实现分布式锁等时候，哪些问题需要考虑？</a></li>
+            <li><a href="#redis如何高效安全的遍历所有key">Redis如何高效安全的遍历所有key?</a></li>
+            <li><a href="#zset为什么在数据量少的时候用ziplist而在数据量大的时候用skiplist">zset为什么在数据量少的时候用ziplist，而在数据量大的时候用skiplist?</a></li>
+          </ul>
+        </li>
+        <li><a href="#13watch命令和基于cas的乐观锁">13、WATCH命令和基于CAS的乐观锁?</a></li>
+        <li><a href="#15假如redis里面有1亿个key其中有10w个key是以某个固定的已知的前缀开头的如果将它们全部找出来">15、假如Redis里面有1亿个key，其中有10w个key是以某个固定的已知的前缀开头的，如果将它们全部找出来？</a></li>
+        <li><a href="#16使用过redis做异步队列么你是怎么用的">16、使用过Redis做异步队列么，你是怎么用的？</a></li>
+        <li><a href="#18redis如何做持久化的">18、Redis如何做持久化的？</a></li>
+        <li><a href="#19pipeline有什么好处为什么要用pipeline">19、Pipeline有什么好处，为什么要用pipeline？</a></li>
+        <li><a href="#20redis的同步机制了解么">20、Redis的同步机制了解么？</a>
+          <ul>
+            <li><a href="#redis中的hash和go语言中map什么区别">Redis中的hash和go语言中map什么区别？</a></li>
+            <li><a href="#了解redis的内存碎片吗">了解Redis的内存碎片吗？</a></li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+
+
+ 
+      </div>
+    </aside>
+    
+  </main>
+
+  
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+

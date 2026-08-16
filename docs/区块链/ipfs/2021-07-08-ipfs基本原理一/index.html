@@ -1,72 +1,123 @@
 <!DOCTYPE html>
-<html lang="zh-cn" dir="ltr">
+<html lang="zh-CN" dir="ltr" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="IPFS基础 # 1.1 IPFS 概述 # IPFS（InterPlanetary File System)是一个基于内容寻址的、分布式的、新型超媒体传输协议。IPFS支持创建完全分布式的应用。它旨在使网络更快、更安全、更开放。IPFS是一个分布式文件系统，它的目标是将所有计算设备连接到同一个文件系统，从而成为一个全球统一的存储系统。
-IPFS项目通过整合已有的技术（BitTorrent、DHT、Git和SFS），创建一种点对点超媒体协议，试图打造一个更加快速、安全、开放的下一代互联网，实现互联网中永久可用、数据可以永久保存的全球文件存储系统。同时，该协议有内容寻址、版本化特性，尝试补充甚至最终取代超文本传输协议（HTTP协议）。IPFS是一个协议，也是一个P2P网络，它类似于现在的BT网络，只是拥有更强大的功能，使得IPFS拥有可以取代HTTP的潜力。
-它提供了更加便宜、安全、可快速集成的存储解决方案。
-1.1.1 HTTP四大问题 # 极易受到攻击，防范攻击成本搞。 数据存储成本高。 数据中心化带来泄露风险。 大规模数据存储、传输和维护难。 1.1.2 IPFS优势 # 下载速度快
-IPFS使用了BitTorrent协议作为数据传输方式，使得IPFS系统在数据传输速度上大幅度提高，并且能够节省约60%的网络带宽。
-优化全球存储
-IPFS采用为数据块内容建立哈希去重的方式存储数据，数据的存储成本将会显著下降。
-更加安全
-IPFS、Filecoin的分布式特性与加密算法使得数据存储更加安全，甚至可以抵挡黑客攻击。
-数据的可持续保存
-IPFS提供了一种使互联网数据可以被可持续保存的存储方式，并且提供数据历史版本（Git)的回溯功能。
-1.2 IPFS借鉴的技术 # 1.2.1 哈希表DHT # 全称为分布式哈希表（Distributed Hash Table)，是一种分布式存储方法。DHT的原理是：在不需要服务器的情况下，每一个客户端存储一小部分数据，并负责一定区域的检索，进而实现整个DHT网络的寻址和检索。
-1.2.2 Kademlia # 在Kademlia网络中，所有信息均以哈希表条目的形式加以存储，这些信息被分散的存储在各个节点上，从而形成一张巨大的分布式哈希表。
-1.2.3 Git # Git存储时会把文件拆成若干部分，并计算各个部分的哈希值，利用这些构建起于文件对应的有向无环图（DAG），DAG的根节点也就是该文件的哈希值。
-如果需要修改文件，那么只需要修改少数图中节点即可；需要分享文件，等价于分享这个图；需要传输全部的文件，按照图中的哈希值下载合并即可。
-1.2.4 默克尔树 # 在IPFS项目里，也借鉴了默克尔树的思想。数据分块存放在有向无环图中，如果数据被修改了，只需要修改对应默克尔有向无环图中的节点数据，而不需要向网络重新更新整个文件。
-1.2.5 IPFS 补充区块链两大缺陷 # 区块链存储效率低，成本高。 跨链需要各个链之间协同配合，难以协调。 1.3 IPFS的优势与价值 # 1.3.1 技术优势 # IPFS技术可以分为多层子协议栈，从上至下为身份层、网络层、路由层、交换层、对象层、文件层、命名层，每个协议栈各司其职，又互相协同。
-身份层和路由层 # 对等节点身份信息的生成以及路由规则是通过Kademlia协议生成制定的，该协议实质上是构建了一个分布式哈希表，简称DHT。每个加入这个DHT网络的节点都要生成自己的身份信息，然后才能通过这个身份信息去负责存储这个网络里的资源信息和其他成员的联系信息。
-网络层 # 比较核心，所使用的Libp2p可以支持主流传输层协议。NAT技术能让哪网中的设备共用同一个外网IP。">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#343a40">
-<meta name="color-scheme" content="light dark"><meta property="og:title" content="IPFS基本原理（一）" />
-<meta property="og:description" content="IPFS基础 # 1.1 IPFS 概述 # IPFS（InterPlanetary File System)是一个基于内容寻址的、分布式的、新型超媒体传输协议。IPFS支持创建完全分布式的应用。它旨在使网络更快、更安全、更开放。IPFS是一个分布式文件系统，它的目标是将所有计算设备连接到同一个文件系统，从而成为一个全球统一的存储系统。
-IPFS项目通过整合已有的技术（BitTorrent、DHT、Git和SFS），创建一种点对点超媒体协议，试图打造一个更加快速、安全、开放的下一代互联网，实现互联网中永久可用、数据可以永久保存的全球文件存储系统。同时，该协议有内容寻址、版本化特性，尝试补充甚至最终取代超文本传输协议（HTTP协议）。IPFS是一个协议，也是一个P2P网络，它类似于现在的BT网络，只是拥有更强大的功能，使得IPFS拥有可以取代HTTP的潜力。
-它提供了更加便宜、安全、可快速集成的存储解决方案。
-1.1.1 HTTP四大问题 # 极易受到攻击，防范攻击成本搞。 数据存储成本高。 数据中心化带来泄露风险。 大规模数据存储、传输和维护难。 1.1.2 IPFS优势 # 下载速度快
-IPFS使用了BitTorrent协议作为数据传输方式，使得IPFS系统在数据传输速度上大幅度提高，并且能够节省约60%的网络带宽。
-优化全球存储
-IPFS采用为数据块内容建立哈希去重的方式存储数据，数据的存储成本将会显著下降。
-更加安全
-IPFS、Filecoin的分布式特性与加密算法使得数据存储更加安全，甚至可以抵挡黑客攻击。
-数据的可持续保存
-IPFS提供了一种使互联网数据可以被可持续保存的存储方式，并且提供数据历史版本（Git)的回溯功能。
-1.2 IPFS借鉴的技术 # 1.2.1 哈希表DHT # 全称为分布式哈希表（Distributed Hash Table)，是一种分布式存储方法。DHT的原理是：在不需要服务器的情况下，每一个客户端存储一小部分数据，并负责一定区域的检索，进而实现整个DHT网络的寻址和检索。
-1.2.2 Kademlia # 在Kademlia网络中，所有信息均以哈希表条目的形式加以存储，这些信息被分散的存储在各个节点上，从而形成一张巨大的分布式哈希表。
-1.2.3 Git # Git存储时会把文件拆成若干部分，并计算各个部分的哈希值，利用这些构建起于文件对应的有向无环图（DAG），DAG的根节点也就是该文件的哈希值。
-如果需要修改文件，那么只需要修改少数图中节点即可；需要分享文件，等价于分享这个图；需要传输全部的文件，按照图中的哈希值下载合并即可。
-1.2.4 默克尔树 # 在IPFS项目里，也借鉴了默克尔树的思想。数据分块存放在有向无环图中，如果数据被修改了，只需要修改对应默克尔有向无环图中的节点数据，而不需要向网络重新更新整个文件。
-1.2.5 IPFS 补充区块链两大缺陷 # 区块链存储效率低，成本高。 跨链需要各个链之间协同配合，难以协调。 1.3 IPFS的优势与价值 # 1.3.1 技术优势 # IPFS技术可以分为多层子协议栈，从上至下为身份层、网络层、路由层、交换层、对象层、文件层、命名层，每个协议栈各司其职，又互相协同。
-身份层和路由层 # 对等节点身份信息的生成以及路由规则是通过Kademlia协议生成制定的，该协议实质上是构建了一个分布式哈希表，简称DHT。每个加入这个DHT网络的节点都要生成自己的身份信息，然后才能通过这个身份信息去负责存储这个网络里的资源信息和其他成员的联系信息。
-网络层 # 比较核心，所使用的Libp2p可以支持主流传输层协议。NAT技术能让哪网中的设备共用同一个外网IP。" />
-<meta property="og:type" content="article" />
-<meta property="og:url" content="https://chain-code.github.io/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/ipfs/2021-07-08-ipfs%E5%9F%BA%E6%9C%AC%E5%8E%9F%E7%90%86%E4%B8%80/" /><meta property="article:section" content="docs" />
-<meta property="article:published_time" content="2021-07-08T17:46:47+00:00" />
-<meta property="article:modified_time" content="2021-07-08T17:46:47+00:00" />
-<title>IPFS基本原理（一） | Soulmate</title>
-<link rel="manifest" href="/manifest.json">
-<link rel="icon" href="/favicon.png" >
-<link rel="stylesheet" href="/book.min.f8de3645fe00591b41524aee174e19edd98a22255a2930a0cdc82a94835ba387.css" integrity="sha256-&#43;N42Rf4AWRtBUkruF04Z7dmKIiVaKTCgzcgqlINbo4c=" crossorigin="anonymous">
-  <script defer src="/flexsearch.min.js"></script>
-  <script defer src="/en.search.min.9894200e33a0a93d2af6254dc561cb07c10757b39840774a8eba2434712d8feb.js" integrity="sha256-mJQgDjOgqT0q9iVNxWHLB8EHV7OYQHdKjrokNHEtj&#43;s=" crossorigin="anonymous"></script>
-<!--
+  <!--
 Made with Book Theme
 https://github.com/alex-shpak/hugo-book
 -->
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="IPFS基础# 1.1 IPFS 概述# IPFS（InterPlanetary File System)是一个基于内容寻址的、分布式的、新型超媒体传输协议。IPFS支持创建完全分布式的应用。它旨在使网络更快、更安全、更开放。IPFS是一个分布式文件系统，它的目标是将所有计算设备连接到同一个文件系统，从而成为一个全球统一的存储系统。
+IPFS项目通过整合已有的技术（BitTorrent、DHT、Git和SFS），创建一种点对点超媒体协议，试图打造一个更加快速、安全、开放的下一代互联网，实现互联网中永久可用、数据可以永久保存的全球文件存储系统。同时，该协议有内容寻址、版本化特性，尝试补充甚至最终取代超文本传输协议（HTTP协议）。IPFS是一个协议，也是一个P2P网络，它类似于现在的BT网络，只是拥有更强大的功能，使得IPFS拥有可以取代HTTP的潜力。
+它提供了更加便宜、安全、可快速集成的存储解决方案。
+1.1.1 HTTP四大问题# 极易受到攻击，防范攻击成本搞。 数据存储成本高。 数据中心化带来泄露风险。 大规模数据存储、传输和维护难。 1.1.2 IPFS优势# 下载速度快
+IPFS使用了BitTorrent协议作为数据传输方式，使得IPFS系统在数据传输速度上大幅度提高，并且能够节省约60%的网络带宽。
+优化全球存储
+IPFS采用为数据块内容建立哈希去重的方式存储数据，数据的存储成本将会显著下降。
+更加安全
+IPFS、Filecoin的分布式特性与加密算法使得数据存储更加安全，甚至可以抵挡黑客攻击。
+数据的可持续保存
+IPFS提供了一种使互联网数据可以被可持续保存的存储方式，并且提供数据历史版本（Git)的回溯功能。
+1.2 IPFS借鉴的技术# 1.2.1 哈希表DHT# 全称为分布式哈希表（Distributed Hash Table)，是一种分布式存储方法。DHT的原理是：在不需要服务器的情况下，每一个客户端存储一小部分数据，并负责一定区域的检索，进而实现整个DHT网络的寻址和检索。
+1.2.2 Kademlia# 在Kademlia网络中，所有信息均以哈希表条目的形式加以存储，这些信息被分散的存储在各个节点上，从而形成一张巨大的分布式哈希表。
+1.2.3 Git# Git存储时会把文件拆成若干部分，并计算各个部分的哈希值，利用这些构建起于文件对应的有向无环图（DAG），DAG的根节点也就是该文件的哈希值。
+如果需要修改文件，那么只需要修改少数图中节点即可；需要分享文件，等价于分享这个图；需要传输全部的文件，按照图中的哈希值下载合并即可。
+1.2.4 默克尔树# 在IPFS项目里，也借鉴了默克尔树的思想。数据分块存放在有向无环图中，如果数据被修改了，只需要修改对应默克尔有向无环图中的节点数据，而不需要向网络重新更新整个文件。
+1.2.5 IPFS 补充区块链两大缺陷# 区块链存储效率低，成本高。 跨链需要各个链之间协同配合，难以协调。 1.3 IPFS的优势与价值# 1.3.1 技术优势# IPFS技术可以分为多层子协议栈，从上至下为身份层、网络层、路由层、交换层、对象层、文件层、命名层，每个协议栈各司其职，又互相协同。
+身份层和路由层# 对等节点身份信息的生成以及路由规则是通过Kademlia协议生成制定的，该协议实质上是构建了一个分布式哈希表，简称DHT。每个加入这个DHT网络的节点都要生成自己的身份信息，然后才能通过这个身份信息去负责存储这个网络里的资源信息和其他成员的联系信息。
+网络层# 比较核心，所使用的Libp2p可以支持主流传输层协议。NAT技术能让哪网中的设备共用同一个外网IP。
+交换层# IPFS吸取了BitTorrent的技术，自研了BitSwap模块。使用BitSwap进行数据的分发和交换，用户上传分享数据会增加信用分，分享得越多信用分越高；用户下载数据会降低信用分，当信用分低于一定值时，将会被其他节点忽略。
+对象层和文件层# 他们管理了IPFS上80%的数据结构，大部分数据对象都是以Merkle-DAG的结构存在，这为内容寻址和去重提供了便利。文件层有blob、tree、list、commit等多种结构体，并采用与Git类似的方式来支持版本控制。
+命名层# 具有自我验证的特性（当其他用户获取该对象时，将交换节点公钥进行验签，即验证公钥信息是否与NodeID匹配，从而来验证用户发布对象的真实性），并且加入IPNS这个巧妙的设计使得哈希过后的内容路径名称可定义，增强阅读性。
+1.3.2 IPFS 基础模块# IPFS将这几个模块集成为一种系统级的文件服务，以命令行（CLI）和Web服务的形式供大家使用。
+Multiformats# Multiformats是一系列散列函数和自描述方式（从值上就可以知道值是如何生成的）的集合，目前拥有多种主流的散列处理方式，用以加密和描述NodeID以及内容ID的生成。基于Multiformats用户可以很便捷的添加新的哈希算法，或者在不同的哈希算法之间迁移。
+">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2e3440">
+<meta name="color-scheme" content="light dark"><meta property="og:url" content="https://chain-code.github.io/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/ipfs/2021-07-08-ipfs%E5%9F%BA%E6%9C%AC%E5%8E%9F%E7%90%86%E4%B8%80/">
+	<meta property="og:site_name" content="Soulmate">
+	<meta property="og:title" content="IPFS基本原理（一）">
+	<meta property="og:description" content="IPFS基础# 1.1 IPFS 概述# IPFS（InterPlanetary File System)是一个基于内容寻址的、分布式的、新型超媒体传输协议。IPFS支持创建完全分布式的应用。它旨在使网络更快、更安全、更开放。IPFS是一个分布式文件系统，它的目标是将所有计算设备连接到同一个文件系统，从而成为一个全球统一的存储系统。
+IPFS项目通过整合已有的技术（BitTorrent、DHT、Git和SFS），创建一种点对点超媒体协议，试图打造一个更加快速、安全、开放的下一代互联网，实现互联网中永久可用、数据可以永久保存的全球文件存储系统。同时，该协议有内容寻址、版本化特性，尝试补充甚至最终取代超文本传输协议（HTTP协议）。IPFS是一个协议，也是一个P2P网络，它类似于现在的BT网络，只是拥有更强大的功能，使得IPFS拥有可以取代HTTP的潜力。
+它提供了更加便宜、安全、可快速集成的存储解决方案。
+1.1.1 HTTP四大问题# 极易受到攻击，防范攻击成本搞。 数据存储成本高。 数据中心化带来泄露风险。 大规模数据存储、传输和维护难。 1.1.2 IPFS优势# 下载速度快
+IPFS使用了BitTorrent协议作为数据传输方式，使得IPFS系统在数据传输速度上大幅度提高，并且能够节省约60%的网络带宽。
+优化全球存储
+IPFS采用为数据块内容建立哈希去重的方式存储数据，数据的存储成本将会显著下降。
+更加安全
+IPFS、Filecoin的分布式特性与加密算法使得数据存储更加安全，甚至可以抵挡黑客攻击。
+数据的可持续保存
+IPFS提供了一种使互联网数据可以被可持续保存的存储方式，并且提供数据历史版本（Git)的回溯功能。
+1.2 IPFS借鉴的技术# 1.2.1 哈希表DHT# 全称为分布式哈希表（Distributed Hash Table)，是一种分布式存储方法。DHT的原理是：在不需要服务器的情况下，每一个客户端存储一小部分数据，并负责一定区域的检索，进而实现整个DHT网络的寻址和检索。
+1.2.2 Kademlia# 在Kademlia网络中，所有信息均以哈希表条目的形式加以存储，这些信息被分散的存储在各个节点上，从而形成一张巨大的分布式哈希表。
+1.2.3 Git# Git存储时会把文件拆成若干部分，并计算各个部分的哈希值，利用这些构建起于文件对应的有向无环图（DAG），DAG的根节点也就是该文件的哈希值。
+如果需要修改文件，那么只需要修改少数图中节点即可；需要分享文件，等价于分享这个图；需要传输全部的文件，按照图中的哈希值下载合并即可。
+1.2.4 默克尔树# 在IPFS项目里，也借鉴了默克尔树的思想。数据分块存放在有向无环图中，如果数据被修改了，只需要修改对应默克尔有向无环图中的节点数据，而不需要向网络重新更新整个文件。
+1.2.5 IPFS 补充区块链两大缺陷# 区块链存储效率低，成本高。 跨链需要各个链之间协同配合，难以协调。 1.3 IPFS的优势与价值# 1.3.1 技术优势# IPFS技术可以分为多层子协议栈，从上至下为身份层、网络层、路由层、交换层、对象层、文件层、命名层，每个协议栈各司其职，又互相协同。
+身份层和路由层# 对等节点身份信息的生成以及路由规则是通过Kademlia协议生成制定的，该协议实质上是构建了一个分布式哈希表，简称DHT。每个加入这个DHT网络的节点都要生成自己的身份信息，然后才能通过这个身份信息去负责存储这个网络里的资源信息和其他成员的联系信息。
+网络层# 比较核心，所使用的Libp2p可以支持主流传输层协议。NAT技术能让哪网中的设备共用同一个外网IP。
+交换层# IPFS吸取了BitTorrent的技术，自研了BitSwap模块。使用BitSwap进行数据的分发和交换，用户上传分享数据会增加信用分，分享得越多信用分越高；用户下载数据会降低信用分，当信用分低于一定值时，将会被其他节点忽略。
+对象层和文件层# 他们管理了IPFS上80%的数据结构，大部分数据对象都是以Merkle-DAG的结构存在，这为内容寻址和去重提供了便利。文件层有blob、tree、list、commit等多种结构体，并采用与Git类似的方式来支持版本控制。
+命名层# 具有自我验证的特性（当其他用户获取该对象时，将交换节点公钥进行验签，即验证公钥信息是否与NodeID匹配，从而来验证用户发布对象的真实性），并且加入IPNS这个巧妙的设计使得哈希过后的内容路径名称可定义，增强阅读性。
+1.3.2 IPFS 基础模块# IPFS将这几个模块集成为一种系统级的文件服务，以命令行（CLI）和Web服务的形式供大家使用。
+Multiformats# Multiformats是一系列散列函数和自描述方式（从值上就可以知道值是如何生成的）的集合，目前拥有多种主流的散列处理方式，用以加密和描述NodeID以及内容ID的生成。基于Multiformats用户可以很便捷的添加新的哈希算法，或者在不同的哈希算法之间迁移。">
+	<meta property="og:locale" content="zh_CN">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="docs">
+		<meta property="article:published_time" content="2021-07-08T17:46:47+00:00">
+		<meta property="article:modified_time" content="2021-07-08T17:46:47+00:00">
+
+
+	<meta itemprop="name" content="IPFS基本原理（一）">
+	<meta itemprop="description" content="IPFS基础# 1.1 IPFS 概述# IPFS（InterPlanetary File System)是一个基于内容寻址的、分布式的、新型超媒体传输协议。IPFS支持创建完全分布式的应用。它旨在使网络更快、更安全、更开放。IPFS是一个分布式文件系统，它的目标是将所有计算设备连接到同一个文件系统，从而成为一个全球统一的存储系统。
+IPFS项目通过整合已有的技术（BitTorrent、DHT、Git和SFS），创建一种点对点超媒体协议，试图打造一个更加快速、安全、开放的下一代互联网，实现互联网中永久可用、数据可以永久保存的全球文件存储系统。同时，该协议有内容寻址、版本化特性，尝试补充甚至最终取代超文本传输协议（HTTP协议）。IPFS是一个协议，也是一个P2P网络，它类似于现在的BT网络，只是拥有更强大的功能，使得IPFS拥有可以取代HTTP的潜力。
+它提供了更加便宜、安全、可快速集成的存储解决方案。
+1.1.1 HTTP四大问题# 极易受到攻击，防范攻击成本搞。 数据存储成本高。 数据中心化带来泄露风险。 大规模数据存储、传输和维护难。 1.1.2 IPFS优势# 下载速度快
+IPFS使用了BitTorrent协议作为数据传输方式，使得IPFS系统在数据传输速度上大幅度提高，并且能够节省约60%的网络带宽。
+优化全球存储
+IPFS采用为数据块内容建立哈希去重的方式存储数据，数据的存储成本将会显著下降。
+更加安全
+IPFS、Filecoin的分布式特性与加密算法使得数据存储更加安全，甚至可以抵挡黑客攻击。
+数据的可持续保存
+IPFS提供了一种使互联网数据可以被可持续保存的存储方式，并且提供数据历史版本（Git)的回溯功能。
+1.2 IPFS借鉴的技术# 1.2.1 哈希表DHT# 全称为分布式哈希表（Distributed Hash Table)，是一种分布式存储方法。DHT的原理是：在不需要服务器的情况下，每一个客户端存储一小部分数据，并负责一定区域的检索，进而实现整个DHT网络的寻址和检索。
+1.2.2 Kademlia# 在Kademlia网络中，所有信息均以哈希表条目的形式加以存储，这些信息被分散的存储在各个节点上，从而形成一张巨大的分布式哈希表。
+1.2.3 Git# Git存储时会把文件拆成若干部分，并计算各个部分的哈希值，利用这些构建起于文件对应的有向无环图（DAG），DAG的根节点也就是该文件的哈希值。
+如果需要修改文件，那么只需要修改少数图中节点即可；需要分享文件，等价于分享这个图；需要传输全部的文件，按照图中的哈希值下载合并即可。
+1.2.4 默克尔树# 在IPFS项目里，也借鉴了默克尔树的思想。数据分块存放在有向无环图中，如果数据被修改了，只需要修改对应默克尔有向无环图中的节点数据，而不需要向网络重新更新整个文件。
+1.2.5 IPFS 补充区块链两大缺陷# 区块链存储效率低，成本高。 跨链需要各个链之间协同配合，难以协调。 1.3 IPFS的优势与价值# 1.3.1 技术优势# IPFS技术可以分为多层子协议栈，从上至下为身份层、网络层、路由层、交换层、对象层、文件层、命名层，每个协议栈各司其职，又互相协同。
+身份层和路由层# 对等节点身份信息的生成以及路由规则是通过Kademlia协议生成制定的，该协议实质上是构建了一个分布式哈希表，简称DHT。每个加入这个DHT网络的节点都要生成自己的身份信息，然后才能通过这个身份信息去负责存储这个网络里的资源信息和其他成员的联系信息。
+网络层# 比较核心，所使用的Libp2p可以支持主流传输层协议。NAT技术能让哪网中的设备共用同一个外网IP。
+交换层# IPFS吸取了BitTorrent的技术，自研了BitSwap模块。使用BitSwap进行数据的分发和交换，用户上传分享数据会增加信用分，分享得越多信用分越高；用户下载数据会降低信用分，当信用分低于一定值时，将会被其他节点忽略。
+对象层和文件层# 他们管理了IPFS上80%的数据结构，大部分数据对象都是以Merkle-DAG的结构存在，这为内容寻址和去重提供了便利。文件层有blob、tree、list、commit等多种结构体，并采用与Git类似的方式来支持版本控制。
+命名层# 具有自我验证的特性（当其他用户获取该对象时，将交换节点公钥进行验签，即验证公钥信息是否与NodeID匹配，从而来验证用户发布对象的真实性），并且加入IPNS这个巧妙的设计使得哈希过后的内容路径名称可定义，增强阅读性。
+1.3.2 IPFS 基础模块# IPFS将这几个模块集成为一种系统级的文件服务，以命令行（CLI）和Web服务的形式供大家使用。
+Multiformats# Multiformats是一系列散列函数和自描述方式（从值上就可以知道值是如何生成的）的集合，目前拥有多种主流的散列处理方式，用以加密和描述NodeID以及内容ID的生成。基于Multiformats用户可以很便捷的添加新的哈希算法，或者在不同的哈希算法之间迁移。">
+	<meta itemprop="datePublished" content="2021-07-08T17:46:47+00:00">
+	<meta itemprop="dateModified" content="2021-07-08T17:46:47+00:00">
+	<meta itemprop="wordCount" content="101">
+
+<title>IPFS基本原理（一） • Soulmate</title>
+<link rel="icon" href="/favicon.png" >
+<link rel="manifest" href="/manifest.json">
+<link rel="canonical" href="https://chain-code.github.io/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/ipfs/2021-07-08-ipfs%E5%9F%BA%E6%9C%AC%E5%8E%9F%E7%90%86%E4%B8%80/">
+<link rel="stylesheet" href="/book.min.4d77e98d764f495b145946ef9260681bab38aaf7bc01f96a6f61a3a0fea19dbf.css" integrity="sha256-TXfpjXZPSVsUWUbvkmBoG6s4qve8Aflqb2GjoP6hnb8=" crossorigin="anonymous">
+
+
+
+  <script defer type="module" src="/en.search.min.e2ea4840ba1569d9594db9478b0db3461be5e8d4b529c9e35869766416826ad1.js" integrity="sha256-4upIQLoVadlZTblHiw2zRhvl6NS1KcnjWGl2ZBaCatE=" crossorigin="anonymous"></script>
+
   
 </head>
-<body dir="ltr">
+<body dir="ltr" class="book-kind-page book-type-docs">
   <input type="checkbox" class="hidden toggle" id="menu-control" />
   <input type="checkbox" class="hidden toggle" id="toc-control" />
   <main class="container flex">
-    <aside class="book-menu">
-      <div class="book-menu-content">
-        
+    
+<aside class="book-menu">
+  <div class="book-menu-content">
+    
   <nav>
 <h2 class="book-brand">
   <a class="flex align-center" href="/"><img src="/logo.png" alt="Logo" /><span>Soulmate</span>
@@ -74,11 +125,15 @@ https://github.com/alex-shpak/hugo-book
 </h2>
 
 
-<div class="book-search">
-  <input type="text" id="book-search-input" placeholder="Search" aria-label="Search" maxlength="64" data-hotkeys="s/" />
+<div class="book-search hidden">
+  <input id="book-search-input" type="text" 
+    placeholder="Search"
+    aria-label="Search"
+    maxlength="64" />
   <div class="book-search-spinner hidden"></div>
   <ul id="book-search-results"></ul>
 </div>
+<script>document.querySelector(".book-search").classList.remove("hidden")</script>
 
 
 
@@ -86,12 +141,6 @@ https://github.com/alex-shpak/hugo-book
 
 
 
-
-
-
-
-
-  
 
 
 
@@ -105,9 +154,11 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <input type="checkbox" id="section-074eed0fb8c6f9d99dfeff898388792f" class="toggle"  />
-    <label for="section-074eed0fb8c6f9d99dfeff898388792f" class="flex justify-between">
-      <a role="button" class="">计算机基础</a>
+    <input type="checkbox" id="section-1e72c9b311e4a45ed13b0f70f7b31645" class="toggle"  />
+    <label for="section-1e72c9b311e4a45ed13b0f70f7b31645" class="flex">
+      <a role="button" class="">
+        计算机基础</a>
+      <img src="/icons/chevron-right.svg" class="book-icon" alt="Expand" />
     </label>
   
 
@@ -121,7 +172,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>操作系统</span>
+    <a>
+      操作系统</a>
   
 
           
@@ -134,7 +186,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E5%9F%BA%E7%A1%80/" class="">操作系统基础</a>
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E5%9F%BA%E7%A1%80/" class="">
+      操作系统基础</a>
   
 
         </li>
@@ -152,7 +205,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E7%89%9B%E5%AE%A2%E5%85%AB%E8%82%A1/" class="">牛客八股</a>
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E7%89%9B%E5%AE%A2%E5%85%AB%E8%82%A1/" class="">
+      牛客八股</a>
   
 
         </li>
@@ -165,7 +219,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E9%97%AE%E9%A2%98%E6%80%BB%E7%BB%93&#43;%E7%AD%94%E6%A1%88/" class="">问题总结&#43;答案</a>
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E9%97%AE%E9%A2%98%E6%80%BB%E7%BB%93&#43;%E7%AD%94%E6%A1%88/" class="">
+      问题总结&#43;答案</a>
   
 
         </li>
@@ -178,7 +233,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>计算机网络</span>
+    <a>
+      计算机网络</a>
   
 
           
@@ -191,7 +247,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/localhost%E4%B8%8E127.0.0.1/" class="">localhost与127.0.0.1</a>
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/localhost%E4%B8%8E127.0.0.1/" class="">
+      localhost与127.0.0.1</a>
   
 
         </li>
@@ -204,7 +261,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" class="">计算机网络基础</a>
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" class="">
+      计算机网络基础</a>
   
 
         </li>
@@ -222,7 +280,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>数据结构与算法</span>
+    <a>
+      数据结构与算法</a>
   
 
           
@@ -235,7 +294,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>LeetCode刷题</span>
+    <a>
+      LeetCode刷题</a>
   
 
           
@@ -248,7 +308,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/leetcode%E5%88%B7%E9%A2%98/2021-10-14-golang%E5%8A%9B%E6%89%A3%E5%88%B7%E9%A2%98%E4%B8%80/" class="">golang力扣刷题（一）</a>
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/leetcode%E5%88%B7%E9%A2%98/2021-10-14-golang%E5%8A%9B%E6%89%A3%E5%88%B7%E9%A2%98%E4%B8%80/" class="">
+      golang力扣刷题（一）</a>
   
 
         </li>
@@ -261,7 +322,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/leetcode%E5%88%B7%E9%A2%98/%E6%AF%8F%E6%97%A5%E4%B8%80%E9%A2%98%E4%B8%80/" class="">每日一题（一）</a>
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/leetcode%E5%88%B7%E9%A2%98/%E6%AF%8F%E6%97%A5%E4%B8%80%E9%A2%98%E4%B8%80/" class="">
+      每日一题（一）</a>
   
 
         </li>
@@ -274,7 +336,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/leetcode%E5%88%B7%E9%A2%98/%E7%BC%96%E7%A8%8B%E9%A2%98/" class="">编程题</a>
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/leetcode%E5%88%B7%E9%A2%98/%E7%BC%96%E7%A8%8B%E9%A2%98/" class="">
+      编程题</a>
   
 
         </li>
@@ -287,7 +350,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/leetcode%E5%88%B7%E9%A2%98/2021-11-04-golang%E5%8A%9B%E6%89%A3%E5%88%B7%E9%A2%98%E4%BA%8C/" class="">golang力扣刷题（二）</a>
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/leetcode%E5%88%B7%E9%A2%98/2021-11-04-golang%E5%8A%9B%E6%89%A3%E5%88%B7%E9%A2%98%E4%BA%8C/" class="">
+      golang力扣刷题（二）</a>
   
 
         </li>
@@ -300,7 +364,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/leetcode%E5%88%B7%E9%A2%98/%E5%BF%85%E5%88%B7top101/" class="">必刷top101</a>
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/leetcode%E5%88%B7%E9%A2%98/%E5%BF%85%E5%88%B7top101/" class="">
+      必刷top101</a>
   
 
         </li>
@@ -318,7 +383,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>算法总结</span>
+    <a>
+      算法总结</a>
   
 
           
@@ -331,7 +397,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/%E7%AE%97%E6%B3%95%E6%80%BB%E7%BB%93/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84-go/" class="">数据结构-go</a>
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/%E7%AE%97%E6%B3%95%E6%80%BB%E7%BB%93/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84-go/" class="">
+      数据结构-go</a>
   
 
         </li>
@@ -344,7 +411,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/%E7%AE%97%E6%B3%95%E6%80%BB%E7%BB%93/%E5%B8%83%E9%9A%86%E8%BF%87%E6%BB%A4%E5%99%A8/" class="">布隆过滤器</a>
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/%E7%AE%97%E6%B3%95%E6%80%BB%E7%BB%93/%E5%B8%83%E9%9A%86%E8%BF%87%E6%BB%A4%E5%99%A8/" class="">
+      布隆过滤器</a>
   
 
         </li>
@@ -357,7 +425,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/%E7%AE%97%E6%B3%95%E6%80%BB%E7%BB%93/%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/" class="">算法基础</a>
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/%E7%AE%97%E6%B3%95%E6%80%BB%E7%BB%93/%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/" class="">
+      算法基础</a>
   
 
         </li>
@@ -370,56 +439,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/%E7%AE%97%E6%B3%95%E6%80%BB%E7%BB%93/2021-10-28-leetcode%E7%AE%97%E6%B3%95%E6%80%BB%E7%BB%93/" class="">LeetCode算法总结</a>
-  
-
-        </li>
-      
-    
-  </ul>
-
-        </li>
-      
-    
-  </ul>
-
-        </li>
-      
-    
-      
-        <li class="book-section-flat" >
-          
-  
-  
-
-  
-    <span>文件解析与逆向</span>
-  
-
-          
-  <ul>
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%96%87%E4%BB%B6%E8%A7%A3%E6%9E%90%E4%B8%8E%E9%80%86%E5%90%91/mp4%E6%A0%BC%E5%BC%8F%E5%88%86%E6%9E%90/" class="">MP4格式分析</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%96%87%E4%BB%B6%E8%A7%A3%E6%9E%90%E4%B8%8E%E9%80%86%E5%90%91/%E6%9F%90%E8%A1%8C%E8%BD%A6%E8%AE%B0%E5%BD%95%E4%BB%AA%E8%A7%A3%E6%9E%90/" class="">某行车记录仪解析</a>
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/%E7%AE%97%E6%B3%95%E6%80%BB%E7%BB%93/2021-10-28-leetcode%E7%AE%97%E6%B3%95%E6%80%BB%E7%BB%93/" class="">
+      LeetCode算法总结</a>
   
 
         </li>
@@ -442,9 +463,63 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <input type="checkbox" id="section-a01330b7fdf6ac9265b5aa8ddaeb4445" class="toggle"  />
-    <label for="section-a01330b7fdf6ac9265b5aa8ddaeb4445" class="flex justify-between">
-      <a role="button" class="">编程语言</a>
+    <a>
+      文件解析与逆向</a>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%96%87%E4%BB%B6%E8%A7%A3%E6%9E%90%E4%B8%8E%E9%80%86%E5%90%91/mp4%E6%A0%BC%E5%BC%8F%E5%88%86%E6%9E%90/" class="">
+      MP4格式分析</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/%E6%96%87%E4%BB%B6%E8%A7%A3%E6%9E%90%E4%B8%8E%E9%80%86%E5%90%91/%E6%9F%90%E8%A1%8C%E8%BD%A6%E8%AE%B0%E5%BD%95%E4%BB%AA%E8%A7%A3%E6%9E%90/" class="">
+      某行车记录仪解析</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-12dd6b1d0223f98a56957379501cf720" class="toggle"  />
+    <label for="section-12dd6b1d0223f98a56957379501cf720" class="flex">
+      <a role="button" class="">
+        编程语言</a>
+      <img src="/icons/chevron-right.svg" class="book-icon" alt="Expand" />
     </label>
   
 
@@ -458,7 +533,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>Go</span>
+    <a>
+      Go</a>
   
 
           
@@ -471,7 +547,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>基础</span>
+    <a>
+      基础</a>
   
 
           
@@ -484,7 +561,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/2021-04-07-go%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80%E4%B8%80/" class="">go语言基础（一）</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/2021-04-07-go%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80%E4%B8%80/" class="">
+      go语言基础（一）</a>
   
 
         </li>
@@ -497,7 +575,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/channel/" class="">Channel</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/channel/" class="">
+      Channel</a>
   
 
         </li>
@@ -510,7 +589,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/go-%E4%B8%AD%E4%BD%BF%E7%94%A8-sync.pool-%E6%97%B6%E5%8F%AF%E8%83%BD%E9%81%87%E5%88%B0%E7%9A%84%E9%99%B7%E9%98%B1/" class="">Go 中使用 sync.Pool 时可能遇到的陷阱</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/go-%E4%B8%AD%E4%BD%BF%E7%94%A8-sync.pool-%E6%97%B6%E5%8F%AF%E8%83%BD%E9%81%87%E5%88%B0%E7%9A%84%E9%99%B7%E9%98%B1/" class="">
+      Go 中使用 sync.Pool 时可能遇到的陷阱</a>
   
 
         </li>
@@ -523,7 +603,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/golangci-lint/" class="">golangci-lint</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/golangci-lint/" class="">
+      golangci-lint</a>
   
 
         </li>
@@ -536,7 +617,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/golang%E6%8E%A7%E6%B5%81/" class="">Golang控流</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/golang%E6%8E%A7%E6%B5%81/" class="">
+      Golang控流</a>
   
 
         </li>
@@ -549,7 +631,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/golang%E9%99%90%E6%B5%81%E5%AE%9E%E8%B7%B5/" class="">golang限流实践</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/golang%E9%99%90%E6%B5%81%E5%AE%9E%E8%B7%B5/" class="">
+      golang限流实践</a>
   
 
         </li>
@@ -562,7 +645,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/go%E6%B3%9B%E5%9E%8B%E4%BB%8B%E7%BB%8D/" class="">go泛型介绍</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/go%E6%B3%9B%E5%9E%8B%E4%BB%8B%E7%BB%8D/" class="">
+      go泛型介绍</a>
   
 
         </li>
@@ -575,7 +659,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/g%E7%9A%84%E4%BD%BF%E7%94%A8/" class="">g的使用</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/g%E7%9A%84%E4%BD%BF%E7%94%A8/" class="">
+      g的使用</a>
   
 
         </li>
@@ -588,7 +673,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/panic/" class="">panic</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/panic/" class="">
+      panic</a>
   
 
         </li>
@@ -601,7 +687,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/pprof/" class="">pprof</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/pprof/" class="">
+      pprof</a>
   
 
         </li>
@@ -614,7 +701,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/protobuf/" class="">ProtoBuf</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/protobuf/" class="">
+      ProtoBuf</a>
   
 
         </li>
@@ -627,7 +715,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/url/" class="">URL</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/url/" class="">
+      URL</a>
   
 
         </li>
@@ -640,7 +729,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E5%8C%85%E7%AE%A1%E7%90%86/" class="">包管理</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E5%8C%85%E7%AE%A1%E7%90%86/" class="">
+      包管理</a>
   
 
         </li>
@@ -653,7 +743,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E5%8D%95%E5%85%83%E6%B5%8B%E8%AF%95/" class="">单元测试</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E5%8D%95%E5%85%83%E6%B5%8B%E8%AF%95/" class="">
+      单元测试</a>
   
 
         </li>
@@ -666,7 +757,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/io.copy/" class="">奇怪的io.copy</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/io.copy/" class="">
+      奇怪的io.copy</a>
   
 
         </li>
@@ -679,7 +771,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E5%B8%B8%E7%94%A8%E4%B8%9A%E5%8A%A1%E4%BB%A3%E7%A0%81/" class="">常用业务代码</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E5%B8%B8%E7%94%A8%E4%B8%9A%E5%8A%A1%E4%BB%A3%E7%A0%81/" class="">
+      常用业务代码</a>
   
 
         </li>
@@ -692,7 +785,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E7%9B%91%E5%90%AC%E6%96%87%E4%BB%B6%E5%A4%B9%E6%96%B0%E5%A2%9E%E6%96%87%E4%BB%B6/" class="">监听文件夹新增文件</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E7%9B%91%E5%90%AC%E6%96%87%E4%BB%B6%E5%A4%B9%E6%96%B0%E5%A2%9E%E6%96%87%E4%BB%B6/" class="">
+      监听文件夹新增文件</a>
   
 
         </li>
@@ -705,7 +799,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/go%E9%81%BF%E5%9D%91%E6%8C%87%E5%8D%97/" class="">Go避坑指南</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/go%E9%81%BF%E5%9D%91%E6%8C%87%E5%8D%97/" class="">
+      Go避坑指南</a>
   
 
         </li>
@@ -718,7 +813,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/2021-10-26-go%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80%E4%BA%8C/" class="">go语言基础（二）</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/2021-10-26-go%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80%E4%BA%8C/" class="">
+      go语言基础（二）</a>
   
 
         </li>
@@ -731,7 +827,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/go%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80%E4%B8%89/" class="">go语言基础（三）</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/go%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80%E4%B8%89/" class="">
+      go语言基础（三）</a>
   
 
         </li>
@@ -744,7 +841,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/2021-12-20-benchmark%E6%B5%8B%E8%AF%95/" class="">benchmark测试</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/2021-12-20-benchmark%E6%B5%8B%E8%AF%95/" class="">
+      benchmark测试</a>
   
 
         </li>
@@ -757,7 +855,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/go%E5%AE%89%E5%85%A8%E6%8C%87%E5%8D%97/" class="">Go安全指南</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/go%E5%AE%89%E5%85%A8%E6%8C%87%E5%8D%97/" class="">
+      Go安全指南</a>
   
 
         </li>
@@ -770,7 +869,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/json%E5%BA%8F%E5%88%97%E5%8C%96/" class="">Json序列化</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/json%E5%BA%8F%E5%88%97%E5%8C%96/" class="">
+      Json序列化</a>
   
 
         </li>
@@ -783,7 +883,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E4%BD%BF%E7%94%A8ollvm%E6%B7%B7%E6%B7%86hello-world/" class="">使用 Ollvm混淆 Hello World</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E4%BD%BF%E7%94%A8ollvm%E6%B7%B7%E6%B7%86hello-world/" class="">
+      使用 Ollvm混淆 Hello World</a>
   
 
         </li>
@@ -796,7 +897,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E7%BB%8F%E9%AA%8C%E5%88%86%E4%BA%AB%E5%90%88%E9%9B%86/" class="">经验分享合集</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/%E7%BB%8F%E9%AA%8C%E5%88%86%E4%BA%AB%E5%90%88%E9%9B%86/" class="">
+      经验分享合集</a>
   
 
         </li>
@@ -809,7 +911,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/goland%E5%B8%B8%E7%94%A8%E6%8A%80%E5%B7%A7/" class="">Goland常用技巧</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E5%9F%BA%E7%A1%80/goland%E5%B8%B8%E7%94%A8%E6%8A%80%E5%B7%A7/" class="">
+      Goland常用技巧</a>
   
 
         </li>
@@ -827,7 +930,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>高阶</span>
+    <a>
+      高阶</a>
   
 
           
@@ -840,7 +944,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E9%AB%98%E9%98%B6-%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80/" class="">Go高阶-语言基础</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E9%AB%98%E9%98%B6-%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80/" class="">
+      Go高阶-语言基础</a>
   
 
         </li>
@@ -853,7 +958,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E5%86%85%E5%AD%98%E5%AF%B9%E9%BD%90/" class="">Go内存对齐</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E5%86%85%E5%AD%98%E5%AF%B9%E9%BD%90/" class="">
+      Go内存对齐</a>
   
 
         </li>
@@ -866,7 +972,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/%E5%B9%B6%E5%8F%91%E7%BC%96%E7%A8%8B/" class="">并发编程</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/%E5%B9%B6%E5%8F%91%E7%BC%96%E7%A8%8B/" class="">
+      并发编程</a>
   
 
         </li>
@@ -879,7 +986,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E9%AB%98%E9%98%B6-%E8%AF%AD%E8%A8%80%E7%B1%BB%E5%BA%93/" class="">Go高阶 语言类库</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E9%AB%98%E9%98%B6-%E8%AF%AD%E8%A8%80%E7%B1%BB%E5%BA%93/" class="">
+      Go高阶 语言类库</a>
   
 
         </li>
@@ -892,7 +1000,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96/" class="">go性能优化</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96/" class="">
+      go性能优化</a>
   
 
         </li>
@@ -905,7 +1014,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E9%AB%98%E9%98%B6-%E9%AB%98%E7%BA%A7%E7%89%B9%E6%80%A7/" class="">Go高阶 高级特性</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E9%AB%98%E9%98%B6-%E9%AB%98%E7%BA%A7%E7%89%B9%E6%80%A7/" class="">
+      Go高阶 高级特性</a>
   
 
         </li>
@@ -918,7 +1028,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/%E6%98%93%E9%94%99%E7%BB%86%E8%8A%82/" class="">易错细节</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/%E6%98%93%E9%94%99%E7%BB%86%E8%8A%82/" class="">
+      易错细节</a>
   
 
         </li>
@@ -931,7 +1042,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E8%AF%AD%E8%A8%80%E5%BA%95%E5%B1%82%E5%9F%BA%E7%A1%80/" class="">go语言底层基础</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%AB%98%E9%98%B6/go%E8%AF%AD%E8%A8%80%E5%BA%95%E5%B1%82%E5%9F%BA%E7%A1%80/" class="">
+      go语言底层基础</a>
   
 
         </li>
@@ -949,7 +1061,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>标准库</span>
+    <a>
+      标准库</a>
   
 
           
@@ -962,7 +1075,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/cron/" class="">cron</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/cron/" class="">
+      cron</a>
   
 
         </li>
@@ -975,7 +1089,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/flag/" class="">Flag</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/flag/" class="">
+      Flag</a>
   
 
         </li>
@@ -988,7 +1103,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/atomic/" class="">Atomic</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/atomic/" class="">
+      Atomic</a>
   
 
         </li>
@@ -1001,7 +1117,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/os/" class="">Os</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/os/" class="">
+      Os</a>
   
 
         </li>
@@ -1014,7 +1131,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/strconv/" class="">Strconv</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/strconv/" class="">
+      Strconv</a>
   
 
         </li>
@@ -1027,7 +1145,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/sort/" class="">Sort</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/sort/" class="">
+      Sort</a>
   
 
         </li>
@@ -1040,7 +1159,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/strings/" class="">Strings</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/strings/" class="">
+      Strings</a>
   
 
         </li>
@@ -1053,7 +1173,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/reflect/" class="">Reflect</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/reflect/" class="">
+      Reflect</a>
   
 
         </li>
@@ -1066,7 +1187,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/context/" class="">context</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/context/" class="">
+      context</a>
   
 
         </li>
@@ -1079,7 +1201,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/filepath/" class="">filepath</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/filepath/" class="">
+      filepath</a>
   
 
         </li>
@@ -1092,7 +1215,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/math/" class="">math</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/math/" class="">
+      math</a>
   
 
         </li>
@@ -1105,7 +1229,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/time/" class="">Time</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/time/" class="">
+      Time</a>
   
 
         </li>
@@ -1118,7 +1243,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/sync/" class="">Sync</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E6%A0%87%E5%87%86%E5%BA%93/sync/" class="">
+      Sync</a>
   
 
         </li>
@@ -1136,7 +1262,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>第三方库</span>
+    <a>
+      第三方库</a>
   
 
           
@@ -1149,7 +1276,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93/resty/" class="">resty</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93/resty/" class="">
+      resty</a>
   
 
         </li>
@@ -1162,7 +1290,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93/diskqueue/" class="">diskqueue</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93/diskqueue/" class="">
+      diskqueue</a>
   
 
         </li>
@@ -1175,7 +1304,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93/gofpdf/" class="">gofpdf</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93/gofpdf/" class="">
+      gofpdf</a>
   
 
         </li>
@@ -1193,7 +1323,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>面试题</span>
+    <a>
+      面试题</a>
   
 
           
@@ -1206,7 +1337,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%9D%A2%E8%AF%95%E9%A2%98/%E9%9D%A2%E8%A7%86%E9%A2%98%E6%80%BB%E7%BB%93%E4%B8%80/" class="">面视题总结（一）</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%9D%A2%E8%AF%95%E9%A2%98/%E9%9D%A2%E8%A7%86%E9%A2%98%E6%80%BB%E7%BB%93%E4%B8%80/" class="">
+      面视题总结（一）</a>
   
 
         </li>
@@ -1219,7 +1351,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%9D%A2%E8%AF%95%E9%A2%98/%E9%9D%A2%E8%A7%86%E9%A2%98%E6%80%BB%E7%BB%93%E4%BA%8C/" class="">面视题总结（二）</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%9D%A2%E8%AF%95%E9%A2%98/%E9%9D%A2%E8%A7%86%E9%A2%98%E6%80%BB%E7%BB%93%E4%BA%8C/" class="">
+      面视题总结（二）</a>
   
 
         </li>
@@ -1232,219 +1365,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%9D%A2%E8%AF%95%E9%A2%98/%E9%9D%A2%E8%AF%95%E9%9B%86%E9%94%A6/" class="">面试集锦</a>
-  
-
-        </li>
-      
-    
-  </ul>
-
-        </li>
-      
-    
-  </ul>
-
-        </li>
-      
-    
-      
-        <li class="book-section-flat" >
-          
-  
-  
-
-  
-    <span>Python</span>
-  
-
-          
-  <ul>
-    
-      
-        <li class="book-section-flat" >
-          
-  
-  
-
-  
-    <span>基础</span>
-  
-
-          
-  <ul>
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/python%E5%86%85%E5%AD%98%E6%B3%84%E6%BC%8F%E6%8E%92%E6%9F%A5%E6%96%B9%E6%B3%95/" class="">python内存泄漏排查方法</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/python%E5%9F%BA%E7%A1%80/" class="">python基础</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/python%E5%AE%89%E8%A3%85/" class="">python安装</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/venv%E8%99%9A%E6%8B%9F%E7%8E%AF%E5%A2%83/" class="">venv虚拟环境</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/%E5%BC%80%E5%8F%91%E5%AE%9E%E4%BE%8B/" class="">开发实例</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/%E6%97%A5%E5%B8%B8%E5%B0%8F%E8%84%9A%E6%9C%AC/" class="">日常小脚本</a>
-  
-
-        </li>
-      
-    
-  </ul>
-
-        </li>
-      
-    
-      
-        <li class="book-section-flat" >
-          
-  
-  
-
-  
-    <span>标准库</span>
-  
-
-          
-  <ul>
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/argparse/" class="">argparse</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/collections/" class="">collections</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/detetime/" class="">datetime</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/decord/" class="">Decord</a>
-  
-
-        </li>
-      
-    
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/uvicorn/" class="">uvicorn</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/%E6%AD%A3%E5%88%99%E8%A1%A8%E8%BE%BE%E5%BC%8F/" class="">正则表达式</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/go/%E9%9D%A2%E8%AF%95%E9%A2%98/%E9%9D%A2%E8%AF%95%E9%9B%86%E9%94%A6/" class="">
+      面试集锦</a>
   
 
         </li>
@@ -1467,7 +1389,22 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>C&amp;C&#43;&#43;</span>
+    <a>
+      Python</a>
+  
+
+          
+  <ul>
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <a>
+      基础</a>
   
 
           
@@ -1480,7 +1417,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/c&#43;&#43;%E9%83%A8%E7%BD%B2paddleocr/" class="">C&#43;&#43;部署PaddleOCR</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/python%E5%86%85%E5%AD%98%E6%B3%84%E6%BC%8F%E6%8E%92%E6%9F%A5%E6%96%B9%E6%B3%95/" class="">
+      python内存泄漏排查方法</a>
   
 
         </li>
@@ -1493,7 +1431,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/cgo/" class="">CGo</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/python%E5%9F%BA%E7%A1%80/" class="">
+      python基础</a>
   
 
         </li>
@@ -1506,7 +1445,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/cgo%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98%E8%A7%A3%E5%86%B3/" class="">CGO遇到的问题解决</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/python%E5%AE%89%E8%A3%85/" class="">
+      python安装</a>
   
 
         </li>
@@ -1519,7 +1459,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/libewf%E5%BA%93%E7%BC%96%E8%AF%91/" class="">libewf库编译</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/venv%E8%99%9A%E6%8B%9F%E7%8E%AF%E5%A2%83/" class="">
+      venv虚拟环境</a>
   
 
         </li>
@@ -1532,7 +1473,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/%E4%B8%9A%E5%8A%A1%E4%BB%A3%E7%A0%81/" class="">业务代码</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/%E5%BC%80%E5%8F%91%E5%AE%9E%E4%BE%8B/" class="">
+      开发实例</a>
   
 
         </li>
@@ -1545,7 +1487,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/%E5%9C%A8cgo%E4%B8%AD%E9%9B%86%E6%88%90%E5%92%8C%E8%B0%83%E7%94%A8dll%E6%96%87%E4%BB%B6/" class="">在CGO中集成和调用DLL文件</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E5%9F%BA%E7%A1%80/%E6%97%A5%E5%B8%B8%E5%B0%8F%E8%84%9A%E6%9C%AC/" class="">
+      日常小脚本</a>
   
 
         </li>
@@ -1563,7 +1506,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>前端</span>
+    <a>
+      标准库</a>
   
 
           
@@ -1576,7 +1520,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/restfulapi/" class="">Restful API</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/argparse/" class="">
+      argparse</a>
   
 
         </li>
@@ -1589,7 +1534,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/vite&#43;vue%E5%BF%AB%E9%80%9F%E6%90%AD%E5%BB%BA%E9%A1%B9%E7%9B%AE/" class="">Vite&#43;Vue快速搭建项目</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/collections/" class="">
+      collections</a>
   
 
         </li>
@@ -1602,7 +1548,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/vue3/" class="">Vue3</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/detetime/" class="">
+      datetime</a>
   
 
         </li>
@@ -1615,7 +1562,24 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/vue%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA/" class="">Vue环境搭建</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/decord/" class="">
+      Decord</a>
+  
+
+        </li>
+      
+    
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/uvicorn/" class="">
+      uvicorn</a>
   
 
         </li>
@@ -1628,20 +1592,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/websocket/" class="">Web Socket</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/webstorm-debug/" class="">WebStorm-debug</a>
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/python/%E6%A0%87%E5%87%86%E5%BA%93/%E6%AD%A3%E5%88%99%E8%A1%A8%E8%BE%BE%E5%BC%8F/" class="">
+      正则表达式</a>
   
 
         </li>
@@ -1664,9 +1616,222 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <input type="checkbox" id="section-b31e631947361bcc6bd542af782f5419" class="toggle"  />
-    <label for="section-b31e631947361bcc6bd542af782f5419" class="flex justify-between">
-      <a role="button" class="">数据库</a>
+    <a>
+      C&amp;C&#43;&#43;</a>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/c&#43;&#43;%E9%83%A8%E7%BD%B2paddleocr/" class="">
+      C&#43;&#43;部署PaddleOCR</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/cgo/" class="">
+      CGo</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/cgo%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98%E8%A7%A3%E5%86%B3/" class="">
+      CGO遇到的问题解决</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/libewf%E5%BA%93%E7%BC%96%E8%AF%91/" class="">
+      libewf库编译</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/%E4%B8%9A%E5%8A%A1%E4%BB%A3%E7%A0%81/" class="">
+      业务代码</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/cc&#43;&#43;/%E5%9C%A8cgo%E4%B8%AD%E9%9B%86%E6%88%90%E5%92%8C%E8%B0%83%E7%94%A8dll%E6%96%87%E4%BB%B6/" class="">
+      在CGO中集成和调用DLL文件</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <a>
+      前端</a>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/restfulapi/" class="">
+      Restful API</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/vite&#43;vue%E5%BF%AB%E9%80%9F%E6%90%AD%E5%BB%BA%E9%A1%B9%E7%9B%AE/" class="">
+      Vite&#43;Vue快速搭建项目</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/vue3/" class="">
+      Vue3</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/vue%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA/" class="">
+      Vue环境搭建</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/websocket/" class="">
+      Web Socket</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/%E5%89%8D%E7%AB%AF/webstorm-debug/" class="">
+      WebStorm-debug</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-86027fd8895e901e000ea703e48cd7fd" class="toggle"  />
+    <label for="section-86027fd8895e901e000ea703e48cd7fd" class="flex">
+      <a role="button" class="">
+        数据库</a>
+      <img src="/icons/chevron-right.svg" class="book-icon" alt="Expand" />
     </label>
   
 
@@ -1680,7 +1845,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>关系型</span>
+    <a>
+      关系型</a>
   
 
           
@@ -1693,7 +1859,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/mysql%E7%9B%B8%E5%85%B3%E9%97%AE%E9%A2%982/" class="">MySql相关问题2</a>
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/mysql%E7%9B%B8%E5%85%B3%E9%97%AE%E9%A2%982/" class="">
+      MySql相关问题2</a>
   
 
         </li>
@@ -1708,7 +1875,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80-%E7%89%9B%E5%AE%A2/" class="">数据库基础-牛客</a>
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80-%E7%89%9B%E5%AE%A2/" class="">
+      数据库基础-牛客</a>
   
 
         </li>
@@ -1721,7 +1889,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/" class="">数据库基础</a>
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/" class="">
+      数据库基础</a>
   
 
         </li>
@@ -1734,7 +1903,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/mysql%E7%9B%B8%E5%85%B3%E9%97%AE%E9%A2%981/" class="">MySql相关问题1</a>
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/mysql%E7%9B%B8%E5%85%B3%E9%97%AE%E9%A2%981/" class="">
+      MySql相关问题1</a>
   
 
         </li>
@@ -1747,7 +1917,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/mysql%E9%94%81%E7%9B%B8%E5%85%B3%E6%80%BB%E7%BB%93/" class="">MySql锁相关总结</a>
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/mysql%E9%94%81%E7%9B%B8%E5%85%B3%E6%80%BB%E7%BB%93/" class="">
+      MySql锁相关总结</a>
   
 
         </li>
@@ -1760,7 +1931,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/fts/" class="">fts</a>
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/fts/" class="">
+      fts</a>
   
 
         </li>
@@ -1773,7 +1945,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/sqlite/" class="">Sqlite</a>
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/sqlite/" class="">
+      Sqlite</a>
   
 
         </li>
@@ -1786,7 +1959,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/2021-04-20-mysql%E5%9F%BA%E7%A1%80%E6%80%BB%E7%BB%93/" class="">MySql基础总结</a>
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/2021-04-20-mysql%E5%9F%BA%E7%A1%80%E6%80%BB%E7%BB%93/" class="">
+      MySql基础总结</a>
   
 
         </li>
@@ -1799,7 +1973,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/mac%E8%BF%9E%E6%8E%A5%E6%95%B0%E6%8D%AE%E5%BA%93%E6%89%80%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98/" class="">Mac连接数据库所遇到的问题</a>
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/mac%E8%BF%9E%E6%8E%A5%E6%95%B0%E6%8D%AE%E5%BA%93%E6%89%80%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98/" class="">
+      Mac连接数据库所遇到的问题</a>
   
 
         </li>
@@ -1812,7 +1987,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/sqlite%E6%95%B0%E6%8D%AE%E5%BA%93%E6%8F%92%E5%85%A5%E4%BC%98%E5%8C%96/" class="">Sqlite数据库插入优化</a>
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%85%B3%E7%B3%BB%E5%9E%8B/sqlite%E6%95%B0%E6%8D%AE%E5%BA%93%E6%8F%92%E5%85%A5%E4%BC%98%E5%8C%96/" class="">
+      Sqlite数据库插入优化</a>
   
 
         </li>
@@ -1830,7 +2006,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>NoSQL</span>
+    <a>
+      NoSQL</a>
   
 
           
@@ -1843,7 +2020,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/mongodb%E5%AE%89%E8%A3%85/" class="">Mongodb安装</a>
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/mongodb%E5%AE%89%E8%A3%85/" class="">
+      Mongodb安装</a>
   
 
         </li>
@@ -1856,7 +2034,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/redis%E9%9D%A2%E8%AF%95%E9%A2%98%E6%80%BB%E7%BB%932/" class="">Redis面试题总结2</a>
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/redis%E9%9D%A2%E8%AF%95%E9%A2%98%E6%80%BB%E7%BB%932/" class="">
+      Redis面试题总结2</a>
   
 
         </li>
@@ -1869,7 +2048,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/2022-03-21-redis%E9%9B%86%E7%BE%A4%E6%90%AD%E5%BB%BA/" class="">Redis集群搭建</a>
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/2022-03-21-redis%E9%9B%86%E7%BE%A4%E6%90%AD%E5%BB%BA/" class="">
+      Redis集群搭建</a>
   
 
         </li>
@@ -1882,7 +2062,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/2022-03-20-redis%E5%9F%BA%E7%A1%80/" class="">Redis基础</a>
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/2022-03-20-redis%E5%9F%BA%E7%A1%80/" class="">
+      Redis基础</a>
   
 
         </li>
@@ -1895,7 +2076,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/2021-05-02-redis%E9%9D%A2%E8%AF%95%E6%80%BB%E7%BB%93/" class="">redis面试总结</a>
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/nosql/2021-05-02-redis%E9%9D%A2%E8%AF%95%E6%80%BB%E7%BB%93/" class="">
+      redis面试总结</a>
   
 
         </li>
@@ -1913,7 +2095,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>向量数据库</span>
+    <a>
+      向量数据库</a>
   
 
           
@@ -1933,7 +2116,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>图数据库</span>
+    <a>
+      图数据库</a>
   
 
           
@@ -1946,7 +2130,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%9B%BE%E6%95%B0%E6%8D%AE%E5%BA%93/kuzu/" class="">kuzu</a>
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%9B%BE%E6%95%B0%E6%8D%AE%E5%BA%93/kuzu/" class="">
+      kuzu</a>
   
 
         </li>
@@ -1959,7 +2144,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%9B%BE%E6%95%B0%E6%8D%AE%E5%BA%93/neo4j/" class="">Neo4j</a>
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E5%9B%BE%E6%95%B0%E6%8D%AE%E5%BA%93/neo4j/" class="">
+      Neo4j</a>
   
 
         </li>
@@ -1977,7 +2163,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>数据库基础</span>
+    <a>
+      数据库基础</a>
   
 
           
@@ -1990,7 +2177,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/%E5%88%86%E5%BA%93%E5%88%86%E8%A1%A8/" class="">分库分表</a>
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/%E5%88%86%E5%BA%93%E5%88%86%E8%A1%A8/" class="">
+      分库分表</a>
   
 
         </li>
@@ -2003,7 +2191,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E5%BA%93%E8%A7%84%E8%8C%83%E5%8C%96/" class="">数据库规范化</a>
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E5%BA%93%E8%A7%84%E8%8C%83%E5%8C%96/" class="">
+      数据库规范化</a>
   
 
         </li>
@@ -2016,7 +2205,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E5%BA%93%E8%AE%BE%E8%AE%A1/" class="">数据库设计</a>
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/%E6%95%B0%E6%8D%AE%E5%BA%93%E8%AE%BE%E8%AE%A1/" class="">
+      数据库设计</a>
   
 
         </li>
@@ -2029,7 +2219,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/xorm/" class="">Xorm</a>
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/xorm/" class="">
+      Xorm</a>
   
 
         </li>
@@ -2042,7 +2233,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/gorm/" class="">Gorm</a>
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/gorm/" class="">
+      Gorm</a>
   
 
         </li>
@@ -2055,7 +2247,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/%E5%B8%B8%E8%A7%81%E6%95%B0%E6%8D%AE%E5%BA%93%E7%9A%84%E5%A4%87%E4%BB%BD%E4%B8%8E%E6%81%A2%E5%A4%8D/" class="">常见数据库的备份与恢复</a>
+    <a href="/docs/%E6%95%B0%E6%8D%AE%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9F%BA%E7%A1%80/%E5%B8%B8%E8%A7%81%E6%95%B0%E6%8D%AE%E5%BA%93%E7%9A%84%E5%A4%87%E4%BB%BD%E4%B8%8E%E6%81%A2%E5%A4%8D/" class="">
+      常见数据库的备份与恢复</a>
   
 
         </li>
@@ -2078,9 +2271,11 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <input type="checkbox" id="section-20a918af67717636f20ffe753cafeb6b" class="toggle"  />
-    <label for="section-20a918af67717636f20ffe753cafeb6b" class="flex justify-between">
-      <a role="button" class="">后端与架构</a>
+    <input type="checkbox" id="section-9a7f6e2c4fb8b1e0ded24840bd9e2fe2" class="toggle"  />
+    <label for="section-9a7f6e2c4fb8b1e0ded24840bd9e2fe2" class="flex">
+      <a role="button" class="">
+        后端与架构</a>
+      <img src="/icons/chevron-right.svg" class="book-icon" alt="Expand" />
     </label>
   
 
@@ -2094,7 +2289,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>架构基础</span>
+    <a>
+      架构基础</a>
   
 
           
@@ -2107,7 +2303,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/" class="">系统架构基础</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/" class="">
+      系统架构基础</a>
   
 
         </li>
@@ -2120,7 +2317,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E6%95%B4%E4%BD%93%E6%9E%B6%E6%9E%84-ai%E7%BB%84%E4%BB%B6%E4%B8%8Emcp/" class="">demo架构</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E6%95%B4%E4%BD%93%E6%9E%B6%E6%9E%84-ai%E7%BB%84%E4%BB%B6%E4%B8%8Emcp/" class="">
+      demo架构</a>
   
 
         </li>
@@ -2133,7 +2331,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E6%9E%B6%E6%9E%84%E6%80%BB%E8%A7%88/" class="">架构总览</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E6%9E%B6%E6%9E%84%E6%80%BB%E8%A7%88/" class="">
+      架构总览</a>
   
 
         </li>
@@ -2146,7 +2345,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E9%9B%B6%E6%8B%B7%E8%B4%9Dzero-copy%E4%B8%8E-mmap-%E5%86%85%E5%AD%98%E6%98%A0%E5%B0%84/" class="">零拷贝（Zero-Copy）与 mmap 内存映射</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E9%9B%B6%E6%8B%B7%E8%B4%9Dzero-copy%E4%B8%8E-mmap-%E5%86%85%E5%AD%98%E6%98%A0%E5%B0%84/" class="">
+      零拷贝（Zero-Copy）与 mmap 内存映射</a>
   
 
         </li>
@@ -2159,7 +2359,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E5%BA%94%E7%94%A8%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E/" class="">项目使用</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E5%BA%94%E7%94%A8%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E/" class="">
+      项目使用</a>
   
 
         </li>
@@ -2177,7 +2378,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>Web框架</span>
+    <a>
+      Web框架</a>
   
 
           
@@ -2190,7 +2392,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/gin%E5%8F%82%E6%95%B0%E7%BB%91%E5%AE%9A/" class="">Gin参数绑定</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/gin%E5%8F%82%E6%95%B0%E7%BB%91%E5%AE%9A/" class="">
+      Gin参数绑定</a>
   
 
         </li>
@@ -2203,7 +2406,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/jwtcookie-%E4%B8%8E-session/" class="">JWT、Cookie 与 Session</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/jwtcookie-%E4%B8%8E-session/" class="">
+      JWT、Cookie 与 Session</a>
   
 
         </li>
@@ -2216,7 +2420,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/swagger/" class="">Swagger</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/swagger/" class="">
+      Swagger</a>
   
 
         </li>
@@ -2229,7 +2434,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/%E5%8A%A8%E6%80%81%E8%B7%AF%E7%94%B1%E4%B8%8E%E9%9D%99%E6%80%81%E8%B7%AF%E7%94%B1/" class="">动态路由与静态路由</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/%E5%8A%A8%E6%80%81%E8%B7%AF%E7%94%B1%E4%B8%8E%E9%9D%99%E6%80%81%E8%B7%AF%E7%94%B1/" class="">
+      动态路由与静态路由</a>
   
 
         </li>
@@ -2242,7 +2448,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/gin%E6%A1%86%E6%9E%B6/" class="">gin框架</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/gin%E6%A1%86%E6%9E%B6/" class="">
+      gin框架</a>
   
 
         </li>
@@ -2255,7 +2462,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/%E6%B5%81%E5%BC%8F%E6%95%B0%E6%8D%AE/" class="">流式数据</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/%E6%B5%81%E5%BC%8F%E6%95%B0%E6%8D%AE/" class="">
+      流式数据</a>
   
 
         </li>
@@ -2268,7 +2476,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/%E7%BE%A4%E8%81%8A%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1/" class="">群聊系统设计</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/%E7%BE%A4%E8%81%8A%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1/" class="">
+      群聊系统设计</a>
   
 
         </li>
@@ -2281,7 +2490,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/beego%E6%A1%86%E6%9E%B6/" class="">Beego框架</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/web%E6%A1%86%E6%9E%B6/beego%E6%A1%86%E6%9E%B6/" class="">
+      Beego框架</a>
   
 
         </li>
@@ -2299,7 +2509,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>微服务</span>
+    <a>
+      微服务</a>
   
 
           
@@ -2312,7 +2523,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/consul/" class="">consul</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/consul/" class="">
+      consul</a>
   
 
         </li>
@@ -2325,7 +2537,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/grpc/" class="">Grpc</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/grpc/" class="">
+      Grpc</a>
   
 
         </li>
@@ -2338,7 +2551,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/grpc%E6%8B%A6%E6%88%AA%E5%99%A8retry/" class="">grpc拦截器retry</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/grpc%E6%8B%A6%E6%88%AA%E5%99%A8retry/" class="">
+      grpc拦截器retry</a>
   
 
         </li>
@@ -2351,7 +2565,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/kratos/" class="">kratos</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/kratos/" class="">
+      kratos</a>
   
 
         </li>
@@ -2364,7 +2579,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/traefik/" class="">traefik</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/traefik/" class="">
+      traefik</a>
   
 
         </li>
@@ -2377,7 +2593,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/%E5%BE%AE%E6%9C%8D%E5%8A%A1/" class="">微服务</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%BE%AE%E6%9C%8D%E5%8A%A1/%E5%BE%AE%E6%9C%8D%E5%8A%A1/" class="">
+      微服务</a>
   
 
         </li>
@@ -2395,7 +2612,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>消息队列</span>
+    <a>
+      消息队列</a>
   
 
           
@@ -2408,7 +2626,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%B6%88%E6%81%AF%E9%98%9F%E5%88%97/nats%E6%B6%88%E6%81%AF%E9%98%9F%E5%88%97/" class="">NATS消息队列</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%B6%88%E6%81%AF%E9%98%9F%E5%88%97/nats%E6%B6%88%E6%81%AF%E9%98%9F%E5%88%97/" class="">
+      NATS消息队列</a>
   
 
         </li>
@@ -2428,7 +2647,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>分布式</span>
+    <a>
+      分布式</a>
   
 
           
@@ -2441,7 +2661,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%88%86%E5%B8%83%E5%BC%8F/elasticsearch%E9%9D%A2%E8%AF%95%E9%A2%98/" class="">Elastic Search面试题</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%88%86%E5%B8%83%E5%BC%8F/elasticsearch%E9%9D%A2%E8%AF%95%E9%A2%98/" class="">
+      Elastic Search面试题</a>
   
 
         </li>
@@ -2454,7 +2675,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%88%86%E5%B8%83%E5%BC%8F/%E5%88%86%E5%B8%83%E5%BC%8F%E9%9D%A2%E8%AF%95%E9%A2%98/" class="">分布式面试题</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%88%86%E5%B8%83%E5%BC%8F/%E5%88%86%E5%B8%83%E5%BC%8F%E9%9D%A2%E8%AF%95%E9%A2%98/" class="">
+      分布式面试题</a>
   
 
         </li>
@@ -2467,7 +2689,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%88%86%E5%B8%83%E5%BC%8F/%E5%9C%BA%E6%99%AF%E9%A2%98/" class="">场景题</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%88%86%E5%B8%83%E5%BC%8F/%E5%9C%BA%E6%99%AF%E9%A2%98/" class="">
+      场景题</a>
   
 
         </li>
@@ -2480,7 +2703,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%88%86%E5%B8%83%E5%BC%8F/%E9%AB%98%E5%B9%B6%E5%8F%91%E9%AB%98%E5%8F%AF%E7%94%A8/" class="">高并发高可用</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E5%88%86%E5%B8%83%E5%BC%8F/%E9%AB%98%E5%B9%B6%E5%8F%91%E9%AB%98%E5%8F%AF%E7%94%A8/" class="">
+      高并发高可用</a>
   
 
         </li>
@@ -2498,7 +2722,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>设计模式</span>
+    <a>
+      设计模式</a>
   
 
           
@@ -2511,7 +2736,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/%E5%88%9B%E5%BB%BA%E5%9E%8B%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/" class="">创建型设计模式</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/%E5%88%9B%E5%BB%BA%E5%9E%8B%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/" class="">
+      创建型设计模式</a>
   
 
         </li>
@@ -2524,7 +2750,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/%E7%BB%93%E6%9E%84%E5%9E%8B%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/" class="">结构型设计模式</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/%E7%BB%93%E6%9E%84%E5%9E%8B%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/" class="">
+      结构型设计模式</a>
   
 
         </li>
@@ -2537,7 +2764,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/%E8%A1%8C%E4%B8%BA%E5%9E%8B%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/" class="">行为型设计模式</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/%E8%A1%8C%E4%B8%BA%E5%9E%8B%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/" class="">
+      行为型设计模式</a>
   
 
         </li>
@@ -2550,7 +2778,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F%E6%89%A9%E5%B1%95/" class="">设计模式扩展</a>
+    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F%E6%89%A9%E5%B1%95/" class="">
+      设计模式扩展</a>
   
 
         </li>
@@ -2573,9 +2802,11 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <input type="checkbox" id="section-8ba21bf2e3c2a65f2391a20e1fdc273a" class="toggle"  />
-    <label for="section-8ba21bf2e3c2a65f2391a20e1fdc273a" class="flex justify-between">
-      <a role="button" class="">人工智能</a>
+    <input type="checkbox" id="section-d398d60ba694485ca992bbdf4a35212d" class="toggle"  />
+    <label for="section-d398d60ba694485ca992bbdf4a35212d" class="flex">
+      <a role="button" class="">
+        人工智能</a>
+      <img src="/icons/chevron-right.svg" class="book-icon" alt="Expand" />
     </label>
   
 
@@ -2589,7 +2820,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>基础理论</span>
+    <a>
+      基础理论</a>
   
 
           
@@ -2602,7 +2834,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA/%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86/" class="">基础知识</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA/%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86/" class="">
+      基础知识</a>
   
 
         </li>
@@ -2615,7 +2848,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA/%E5%9F%BA%E7%A1%80%E9%97%AE%E9%A2%98/" class="">基础问题</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA/%E5%9F%BA%E7%A1%80%E9%97%AE%E9%A2%98/" class="">
+      基础问题</a>
   
 
         </li>
@@ -2628,7 +2862,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA/ai%E7%9F%A5%E8%AF%86%E6%99%AE%E5%8F%8A/" class="">Ai知识普及</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA/ai%E7%9F%A5%E8%AF%86%E6%99%AE%E5%8F%8A/" class="">
+      Ai知识普及</a>
   
 
         </li>
@@ -2646,7 +2881,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>计算机视觉</span>
+    <a>
+      计算机视觉</a>
   
 
           
@@ -2659,7 +2895,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/ocr%E8%AF%86%E5%88%AB/" class="">Ocr识别</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/ocr%E8%AF%86%E5%88%AB/" class="">
+      Ocr识别</a>
   
 
         </li>
@@ -2672,7 +2909,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/reid%E6%95%B0%E6%8D%AE%E9%9B%86/" class="">Reid数据集</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/reid%E6%95%B0%E6%8D%AE%E9%9B%86/" class="">
+      Reid数据集</a>
   
 
         </li>
@@ -2685,7 +2923,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/reid%E8%A1%8C%E4%BA%BA%E9%87%8D%E8%AF%86%E5%88%AB/" class="">Reid行人重识别</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/reid%E8%A1%8C%E4%BA%BA%E9%87%8D%E8%AF%86%E5%88%AB/" class="">
+      Reid行人重识别</a>
   
 
         </li>
@@ -2698,7 +2937,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/tracker%E7%9B%AE%E6%A0%87%E8%BF%BD%E8%B8%AA/" class="">tracker目标追踪</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/tracker%E7%9B%AE%E6%A0%87%E8%BF%BD%E8%B8%AA/" class="">
+      tracker目标追踪</a>
   
 
         </li>
@@ -2711,7 +2951,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/yolo-world/" class="">yolo-world</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/yolo-world/" class="">
+      yolo-world</a>
   
 
         </li>
@@ -2724,7 +2965,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/yolo%E5%BA%95%E5%B1%82%E5%8E%9F%E7%90%86/" class="">yolo底层原理</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/yolo%E5%BA%95%E5%B1%82%E5%8E%9F%E7%90%86/" class="">
+      yolo底层原理</a>
   
 
         </li>
@@ -2737,7 +2979,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/yolo%E6%95%B0%E6%8D%AE%E9%9B%86/" class="">yolo数据集</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/yolo%E6%95%B0%E6%8D%AE%E9%9B%86/" class="">
+      yolo数据集</a>
   
 
         </li>
@@ -2750,7 +2993,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/%E4%BA%BA%E8%84%B8%E8%AF%86%E5%88%AB/" class="">人脸识别</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/%E4%BA%BA%E8%84%B8%E8%AF%86%E5%88%AB/" class="">
+      人脸识别</a>
   
 
         </li>
@@ -2763,7 +3007,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/%E5%9B%BE%E5%83%8F%E5%A2%9E%E5%BC%BA%E4%BB%8B%E7%BB%8D/" class="">图像增强介绍</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/%E5%9B%BE%E5%83%8F%E5%A2%9E%E5%BC%BA%E4%BB%8B%E7%BB%8D/" class="">
+      图像增强介绍</a>
   
 
         </li>
@@ -2776,7 +3021,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/%E5%9B%BE%E5%83%8F%E8%B6%85%E5%88%86%E5%8E%9F%E7%90%86/" class="">图像超分原理</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/%E5%9B%BE%E5%83%8F%E8%B6%85%E5%88%86%E5%8E%9F%E7%90%86/" class="">
+      图像超分原理</a>
   
 
         </li>
@@ -2789,7 +3035,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/%E8%A7%86%E9%A2%91%E8%B6%85%E5%88%86/" class="">视频超分</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/%E8%A7%86%E9%A2%91%E8%B6%85%E5%88%86/" class="">
+      视频超分</a>
   
 
         </li>
@@ -2802,7 +3049,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/yolov8%E5%BF%AB%E9%80%9F%E4%B8%8A%E6%89%8B&#43;%E5%AE%9E%E8%B7%B5/" class="">Yolov8快速上手 实践</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/yolov8%E5%BF%AB%E9%80%9F%E4%B8%8A%E6%89%8B&#43;%E5%AE%9E%E8%B7%B5/" class="">
+      Yolov8快速上手 实践</a>
   
 
         </li>
@@ -2820,7 +3068,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>生成式AI</span>
+    <a>
+      生成式AI</a>
   
 
           
@@ -2833,7 +3082,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/agent-skills/" class="">agent skills</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/agent-skills/" class="">
+      agent skills</a>
   
 
         </li>
@@ -2846,7 +3096,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/agent%E7%BB%8F%E5%85%B8%E8%8C%83%E5%BC%8F%E6%9E%84%E5%BB%BA/" class="">Agent经典范式构建</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/agent%E7%BB%8F%E5%85%B8%E8%8C%83%E5%BC%8F%E6%9E%84%E5%BB%BA/" class="">
+      Agent经典范式构建</a>
   
 
         </li>
@@ -2859,7 +3110,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/mcp%E6%9C%8D%E5%8A%A1/" class="">MCP服务</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/mcp%E6%9C%8D%E5%8A%A1/" class="">
+      MCP服务</a>
   
 
         </li>
@@ -2872,7 +3124,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/qwen-embedding%E6%A8%A1%E5%9E%8B/" class="">qwen-embedding模型</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/qwen-embedding%E6%A8%A1%E5%9E%8B/" class="">
+      qwen-embedding模型</a>
   
 
         </li>
@@ -2885,7 +3138,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/qwen2.5-vl%E6%BA%90%E7%A0%81%E9%83%A8%E7%BD%B2/" class="">Qwen2.5-vl源码部署</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/qwen2.5-vl%E6%BA%90%E7%A0%81%E9%83%A8%E7%BD%B2/" class="">
+      Qwen2.5-vl源码部署</a>
   
 
         </li>
@@ -2898,7 +3152,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/skills/" class="">skills</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/skills/" class="">
+      skills</a>
   
 
         </li>
@@ -2911,7 +3166,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/xinference%E5%9F%BA%E7%A1%80/" class="">Xinference基础</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/xinference%E5%9F%BA%E7%A1%80/" class="">
+      Xinference基础</a>
   
 
         </li>
@@ -2924,7 +3180,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/%E5%90%91%E9%87%8F%E5%85%A5%E5%BA%93%E6%B5%81%E7%A8%8B/" class="">向量入库</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/%E5%90%91%E9%87%8F%E5%85%A5%E5%BA%93%E6%B5%81%E7%A8%8B/" class="">
+      向量入库</a>
   
 
         </li>
@@ -2937,7 +3194,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/%E5%88%A9%E7%94%A8dspy%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90prompt/" class="">利用 Dspy自动生成 Prompt</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E7%94%9F%E6%88%90%E5%BC%8Fai/%E5%88%A9%E7%94%A8dspy%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90prompt/" class="">
+      利用 Dspy自动生成 Prompt</a>
   
 
         </li>
@@ -2955,7 +3213,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>AI编程工具</span>
+    <a>
+      AI编程工具</a>
   
 
           
@@ -2968,7 +3227,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/claude/" class="">claude</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/claude/" class="">
+      claude</a>
   
 
         </li>
@@ -2981,7 +3241,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/cursor%E7%BB%AD%E6%9D%AF/" class="">cursor续杯</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/cursor%E7%BB%AD%E6%9D%AF/" class="">
+      cursor续杯</a>
   
 
         </li>
@@ -2994,7 +3255,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/trae%E4%BD%BF%E7%94%A8%E5%BF%83%E5%BE%97%E5%88%86%E4%BA%AB/" class="">Trae使用心得分享</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/trae%E4%BD%BF%E7%94%A8%E5%BF%83%E5%BE%97%E5%88%86%E4%BA%AB/" class="">
+      Trae使用心得分享</a>
   
 
         </li>
@@ -3007,7 +3269,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/%E5%80%9F%E5%8A%A9ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7%E4%BB%8E%E9%9B%B6%E6%9E%84%E5%BB%BA%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%A7%86%E5%8C%96%E5%B9%B3%E5%8F%B0%E5%A4%8D%E7%9B%98-/" class="">借助AI编程工具从零构建数据可视化平台复盘</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/%E5%80%9F%E5%8A%A9ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7%E4%BB%8E%E9%9B%B6%E6%9E%84%E5%BB%BA%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%A7%86%E5%8C%96%E5%B9%B3%E5%8F%B0%E5%A4%8D%E7%9B%98-/" class="">
+      借助AI编程工具从零构建数据可视化平台复盘</a>
   
 
         </li>
@@ -3020,7 +3283,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/%E9%A1%B9%E7%9B%AE%E6%94%B6%E8%97%8F/" class="">项目收藏</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/ai%E7%BC%96%E7%A8%8B%E5%B7%A5%E5%85%B7/%E9%A1%B9%E7%9B%AE%E6%94%B6%E8%97%8F/" class="">
+      项目收藏</a>
   
 
         </li>
@@ -3038,7 +3302,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>框架与部署</span>
+    <a>
+      框架与部署</a>
   
 
           
@@ -3051,7 +3316,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E6%A1%86%E6%9E%B6%E4%B8%8E%E9%83%A8%E7%BD%B2/opencv_cuda%E7%BC%96%E8%AF%91/" class="">Opencv Cuda编译</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E6%A1%86%E6%9E%B6%E4%B8%8E%E9%83%A8%E7%BD%B2/opencv_cuda%E7%BC%96%E8%AF%91/" class="">
+      Opencv Cuda编译</a>
   
 
         </li>
@@ -3064,7 +3330,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E6%A1%86%E6%9E%B6%E4%B8%8E%E9%83%A8%E7%BD%B2/pytorch%E9%A3%9F%E8%B0%B1/" class="">pytorch食谱</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E6%A1%86%E6%9E%B6%E4%B8%8E%E9%83%A8%E7%BD%B2/pytorch%E9%A3%9F%E8%B0%B1/" class="">
+      pytorch食谱</a>
   
 
         </li>
@@ -3077,7 +3344,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E6%A1%86%E6%9E%B6%E4%B8%8E%E9%83%A8%E7%BD%B2/%E5%8D%8E%E4%B8%BA%E6%98%87%E8%85%BE910b%E9%80%82%E9%85%8D%E8%AE%B0%E5%BD%95/" class="">华为昇腾910B适配记录</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E6%A1%86%E6%9E%B6%E4%B8%8E%E9%83%A8%E7%BD%B2/%E5%8D%8E%E4%B8%BA%E6%98%87%E8%85%BE910b%E9%80%82%E9%85%8D%E8%AE%B0%E5%BD%95/" class="">
+      华为昇腾910B适配记录</a>
   
 
         </li>
@@ -3090,7 +3358,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E6%A1%86%E6%9E%B6%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%9B%B8%E5%85%B3%E5%B7%A5%E5%85%B7%E5%BA%93/" class="">相关工具库</a>
+    <a href="/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E6%A1%86%E6%9E%B6%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%9B%B8%E5%85%B3%E5%B7%A5%E5%85%B7%E5%BA%93/" class="">
+      相关工具库</a>
   
 
         </li>
@@ -3113,9 +3382,11 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <input type="checkbox" id="section-5ee6dbeeb93d5d07b824c3368271f046" class="toggle" checked />
-    <label for="section-5ee6dbeeb93d5d07b824c3368271f046" class="flex justify-between">
-      <a role="button" class="">区块链</a>
+    <input type="checkbox" id="section-b72c54d67e3ed2f1919f98caef827438" class="toggle" checked />
+    <label for="section-b72c54d67e3ed2f1919f98caef827438" class="flex">
+      <a role="button" class="">
+        区块链</a>
+      <img src="/icons/chevron-right.svg" class="book-icon" alt="Expand" />
     </label>
   
 
@@ -3129,7 +3400,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>Fabric</span>
+    <a>
+      Fabric</a>
   
 
           
@@ -3142,7 +3414,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2022-02-25-fabric%E7%9B%B8%E5%85%B3%E6%9C%BA%E5%88%B6%E4%B8%8E%E5%8E%9F%E7%90%86/" class="">fabric相关机制与原理</a>
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2022-02-25-fabric%E7%9B%B8%E5%85%B3%E6%9C%BA%E5%88%B6%E4%B8%8E%E5%8E%9F%E7%90%86/" class="">
+      fabric相关机制与原理</a>
   
 
         </li>
@@ -3155,7 +3428,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>环境测试</span>
+    <a>
+      环境测试</a>
   
 
           
@@ -3168,7 +3442,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/fabric%E7%BD%91%E7%BB%9C%E4%B8%AD%E7%9A%84%E6%8A%A5%E9%94%99%E4%B8%80/" class="">fabric网络中的报错（一）</a>
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/fabric%E7%BD%91%E7%BB%9C%E4%B8%AD%E7%9A%84%E6%8A%A5%E9%94%99%E4%B8%80/" class="">
+      fabric网络中的报错（一）</a>
   
 
         </li>
@@ -3181,7 +3456,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-03-22-fabric%E7%BD%91%E7%BB%9C%E4%B8%AD%E7%9A%84%E6%8A%A5%E9%94%99%E4%BA%8C/" class="">fabric网络中的报错（二）</a>
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-03-22-fabric%E7%BD%91%E7%BB%9C%E4%B8%AD%E7%9A%84%E6%8A%A5%E9%94%99%E4%BA%8C/" class="">
+      fabric网络中的报错（二）</a>
   
 
         </li>
@@ -3194,7 +3470,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-03-24-fabric%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA/" class="">fabric环境搭建</a>
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-03-24-fabric%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA/" class="">
+      fabric环境搭建</a>
   
 
         </li>
@@ -3207,7 +3484,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-03-25-fabric-solo%E8%8A%82%E7%82%B9%E6%B5%8B%E8%AF%95/" class="">solo节点测试</a>
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-03-25-fabric-solo%E8%8A%82%E7%82%B9%E6%B5%8B%E8%AF%95/" class="">
+      solo节点测试</a>
   
 
         </li>
@@ -3220,7 +3498,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-03-25-fabric%E5%A4%9A%E6%9C%BA%E6%90%AD%E5%BB%BA/" class="">fabric多机搭建</a>
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-03-25-fabric%E5%A4%9A%E6%9C%BA%E6%90%AD%E5%BB%BA/" class="">
+      fabric多机搭建</a>
   
 
         </li>
@@ -3233,7 +3512,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-12-20-%E9%83%A8%E7%BD%B2tape%E6%B5%8B%E8%AF%95/" class="">部署tape测试</a>
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-12-20-%E9%83%A8%E7%BD%B2tape%E6%B5%8B%E8%AF%95/" class="">
+      部署tape测试</a>
   
 
         </li>
@@ -3246,7 +3526,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-05-01-%E6%89%8B%E5%8A%A8%E7%94%9F%E6%88%90ca%E8%AF%81%E4%B9%A6%E6%90%AD%E5%BB%BAfabric%E7%BD%91%E7%BB%9C/" class="">手动生成ca证书搭建fabric网络</a>
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-05-01-%E6%89%8B%E5%8A%A8%E7%94%9F%E6%88%90ca%E8%AF%81%E4%B9%A6%E6%90%AD%E5%BB%BAfabric%E7%BD%91%E7%BB%9C/" class="">
+      手动生成ca证书搭建fabric网络</a>
   
 
         </li>
@@ -3259,199 +3540,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-03-18-centos%E5%AE%89%E8%A3%85fabric1.2/" class="">centos安装fabric1.2</a>
-  
-
-        </li>
-      
-    
-  </ul>
-
-        </li>
-      
-    
-      
-        <li class="book-section-flat" >
-          
-  
-  
-
-  
-    <span>配置文件</span>
-  
-
-          
-  <ul>
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/2021-05-01-cryptogen%E7%94%9F%E6%88%90%E7%9A%84%E8%AF%81%E4%B9%A6%E8%AF%A6%E8%A7%A3/" class="">cryptogen生成的证书详解</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/2021-03-30-config-yaml%E6%96%87%E4%BB%B6%E8%AF%A6%E8%A7%A3/" class="">config.yaml文件详解</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/2021-03-30-docker-compose-yaml%E6%96%87%E4%BB%B6%E8%AF%A6%E8%A7%A3/" class="">docker-compose.yaml文件详解</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/2021-03-29-configtx-yaml%E6%96%87%E4%BB%B6%E8%AF%A6%E8%A7%A3/" class="">configtx.yaml文件详解</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/2021-03-29-crypto-config-yaml%E6%96%87%E4%BB%B6%E8%AF%A6%E8%A7%A3/" class="">crypto-config.yaml文件详解</a>
-  
-
-        </li>
-      
-    
-  </ul>
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-05-10-%E6%99%BA%E8%83%BD%E5%90%88%E7%BA%A6/" class="">智能合约</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-05-08-fabric-sdk-go%E8%AF%A6%E8%A7%A3/" class="">fabric-sdk-go详解</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-04-15-fabric-ca%E8%AF%A6%E8%A7%A3/" class="">fabric-ca详解</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2022-04-14-%E5%8D%87%E7%BA%A7%E9%93%BE%E7%A0%81/" class="">升级链码</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2022-03-25-%E5%8C%BA%E5%9D%97%E9%93%BE%E7%BD%91%E7%BB%9C%E6%B7%BB%E5%8A%A0%E7%BB%84%E7%BB%87/" class="">区块链网络添加组织</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-05-02-fabric%E6%B5%8F%E8%A7%88%E5%99%A8%E6%90%AD%E5%BB%BA/" class="">fabric浏览器搭建</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-04-17-%E5%A6%82%E4%BD%95%E5%9C%A8%E5%B7%B2%E6%9C%89%E7%BB%84%E7%BB%87%E4%B8%AD%E5%A2%9E%E5%8A%A0%E8%8A%82%E7%82%B9/" class="">如何在已有组织中增加节点</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-04-15-fabric1.4%E5%A4%9A%E9%80%9A%E9%81%93%E5%AE%9E%E9%AA%8C/" class="">Fabric1.4多通道实验</a>
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E7%8E%AF%E5%A2%83%E6%B5%8B%E8%AF%95/2021-03-18-centos%E5%AE%89%E8%A3%85fabric1.2/" class="">
+      centos安装fabric1.2</a>
   
 
         </li>
@@ -3469,7 +3559,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>IPFS</span>
+    <a>
+      配置文件</a>
   
 
           
@@ -3482,7 +3573,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/ipfs/2021-12-05-go-ipfs-api/" class="">go-ipfs-api</a>
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/2021-05-01-cryptogen%E7%94%9F%E6%88%90%E7%9A%84%E8%AF%81%E4%B9%A6%E8%AF%A6%E8%A7%A3/" class="">
+      cryptogen生成的证书详解</a>
   
 
         </li>
@@ -3495,7 +3587,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/ipfs/2021-07-12-ipfs-webui%E5%8F%AF%E8%A7%86%E5%8C%96%E5%B7%A5%E5%85%B7%E6%90%AD%E5%BB%BA/" class="">ipfs-webui可视化工具搭建</a>
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/2021-03-30-config-yaml%E6%96%87%E4%BB%B6%E8%AF%A6%E8%A7%A3/" class="">
+      config.yaml文件详解</a>
   
 
         </li>
@@ -3508,7 +3601,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/ipfs/2021-07-08-ipfs%E5%9F%BA%E6%9C%AC%E5%8E%9F%E7%90%86%E4%B8%80/" class="active">IPFS基本原理（一）</a>
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/2021-03-30-docker-compose-yaml%E6%96%87%E4%BB%B6%E8%AF%A6%E8%A7%A3/" class="">
+      docker-compose.yaml文件详解</a>
   
 
         </li>
@@ -3521,7 +3615,139 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/ipfs/2021-06-02-ipfs%E7%A7%81%E6%9C%89%E7%BD%91%E7%BB%9C%E6%90%AD%E5%BB%BA/" class="">IPFS私有网络搭建</a>
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/2021-03-29-configtx-yaml%E6%96%87%E4%BB%B6%E8%AF%A6%E8%A7%A3/" class="">
+      configtx.yaml文件详解</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/2021-03-29-crypto-config-yaml%E6%96%87%E4%BB%B6%E8%AF%A6%E8%A7%A3/" class="">
+      crypto-config.yaml文件详解</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-05-10-%E6%99%BA%E8%83%BD%E5%90%88%E7%BA%A6/" class="">
+      智能合约</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-05-08-fabric-sdk-go%E8%AF%A6%E8%A7%A3/" class="">
+      fabric-sdk-go详解</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-04-15-fabric-ca%E8%AF%A6%E8%A7%A3/" class="">
+      fabric-ca详解</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2022-04-14-%E5%8D%87%E7%BA%A7%E9%93%BE%E7%A0%81/" class="">
+      升级链码</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2022-03-25-%E5%8C%BA%E5%9D%97%E9%93%BE%E7%BD%91%E7%BB%9C%E6%B7%BB%E5%8A%A0%E7%BB%84%E7%BB%87/" class="">
+      区块链网络添加组织</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-05-02-fabric%E6%B5%8F%E8%A7%88%E5%99%A8%E6%90%AD%E5%BB%BA/" class="">
+      fabric浏览器搭建</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-04-17-%E5%A6%82%E4%BD%95%E5%9C%A8%E5%B7%B2%E6%9C%89%E7%BB%84%E7%BB%87%E4%B8%AD%E5%A2%9E%E5%8A%A0%E8%8A%82%E7%82%B9/" class="">
+      如何在已有组织中增加节点</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/fabric/2021-04-15-fabric1.4%E5%A4%9A%E9%80%9A%E9%81%93%E5%AE%9E%E9%AA%8C/" class="">
+      Fabric1.4多通道实验</a>
   
 
         </li>
@@ -3539,7 +3765,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>共识算法</span>
+    <a>
+      IPFS</a>
   
 
           
@@ -3552,7 +3779,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95/%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/" class="">共识算法基础</a>
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/ipfs/2021-12-05-go-ipfs-api/" class="">
+      go-ipfs-api</a>
   
 
         </li>
@@ -3565,7 +3793,36 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95/2022-03-26-raft%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95/" class="">Raft共识算法</a>
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/ipfs/2021-07-12-ipfs-webui%E5%8F%AF%E8%A7%86%E5%8C%96%E5%B7%A5%E5%85%B7%E6%90%AD%E5%BB%BA/" class="">
+      ipfs-webui可视化工具搭建</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/ipfs/2021-07-08-ipfs%E5%9F%BA%E6%9C%AC%E5%8E%9F%E7%90%86%E4%B8%80/" class="active">
+      IPFS基本原理（一）</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/ipfs/2021-06-02-ipfs%E7%A7%81%E6%9C%89%E7%BD%91%E7%BB%9C%E6%90%AD%E5%BB%BA/" class="">
+      IPFS私有网络搭建</a>
   
 
         </li>
@@ -3583,7 +3840,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>密码学</span>
+    <a>
+      共识算法</a>
   
 
           
@@ -3596,7 +3854,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E5%AF%86%E7%A0%81%E5%AD%A6/2022-08-15-%E5%8C%BA%E5%9D%97%E9%93%BE%E5%AE%89%E5%85%A8%E5%9F%BA%E7%A1%80/" class="">区块链安全基础</a>
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95/%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/" class="">
+      共识算法基础</a>
   
 
         </li>
@@ -3609,20 +3868,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E5%AF%86%E7%A0%81%E5%AD%A6/2021-04-12-%E6%A4%AD%E5%9C%86%E6%9B%B2%E7%BA%BF%E5%8A%A0%E5%AF%86/" class="">椭圆曲线加密</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E5%AF%86%E7%A0%81%E5%AD%A6/2021-03-04-%E5%AF%86%E7%A0%81%E5%AD%A6%E5%9F%BA%E7%A1%80/" class="">密码学基础</a>
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95/2022-03-26-raft%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95/" class="">
+      Raft共识算法</a>
   
 
         </li>
@@ -3640,7 +3887,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>比特币</span>
+    <a>
+      密码学</a>
   
 
           
@@ -3653,7 +3901,69 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E6%AF%94%E7%89%B9%E5%B8%81/2022-02-25-%E6%AF%94%E7%89%B9%E5%B8%81%E7%9B%B8%E5%85%B3%E6%9C%BA%E5%88%B6%E4%B8%8E%E5%8E%9F%E7%90%86/" class="">比特币相关机制与原理</a>
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E5%AF%86%E7%A0%81%E5%AD%A6/2022-08-15-%E5%8C%BA%E5%9D%97%E9%93%BE%E5%AE%89%E5%85%A8%E5%9F%BA%E7%A1%80/" class="">
+      区块链安全基础</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E5%AF%86%E7%A0%81%E5%AD%A6/2021-04-12-%E6%A4%AD%E5%9C%86%E6%9B%B2%E7%BA%BF%E5%8A%A0%E5%AF%86/" class="">
+      椭圆曲线加密</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E5%AF%86%E7%A0%81%E5%AD%A6/2021-03-04-%E5%AF%86%E7%A0%81%E5%AD%A6%E5%9F%BA%E7%A1%80/" class="">
+      密码学基础</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li class="book-section-flat" >
+          
+  
+  
+
+  
+    <a>
+      比特币</a>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/%E6%AF%94%E7%89%B9%E5%B8%81/2022-02-25-%E6%AF%94%E7%89%B9%E5%B8%81%E7%9B%B8%E5%85%B3%E6%9C%BA%E5%88%B6%E4%B8%8E%E5%8E%9F%E7%90%86/" class="">
+      比特币相关机制与原理</a>
   
 
         </li>
@@ -3676,9 +3986,11 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <input type="checkbox" id="section-ec5b53d2dfc55170b156aa6e887421d7" class="toggle"  />
-    <label for="section-ec5b53d2dfc55170b156aa6e887421d7" class="flex justify-between">
-      <a role="button" class="">运维与部署</a>
+    <input type="checkbox" id="section-b0c9a1c72fc0ab5a9c0737950cec9c77" class="toggle"  />
+    <label for="section-b0c9a1c72fc0ab5a9c0737950cec9c77" class="flex">
+      <a role="button" class="">
+        运维与部署</a>
+      <img src="/icons/chevron-right.svg" class="book-icon" alt="Expand" />
     </label>
   
 
@@ -3692,7 +4004,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>Docker</span>
+    <a>
+      Docker</a>
   
 
           
@@ -3705,7 +4018,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/docker/docker%E5%9F%BA%E7%A1%80/" class="">Docker基础</a>
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/docker/docker%E5%9F%BA%E7%A1%80/" class="">
+      Docker基础</a>
   
 
         </li>
@@ -3718,7 +4032,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/docker/docker%E9%97%AE%E9%A2%98/" class="">Docker问题</a>
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/docker/docker%E9%97%AE%E9%A2%98/" class="">
+      Docker问题</a>
   
 
         </li>
@@ -3731,7 +4046,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/docker/dockerfile/" class="">Dockerfile</a>
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/docker/dockerfile/" class="">
+      Dockerfile</a>
   
 
         </li>
@@ -3744,7 +4060,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/docker/2021-04-30-docker%E5%B8%B8%E7%94%A8%E7%9F%A5%E8%AF%86%E6%80%BB%E7%BB%93/" class="">docker常用知识总结</a>
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/docker/2021-04-30-docker%E5%B8%B8%E7%94%A8%E7%9F%A5%E8%AF%86%E6%80%BB%E7%BB%93/" class="">
+      docker常用知识总结</a>
   
 
         </li>
@@ -3762,7 +4079,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>Linux</span>
+    <a>
+      Linux</a>
   
 
           
@@ -3775,7 +4093,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/linux/linux%E9%97%AE%E9%A2%98%E6%80%BB%E7%BB%93/" class="">Linux问题总结</a>
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/linux/linux%E9%97%AE%E9%A2%98%E6%80%BB%E7%BB%93/" class="">
+      Linux问题总结</a>
   
 
         </li>
@@ -3788,7 +4107,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/linux/%E9%85%8D%E7%BD%AEkylinv10/" class="">配置 Kylin V10</a>
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/linux/%E9%85%8D%E7%BD%AEkylinv10/" class="">
+      配置 Kylin V10</a>
   
 
         </li>
@@ -3801,7 +4121,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/linux/linux%E5%9F%BA%E7%A1%80/" class="">Linux基础</a>
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/linux/linux%E5%9F%BA%E7%A1%80/" class="">
+      Linux基础</a>
   
 
         </li>
@@ -3819,7 +4140,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>网络运维</span>
+    <a>
+      网络运维</a>
   
 
           
@@ -3832,7 +4154,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/v2ray%E8%AE%B0%E5%BD%95/" class="">V2ray记录</a>
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/v2ray%E8%AE%B0%E5%BD%95/" class="">
+      V2ray记录</a>
   
 
         </li>
@@ -3845,7 +4168,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/%E6%8C%82%E8%BD%BD-windows-%E5%85%B1%E4%BA%AB%E7%9B%AE%E5%BD%95%E5%88%B0-linux/" class="">挂载 Windows 共享目录到 Linux</a>
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/%E6%8C%82%E8%BD%BD-windows-%E5%85%B1%E4%BA%AB%E7%9B%AE%E5%BD%95%E5%88%B0-linux/" class="">
+      挂载 Windows 共享目录到 Linux</a>
   
 
         </li>
@@ -3858,7 +4182,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/%E8%8E%B7%E5%8F%96%E5%86%85%E7%BD%91%E6%B4%BB%E8%B7%83ip/" class="">获取内网活跃IP</a>
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/%E8%8E%B7%E5%8F%96%E5%86%85%E7%BD%91%E6%B4%BB%E8%B7%83ip/" class="">
+      获取内网活跃IP</a>
   
 
         </li>
@@ -3871,7 +4196,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/%E9%80%9A%E8%BF%87%E5%AD%90%E7%BD%91%E6%8E%A9%E7%A0%81%E8%AE%A1%E7%AE%97ip%E5%9C%B0%E5%9D%80%E8%8C%83%E5%9B%B4/" class="">通过子网掩码计算IP地址范围</a>
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/%E9%80%9A%E8%BF%87%E5%AD%90%E7%BD%91%E6%8E%A9%E7%A0%81%E8%AE%A1%E7%AE%97ip%E5%9C%B0%E5%9D%80%E8%8C%83%E5%9B%B4/" class="">
+      通过子网掩码计算IP地址范围</a>
   
 
         </li>
@@ -3884,7 +4210,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/%E8%99%9A%E6%8B%9F%E7%BB%84%E7%BD%91/" class="">虚拟组网</a>
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/%E8%99%9A%E6%8B%9F%E7%BB%84%E7%BD%91/" class="">
+      虚拟组网</a>
   
 
         </li>
@@ -3902,7 +4229,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E6%90%AD%E5%BB%BA%E8%87%AA%E5%B7%B1%E6%B5%81%E5%AA%92%E4%BD%93%E5%BA%93/" class="">搭建自己流媒体库</a>
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E6%90%AD%E5%BB%BA%E8%87%AA%E5%B7%B1%E6%B5%81%E5%AA%92%E4%BD%93%E5%BA%93/" class="">
+      搭建自己流媒体库</a>
   
 
         </li>
@@ -3920,9 +4248,11 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <input type="checkbox" id="section-478fdbd2c8c17df0d1fd295cdc3b3dc3" class="toggle"  />
-    <label for="section-478fdbd2c8c17df0d1fd295cdc3b3dc3" class="flex justify-between">
-      <a role="button" class="">工具与效率</a>
+    <input type="checkbox" id="section-89c7613e98c313ed433b8e5ca5ebf266" class="toggle"  />
+    <label for="section-89c7613e98c313ed433b8e5ca5ebf266" class="flex">
+      <a role="button" class="">
+        工具与效率</a>
+      <img src="/icons/chevron-right.svg" class="book-icon" alt="Expand" />
     </label>
   
 
@@ -3936,7 +4266,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>开发工具</span>
+    <a>
+      开发工具</a>
   
 
           
@@ -3949,7 +4280,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/crontab%E4%BD%BF%E7%94%A8/" class="">crontab使用</a>
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/crontab%E4%BD%BF%E7%94%A8/" class="">
+      crontab使用</a>
   
 
         </li>
@@ -3962,7 +4294,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/goland%E8%BF%9C%E7%A8%8B%E8%B0%83%E8%AF%95linux%E4%BB%A3%E7%A0%81/" class="">Goland远程调试Linux代码</a>
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/goland%E8%BF%9C%E7%A8%8B%E8%B0%83%E8%AF%95linux%E4%BB%A3%E7%A0%81/" class="">
+      Goland远程调试Linux代码</a>
   
 
         </li>
@@ -3975,7 +4308,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/schtasks%E4%BD%BF%E7%94%A8/" class="">schtask使用</a>
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/schtasks%E4%BD%BF%E7%94%A8/" class="">
+      schtask使用</a>
   
 
         </li>
@@ -3988,7 +4322,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/vim%E7%BC%96%E7%A8%8B%E5%B8%B8%E7%94%A8%E5%BF%AB%E6%8D%B7%E9%94%AE/" class="">Vim编程常用快捷键</a>
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/vim%E7%BC%96%E7%A8%8B%E5%B8%B8%E7%94%A8%E5%BF%AB%E6%8D%B7%E9%94%AE/" class="">
+      Vim编程常用快捷键</a>
   
 
         </li>
@@ -4001,7 +4336,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/%E5%90%8C%E6%97%B6%E4%BD%BF%E7%94%A8github%E5%92%8Cgitlab/" class="">同时使用github和gitlab</a>
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/%E5%90%8C%E6%97%B6%E4%BD%BF%E7%94%A8github%E5%92%8Cgitlab/" class="">
+      同时使用github和gitlab</a>
   
 
         </li>
@@ -4014,7 +4350,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/git%E5%9F%BA%E7%A1%80/" class="">Git基础</a>
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/git%E5%9F%BA%E7%A1%80/" class="">
+      Git基础</a>
   
 
         </li>
@@ -4032,7 +4369,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>博客搭建</span>
+    <a>
+      博客搭建</a>
   
 
           
@@ -4045,7 +4383,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%8D%9A%E5%AE%A2%E6%90%AD%E5%BB%BA/2022-08-27-%E4%B8%AA%E4%BA%BA%E5%8D%9A%E5%AE%A2%E6%90%AD%E5%BB%BAhugo/" class="">个人博客搭建Hugo</a>
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%8D%9A%E5%AE%A2%E6%90%AD%E5%BB%BA/2022-08-27-%E4%B8%AA%E4%BA%BA%E5%8D%9A%E5%AE%A2%E6%90%AD%E5%BB%BAhugo/" class="">
+      个人博客搭建Hugo</a>
   
 
         </li>
@@ -4058,7 +4397,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%8D%9A%E5%AE%A2%E6%90%AD%E5%BB%BA/%E4%B8%AA%E4%BA%BA%E5%8D%9A%E5%AE%A2%E6%90%AD%E5%BB%BAhexo/" class="">个人博客搭建Hexo</a>
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%8D%9A%E5%AE%A2%E6%90%AD%E5%BB%BA/%E4%B8%AA%E4%BA%BA%E5%8D%9A%E5%AE%A2%E6%90%AD%E5%BB%BAhexo/" class="">
+      个人博客搭建Hexo</a>
   
 
         </li>
@@ -4076,7 +4416,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <span>工程规范</span>
+    <a>
+      工程规范</a>
   
 
           
@@ -4089,7 +4430,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%B7%A5%E7%A8%8B%E8%A7%84%E8%8C%83/%E4%BB%A3%E7%A0%81%E6%95%B4%E6%B4%81%E4%B9%8B%E9%81%93/" class="">代码整洁之道</a>
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%B7%A5%E7%A8%8B%E8%A7%84%E8%8C%83/%E4%BB%A3%E7%A0%81%E6%95%B4%E6%B4%81%E4%B9%8B%E9%81%93/" class="">
+      代码整洁之道</a>
   
 
         </li>
@@ -4102,7 +4444,8 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%B7%A5%E7%A8%8B%E8%A7%84%E8%8C%83/%E4%BB%A3%E7%A0%81%E6%B3%A8%E9%87%8A/" class="">代码注释</a>
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%B7%A5%E7%A8%8B%E8%A7%84%E8%8C%83/%E4%BB%A3%E7%A0%81%E6%B3%A8%E9%87%8A/" class="">
+      代码注释</a>
   
 
         </li>
@@ -4125,7 +4468,27 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <a href="/docs/%E5%BC%80%E6%BA%90%E9%A1%B9%E7%9B%AE%E6%94%B6%E8%97%8F/" class="">开源项目收藏</a>
+    <a href="/docs/%E5%BC%80%E6%BA%90%E9%A1%B9%E7%9B%AE%E6%94%B6%E8%97%8F/" class="">
+      开源项目收藏</a>
+  
+
+          
+  <ul>
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/about/" class="">
+      关于</a>
   
 
           
@@ -4147,7 +4510,7 @@ https://github.com/alex-shpak/hugo-book
 
 
 
-
+<ul><li><a href="https://github.com/chain-code" target="_blank" rel="noopener">Github</a></li></ul>
 
 
 
@@ -4160,30 +4523,31 @@ https://github.com/alex-shpak/hugo-book
   <script>(function(){var e=document.querySelector("aside .book-menu-content");addEventListener("beforeunload",function(){localStorage.setItem("menu.scrollTop",e.scrollTop)}),e.scrollTop=localStorage.getItem("menu.scrollTop")})()</script>
 
 
+
+  </div>
+</aside>
  
-      </div>
-    </aside>
 
     <div class="book-page">
-      <header class="book-header">
+      <header class="book-header hidden">
         
   <div class="flex align-center justify-between">
   <label for="menu-control">
-    <img src="/svg/menu.svg" class="book-icon" alt="Menu" />
+    <img src="/icons/menu.svg" class="book-icon" alt="Menu" />
   </label>
 
-  <strong>IPFS基本原理（一）</strong>
+  <h3>IPFS基本原理（一）</h3>
 
   <label for="toc-control">
     
-    <img src="/svg/toc.svg" class="book-icon" alt="Table of Contents" />
+    <img src="/icons/toc.svg" class="book-icon" alt="Table of Contents" />
     
   </label>
 </div>
 
 
   
-  <aside class="hidden clearfix">
+  <aside class="hidden">
     
   
 <nav id="TableOfContents">
@@ -4216,31 +4580,19 @@ https://github.com/alex-shpak/hugo-book
 
       
       
-  <article class="markdown"><h2 id="ipfs基础">
-  IPFS基础
-  <a class="anchor" href="#ipfs%e5%9f%ba%e7%a1%80">#</a>
-</h2>
-<h3 id="11--ipfs-概述">
-  1.1  IPFS 概述
-  <a class="anchor" href="#11--ipfs-%e6%a6%82%e8%bf%b0">#</a>
-</h3>
+  <article class="markdown book-article"><h2 id="ipfs基础">IPFS基础<a class="anchor" href="#ipfs%e5%9f%ba%e7%a1%80">#</a></h2>
+<h3 id="11--ipfs-概述">1.1  IPFS 概述<a class="anchor" href="#11--ipfs-%e6%a6%82%e8%bf%b0">#</a></h3>
 <p>IPFS（InterPlanetary File System)是一个基于内容寻址的、分布式的、新型超媒体传输协议。IPFS支持创建完全分布式的应用。它旨在使网络更快、更安全、更开放。IPFS是一个分布式文件系统，它的目标是将所有计算设备连接到同一个文件系统，从而成为一个全球统一的存储系统。</p>
 <p>IPFS项目通过整合已有的技术（BitTorrent、DHT、Git和SFS），创建一种点对点超媒体协议，试图打造一个更加快速、安全、开放的下一代互联网，实现互联网中永久可用、数据可以永久保存的全球文件存储系统。同时，该协议有内容寻址、版本化特性，尝试补充甚至最终取代超文本传输协议（HTTP协议）。IPFS是一个协议，也是一个P2P网络，它类似于现在的BT网络，只是拥有更强大的功能，使得IPFS拥有可以取代HTTP的潜力。</p>
 <p>它提供了更加便宜、安全、可快速集成的存储解决方案。</p>
-<h4 id="111-http四大问题">
-  1.1.1 HTTP四大问题
-  <a class="anchor" href="#111-http%e5%9b%9b%e5%a4%a7%e9%97%ae%e9%a2%98">#</a>
-</h4>
+<h4 id="111-http四大问题">1.1.1 HTTP四大问题<a class="anchor" href="#111-http%e5%9b%9b%e5%a4%a7%e9%97%ae%e9%a2%98">#</a></h4>
 <ul>
 <li>极易受到攻击，防范攻击成本搞。</li>
 <li>数据存储成本高。</li>
 <li>数据中心化带来泄露风险。</li>
 <li>大规模数据存储、传输和维护难。</li>
 </ul>
-<h4 id="112-ipfs优势">
-  1.1.2 IPFS优势
-  <a class="anchor" href="#112-ipfs%e4%bc%98%e5%8a%bf">#</a>
-</h4>
+<h4 id="112-ipfs优势">1.1.2 IPFS优势<a class="anchor" href="#112-ipfs%e4%bc%98%e5%8a%bf">#</a></h4>
 <ul>
 <li>
 <p>下载速度快</p>
@@ -4259,125 +4611,58 @@ https://github.com/alex-shpak/hugo-book
 <p>IPFS提供了一种使互联网数据可以被可持续保存的存储方式，并且提供数据历史版本（Git)的回溯功能。</p>
 </li>
 </ul>
-<h3 id="12-ipfs借鉴的技术">
-  1.2 IPFS借鉴的技术
-  <a class="anchor" href="#12-ipfs%e5%80%9f%e9%89%b4%e7%9a%84%e6%8a%80%e6%9c%af">#</a>
-</h3>
-<h4 id="121-哈希表dht">
-  1.2.1 哈希表DHT
-  <a class="anchor" href="#121-%e5%93%88%e5%b8%8c%e8%a1%a8dht">#</a>
-</h4>
+<h3 id="12-ipfs借鉴的技术">1.2 IPFS借鉴的技术<a class="anchor" href="#12-ipfs%e5%80%9f%e9%89%b4%e7%9a%84%e6%8a%80%e6%9c%af">#</a></h3>
+<h4 id="121-哈希表dht">1.2.1 哈希表DHT<a class="anchor" href="#121-%e5%93%88%e5%b8%8c%e8%a1%a8dht">#</a></h4>
 <p>全称为分布式哈希表（Distributed Hash Table)，是一种分布式存储方法。DHT的原理是：在不需要服务器的情况下，每一个客户端存储一小部分数据，并负责一定区域的检索，进而实现整个DHT网络的寻址和检索。</p>
-<h4 id="122-kademlia">
-  1.2.2 Kademlia
-  <a class="anchor" href="#122-kademlia">#</a>
-</h4>
+<h4 id="122-kademlia">1.2.2 Kademlia<a class="anchor" href="#122-kademlia">#</a></h4>
 <p>在Kademlia网络中，所有信息均以哈希表条目的形式加以存储，这些信息被分散的存储在各个节点上，从而形成一张巨大的分布式哈希表。</p>
-<h4 id="123-git">
-  1.2.3 Git
-  <a class="anchor" href="#123-git">#</a>
-</h4>
+<h4 id="123-git">1.2.3 Git<a class="anchor" href="#123-git">#</a></h4>
 <p>Git存储时会把文件拆成若干部分，并计算各个部分的哈希值，利用这些构建起于文件对应的有向无环图（DAG），DAG的根节点也就是该文件的哈希值。</p>
 <p>如果需要修改文件，那么只需要修改少数图中节点即可；需要分享文件，等价于分享这个图；需要传输全部的文件，按照图中的哈希值下载合并即可。</p>
-<h4 id="124-默克尔树">
-  1.2.4 默克尔树
-  <a class="anchor" href="#124-%e9%bb%98%e5%85%8b%e5%b0%94%e6%a0%91">#</a>
-</h4>
+<h4 id="124-默克尔树">1.2.4 默克尔树<a class="anchor" href="#124-%e9%bb%98%e5%85%8b%e5%b0%94%e6%a0%91">#</a></h4>
 <p>在IPFS项目里，也借鉴了默克尔树的思想。数据分块存放在有向无环图中，如果数据被修改了，只需要修改对应默克尔有向无环图中的节点数据，而不需要向网络重新更新整个文件。</p>
-<h4 id="125-ipfs-补充区块链两大缺陷">
-  1.2.5 IPFS 补充区块链两大缺陷
-  <a class="anchor" href="#125-ipfs-%e8%a1%a5%e5%85%85%e5%8c%ba%e5%9d%97%e9%93%be%e4%b8%a4%e5%a4%a7%e7%bc%ba%e9%99%b7">#</a>
-</h4>
+<h4 id="125-ipfs-补充区块链两大缺陷">1.2.5 IPFS 补充区块链两大缺陷<a class="anchor" href="#125-ipfs-%e8%a1%a5%e5%85%85%e5%8c%ba%e5%9d%97%e9%93%be%e4%b8%a4%e5%a4%a7%e7%bc%ba%e9%99%b7">#</a></h4>
 <ul>
 <li>区块链存储效率低，成本高。</li>
 <li>跨链需要各个链之间协同配合，难以协调。</li>
 </ul>
-<h3 id="13-ipfs的优势与价值">
-  1.3 IPFS的优势与价值
-  <a class="anchor" href="#13-ipfs%e7%9a%84%e4%bc%98%e5%8a%bf%e4%b8%8e%e4%bb%b7%e5%80%bc">#</a>
-</h3>
-<h4 id="131-技术优势">
-  1.3.1 技术优势
-  <a class="anchor" href="#131-%e6%8a%80%e6%9c%af%e4%bc%98%e5%8a%bf">#</a>
-</h4>
+<h3 id="13-ipfs的优势与价值">1.3 IPFS的优势与价值<a class="anchor" href="#13-ipfs%e7%9a%84%e4%bc%98%e5%8a%bf%e4%b8%8e%e4%bb%b7%e5%80%bc">#</a></h3>
+<h4 id="131-技术优势">1.3.1 技术优势<a class="anchor" href="#131-%e6%8a%80%e6%9c%af%e4%bc%98%e5%8a%bf">#</a></h4>
 <p>IPFS技术可以分为多层子协议栈，从上至下为身份层、网络层、路由层、交换层、对象层、文件层、命名层，每个协议栈各司其职，又互相协同。</p>
-<h5 id="身份层和路由层">
-  身份层和路由层
-  <a class="anchor" href="#%e8%ba%ab%e4%bb%bd%e5%b1%82%e5%92%8c%e8%b7%af%e7%94%b1%e5%b1%82">#</a>
-</h5>
+<h5 id="身份层和路由层">身份层和路由层<a class="anchor" href="#%e8%ba%ab%e4%bb%bd%e5%b1%82%e5%92%8c%e8%b7%af%e7%94%b1%e5%b1%82">#</a></h5>
 <p>对等节点身份信息的生成以及路由规则是通过Kademlia协议生成制定的，该协议实质上是构建了一个分布式哈希表，简称DHT。每个加入这个DHT网络的节点都要生成自己的身份信息，然后才能通过这个身份信息去负责存储这个网络里的资源信息和其他成员的联系信息。</p>
 <p><img src="https://blockchaincode.oss-cn-hangzhou.aliyuncs.com/Hexo_img/202208032226760.pdf" alt="" /></p>
-<h5 id="网络层">
-  网络层
-  <a class="anchor" href="#%e7%bd%91%e7%bb%9c%e5%b1%82">#</a>
-</h5>
+<h5 id="网络层">网络层<a class="anchor" href="#%e7%bd%91%e7%bb%9c%e5%b1%82">#</a></h5>
 <p>比较核心，所使用的Libp2p可以支持主流传输层协议。NAT技术能让哪网中的设备共用同一个外网IP。</p>
-<h5 id="交换层">
-  交换层
-  <a class="anchor" href="#%e4%ba%a4%e6%8d%a2%e5%b1%82">#</a>
-</h5>
+<h5 id="交换层">交换层<a class="anchor" href="#%e4%ba%a4%e6%8d%a2%e5%b1%82">#</a></h5>
 <p>IPFS吸取了BitTorrent的技术，自研了BitSwap模块。使用BitSwap进行数据的分发和交换，用户上传分享数据会增加信用分，分享得越多信用分越高；用户下载数据会降低信用分，当信用分低于一定值时，将会被其他节点忽略。</p>
-<h5 id="对象层和文件层">
-  对象层和文件层
-  <a class="anchor" href="#%e5%af%b9%e8%b1%a1%e5%b1%82%e5%92%8c%e6%96%87%e4%bb%b6%e5%b1%82">#</a>
-</h5>
+<h5 id="对象层和文件层">对象层和文件层<a class="anchor" href="#%e5%af%b9%e8%b1%a1%e5%b1%82%e5%92%8c%e6%96%87%e4%bb%b6%e5%b1%82">#</a></h5>
 <p>他们管理了IPFS上80%的数据结构，大部分数据对象都是以Merkle-DAG的结构存在，这为内容寻址和去重提供了便利。文件层有blob、tree、list、commit等多种结构体，并采用与Git类似的方式来支持版本控制。</p>
-<h5 id="命名层">
-  命名层
-  <a class="anchor" href="#%e5%91%bd%e5%90%8d%e5%b1%82">#</a>
-</h5>
+<h5 id="命名层">命名层<a class="anchor" href="#%e5%91%bd%e5%90%8d%e5%b1%82">#</a></h5>
 <p>具有自我验证的特性（当其他用户获取该对象时，将交换节点公钥进行验签，即验证公钥信息是否与NodeID匹配，从而来验证用户发布对象的真实性），并且加入IPNS这个巧妙的设计使得哈希过后的内容路径名称可定义，增强阅读性。</p>
-<h4 id="132-ipfs-基础模块">
-  1.3.2 IPFS 基础模块
-  <a class="anchor" href="#132-ipfs-%e5%9f%ba%e7%a1%80%e6%a8%a1%e5%9d%97">#</a>
-</h4>
+<h4 id="132-ipfs-基础模块">1.3.2 IPFS 基础模块<a class="anchor" href="#132-ipfs-%e5%9f%ba%e7%a1%80%e6%a8%a1%e5%9d%97">#</a></h4>
 <p>IPFS将这几个模块集成为一种系统级的文件服务，以命令行（CLI）和Web服务的形式供大家使用。</p>
-<h5 id="multiformats">
-  Multiformats
-  <a class="anchor" href="#multiformats">#</a>
-</h5>
+<h5 id="multiformats">Multiformats<a class="anchor" href="#multiformats">#</a></h5>
 <p>Multiformats是一系列散列函数和自描述方式（从值上就可以知道值是如何生成的）的集合，目前拥有多种主流的散列处理方式，用以加密和描述NodeID以及内容ID的生成。基于Multiformats用户可以很便捷的添加新的哈希算法，或者在不同的哈希算法之间迁移。</p>
-<h5 id="libp2p">
-  LibP2P
-  <a class="anchor" href="#libp2p">#</a>
-</h5>
+<h5 id="libp2p">LibP2P<a class="anchor" href="#libp2p">#</a></h5>
 <p>LibP2P是IPFS模块体系内核心中的核心，用以适配各式各样的传输协议以及连接众多复杂的网络设备，它可以帮助开发者迅速建立一个高效可用的P2P网络层，非常利于区块链网络层的搭建。</p>
-<h5 id="ipld">
-  IPLD
-  <a class="anchor" href="#ipld">#</a>
-</h5>
+<h5 id="ipld">IPLD<a class="anchor" href="#ipld">#</a></h5>
 <p>IPLD是一个转换中间件，将现有的异构数据结构统一成一种格式，方便不同系统之间的数据交换和互操作。IPLD中间件可以把不同的区块结构统一成一个标准进行传输，为开发者提供了简单、易用、健壮的基础组件。</p>
-<h2 id="ipfs底层技术">
-  IPFS底层技术
-  <a class="anchor" href="#ipfs%e5%ba%95%e5%b1%82%e6%8a%80%e6%9c%af">#</a>
-</h2>
-<h3 id="21-分布式哈希表dht">
-  2.1 分布式哈希表DHT
-  <a class="anchor" href="#21-%e5%88%86%e5%b8%83%e5%bc%8f%e5%93%88%e5%b8%8c%e8%a1%a8dht">#</a>
-</h3>
+<h2 id="ipfs底层技术">IPFS底层技术<a class="anchor" href="#ipfs%e5%ba%95%e5%b1%82%e6%8a%80%e6%9c%af">#</a></h2>
+<h3 id="21-分布式哈希表dht">2.1 分布式哈希表DHT<a class="anchor" href="#21-%e5%88%86%e5%b8%83%e5%bc%8f%e5%93%88%e5%b8%8c%e8%a1%a8dht">#</a></h3>
 <p>DHT主要思想是：全网维护一个巨大的文件索引哈希表，这个表的条目形如&lt;key,value&gt;。这里key通常是文件的某个存储文件的IP地址。查询时，仅需要提供key，就能从表中查询到存储节点的地址并返回给查询节点。当然，这个哈希表会被分割成小块，按照一定的算法和规则分布到全网各个节点上。每个节点仅需要维护一小块哈希表。这样，节点查询文件时，只要把查询报文路由到相应的节点即可。</p>
-<h4 id="211-kademlia-dht">
-  2.1.1 Kademlia DHT
-  <a class="anchor" href="#211-kademlia-dht">#</a>
-</h4>
+<h4 id="211-kademlia-dht">2.1.1 Kademlia DHT<a class="anchor" href="#211-kademlia-dht">#</a></h4>
 <p>Kademlia DHT是分布式哈希表的一种实现</p>
-<h5 id="特性">
-  特性：
-  <a class="anchor" href="#%e7%89%b9%e6%80%a7">#</a>
-</h5>
+<h5 id="特性">特性：<a class="anchor" href="#%e7%89%b9%e6%80%a7">#</a></h5>
 <ul>
 <li>节点ID与关键字是同样的值域，都是使用SHA-1算法生成的160位摘要，这样大大简化了查询时的信息量，便于查询。</li>
 <li>可以使用XOR，计算任意两个节点的距离或节点和关键字的距离。</li>
 <li>查找一条请求路径的时候，每个节点的信息是完备的，只需要进行Log(n)量级次跳转。</li>
 <li>可根据查询速度和存储量的需求调整每个节点需要维护的DHT大小。</li>
 </ul>
-<blockquote>
+<blockquote class='book-hint '>
 <p>KAD网络对DHT有很大改进，一个新来的网络节点在初次连接网络时会被分配一个ID；每个节点自身维护一个路由表和一个DHT，这个路由表保存网络中一部分节点的连接信息，DHT用于存放文件信息；每个节点优先保存距离自己更近的节点信息，但一定确保距离在[2^n,2(n+1)-1]的全节点至少保存K个（k是常数），我们称作K-Bucket；每个网络节点需要优先存储与自己的ID距离较小的文件；每次检索时，计算查询文件的哈希值与自己的ID的距离，然后找到与这个距离对应的K-Bucket,向K-Bucket中的节点查询，接受查询的节点也做同样的检查，如果发现自己存有这个数据，便将其返回给查询的节点。</p>
-</blockquote>
-<h5 id="kademlia-二叉状态树">
-  Kademlia 二叉状态树
-  <a class="anchor" href="#kademlia-%e4%ba%8c%e5%8f%89%e7%8a%b6%e6%80%81%e6%a0%91">#</a>
-</h5>
+</blockquote><h5 id="kademlia-二叉状态树">Kademlia 二叉状态树<a class="anchor" href="#kademlia-%e4%ba%8c%e5%8f%89%e7%8a%b6%e6%80%81%e6%a0%91">#</a></h5>
 <p>kademlia网络的节点ID是由二叉树维护的，最终生成的二叉树的特点如下：</p>
 <ul>
 <li>每个网络节点从根节点出发，沿着它的最短唯一前缀到达。</li>
@@ -4386,13 +4671,9 @@ https://github.com/alex-shpak/hugo-book
 <p><img src="https://blockchaincode.oss-cn-hangzhou.aliyuncs.com/Hexo_img/202208032227627.pdf" alt="" /></p>
 <p>在kademlia中，每个DHT条目包含&lt;key,value&gt;对。key是文件的哈希值，value是节点ID。key和value有相同的值域，都是160位。每一个新加入网络的计算机都会被随机分配一个节点ID值。数据存放在key值与ID值最接近key值的节点上。XOR运算可以解决这个问题。&lt;key,value&gt;在160位Hash上，判断两个节点x,y的距离远近的方法是进行二进制运算异或。两个二进制位结果相同，它们的异或值是0，如不同，值为1.</p>
 <p>如果给定了x ,任意一个a(a&gt;=0)会唯一确定另一个节点y，满足d(x,y)=a。假设这里的x是我们需要查询的文件key，我们只需要不断更新y,使得y沿着d(x,y)下降的方向找下去，那么一定能收敛到距离x最近的点。</p>
-<blockquote>
+<blockquote class='book-hint '>
 <p>文件就是放在网络编号与文件哈希的XOR最近的几个节点上。只要沿着XOR距离降低的方向查找，从任意一个网络节点开始查询，我们总能找到这个存放文件的地址。而且每次更新总能筛选掉一半的节点，那么最多只需logN步即可到达。</p>
-</blockquote>
-<h5 id="节点路由表k-bucket">
-  节点路由表K-Bucket
-  <a class="anchor" href="#%e8%8a%82%e7%82%b9%e8%b7%af%e7%94%b1%e8%a1%a8k-bucket">#</a>
-</h5>
+</blockquote><h5 id="节点路由表k-bucket">节点路由表K-Bucket<a class="anchor" href="#%e8%8a%82%e7%82%b9%e8%b7%af%e7%94%b1%e8%a1%a8k-bucket">#</a></h5>
 <p>节点路由表用于保存每个节点与自己一定距离范围内其他节点的连接信息。每一条路由信息由如下3部分组成：IP Address、UDP Port、Node ID。</p>
 </article>
  
@@ -4402,36 +4683,62 @@ https://github.com/alex-shpak/hugo-book
         
   <div class="flex flex-wrap justify-between">
 
-
-
-
+<div>
 
 </div>
 
+<div>
 
+</div>
 
-  <script>(function(){function e(e){const t=window.getSelection(),n=document.createRange();n.selectNodeContents(e),t.removeAllRanges(),t.addRange(n)}document.querySelectorAll("pre code").forEach(t=>{t.addEventListener("click",function(){if(window.getSelection().toString())return;e(t.parentElement),navigator.clipboard&&navigator.clipboard.writeText(t.parentElement.textContent)})})})()</script>
+</div>
 
+<div class="flex flex-wrap justify-between">
+    <span>
+    
+      <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/ipfs/2021-07-12-ipfs-webui%E5%8F%AF%E8%A7%86%E5%8C%96%E5%B7%A5%E5%85%B7%E6%90%AD%E5%BB%BA/" class="flex align-center">
+        <img src="/icons/backward.svg" class="book-icon" alt="Backward" />
+        <span>ipfs-webui可视化工具搭建</span>
+      </a>
+    
+    </span>
+    <span>
+    
+      <a href="/docs/%E5%8C%BA%E5%9D%97%E9%93%BE/ipfs/2021-06-02-ipfs%E7%A7%81%E6%9C%89%E7%BD%91%E7%BB%9C%E6%90%AD%E5%BB%BA/" class="flex align-center">
+        <span>IPFS私有网络搭建</span>
+        <img src="/icons/forward.svg" class="book-icon" alt="Forward" />
+      </a>
+    
+    </span>
+  </div>
 
  
         
-      </footer>
-
-      
   
   <div class="book-comments">
 
 </div>
   
  
+        
+        
+  
+ 
+        
+  
+    <script>(function(){document.querySelectorAll("pre:has(code)").forEach(e=>{e.addEventListener("click",e.focus),e.addEventListener("copy",function(t){if(t.preventDefault(),navigator.clipboard){const t=window.getSelection().toString()||e.textContent;navigator.clipboard.writeText(t)}})})})()</script>
+  
+
+      </footer>
 
       <label for="menu-control" class="hidden book-menu-overlay"></label>
     </div>
 
     
-    <aside class="book-toc">
-      <div class="book-toc-content">
-        
+  
+  <aside class="book-toc">
+    <div class="book-toc-content">
+      
   
 <nav id="TableOfContents">
   <ul>
@@ -4455,15 +4762,24 @@ https://github.com/alex-shpak/hugo-book
 </nav>
 
 
+
+    </div>
+  </aside>
+  
  
-      </div>
-    </aside>
-    
   </main>
 
   
 </body>
 </html>
+
+
+
+
+
+
+
+
 
 
 

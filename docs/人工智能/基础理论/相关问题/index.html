@@ -8,31 +8,28 @@ https://github.com/alex-shpak/hugo-book
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="容器视图(系统分层)# %%{init: {&#34;flowchart&#34;: {&#34;nodeSpacing&#34;: 28, &#34;rankSpacing&#34;: 60, &#34;curve&#34;: &#34;basis&#34;}} }%% flowchart TD subgraph CLIENT[&#34;1. 客户端层&#34;] direction TB FE_WEB[&#34;Web 前端 单一应用&lt;br/&gt;含取证 &#43; 数据分析两模块&#34;] FE_API[&#34;第三方 API Client&lt;br/&gt;实验室对接&#34;] end subgraph EDGE[&#34;2. 接入层&#34;] direction TB GATEWAY[&#34;gateway-bff&lt;br/&gt;Traefik &#43; WebSocket Hub &#43; 聚合查询&lt;br/&gt;TLS / JWT / 限流 / 路由&lt;br/&gt;内置许可校验（进程内读 dongle）&#34;] end subgraph PLATFORM[&#34;3. 平台基础服务层（user-profile / watchdog &#43; Consul 第三方）&#34;] direction TB CONSUL[&#34;Consul 第三方&lt;br/&gt;服务发现 &#43; KV 配置 &#43; 健康检查&#34;] USER_PROFILE[&#34;user-profile-service&lt;br/&gt;JWT 签发 &#43; JWKS &#43; 用户资料 &#43; 案件 ACL&#34;] WATCHDOG[&#34;watchdog-service&lt;br/&gt;核心服务在线巡查&lt;br/&gt;健康检查 &#43; 异常告警&#34;] end subgraph CORE[&#34;4. 核心域 3 个&#34;] direction TB CASE[&#34;case-service&lt;br/&gt;案件 &#43; 检材 &#43; 数据源元数据&#34;] TASK[&#34;task-service&lt;br/&gt;任务调度 &#43; 插件注册 &#43; 报表生成调度&#34;] EXT[&#34;evidence-extract-service&lt;br/&gt;取证原始数据 SoR&lt;br/&gt;静态 type ~50 &#43; 动态 type 注册&#34;] end subgraph BIZ[&#34;5. 业务派生域 5 个&#34;] direction TB REC[&#34;records-service&lt;br/&gt;资金 &#43; 话单 OLAP 派生&#34;] GR[&#34;graph-service&lt;br/&gt;实体图谱 派生&#34;] TRJ[&#34;trajectory-service&lt;br/&gt;轨迹 &#43; 行程 派生&#34;] CONT[&#34;content-service&lt;br/&gt;全文检索 派生&#34;] REPORT[&#34;report-service&lt;br/&gt;报告导出 跨业务聚合 PDF/Excel/BCP&#34;] end subgraph COMPUTE[&#34;6. AI 与计算层 4 个&#34;] direction TB AI[&#34;ai-service&lt;br/&gt;LLM / 嵌入 / RAG / OCR&#34;] CHAT[&#34;chat-service&lt;br/&gt;多轮对话 &#43; Assistants API&lt;br/&gt;持久化会话&#34;] MCP[&#34;mcp-service&lt;br/&gt;MCP 协议代理&lt;br/&gt;暴露平台工具给 LLM 客户端&#34;] CE[&#34;compute-engine&lt;br/&gt;Python Pandas case-scoped&#34;] end subgraph BUS[&#34;7. 消息总线&#34;] direction TB NATSJS[&#34;NATS JetStream&lt;br/&gt;领域事件 &#43; 进度推送&#34;] end subgraph STORE[&#34;8. 共享有状态服务&#34;] direction TB PG[(&#34;PostgreSQL&lt;br/&gt;OLTP&#34;)] ES[(&#34;ElasticSearch&lt;br/&gt;全文检索&#34;)] SR[(&#34;StarRocks&lt;br/&gt;OLAP&#34;)] NEO[(&#34;Neo4j&lt;br/&gt;图&#34;)] QD[(&#34;Qdrant&lt;br/&gt;向量&#34;)] MINIO[(&#34;MinIO&lt;br/&gt;对象存储 含 report-output&#34;)] end FE_WEB --&gt; GATEWAY FE_API --&gt; GATEWAY GATEWAY --&gt; USER_PROFILE GATEWAY --&gt; CASE GATEWAY --&gt; TASK GATEWAY --&gt; EXT GATEWAY --&gt; REC GATEWAY --&gt; GR GATEWAY --&gt; TRJ GATEWAY --&gt; CONT GATEWAY --&gt; REPORT GATEWAY --&gt; AI GATEWAY --&gt; CHAT TASK --&gt;|ExecuteReportTask 报表类任务委派| REPORT REPORT --&gt;|gRPC 拉数据| REC REPORT --&gt;|gRPC 拉数据| GR REPORT --&gt;|gRPC 拉数据| TRJ REPORT --&gt;|gRPC 拉数据| CONT REPORT -.UpdateTaskProgress 回调.-&gt; TASK CHAT --&gt;|调 LLM| AI CHAT --&gt;|工具调用| MCP MCP --&gt;|gRPC 调业务工具| BIZ MCP --&gt;|gRPC 调业务工具| EXT TASK --&gt;|插件结果 SoR 写入| EXT EXT --&gt;|extract.TYPE.created 事件| NATSJS NATSJS --&gt;|订阅派生加工| BIZ BIZ --&gt;|gRPC| COMPUTE TASK --&gt; CE CORE &lt;--&gt;|事件| NATSJS BIZ &lt;--&gt;|事件| NATSJS COMPUTE --&gt;|进度| NATSJS NATSJS --&gt; GATEWAY USER_PROFILE --&gt; PG WATCHDOG -.心跳检查.-&gt; CORE WATCHDOG -.告警事件.-&gt; NATSJS CONSUL -.KV 存储 内置 raft.- CONSUL CASE --&gt; PG TASK --&gt; PG EXT --&gt;|case 分库 SoR| PG BIZ --&gt; PG GR --&gt;|持有 schema| NEO AI --&gt;|持有 collection| QD CONT --&gt;|派生索引| ES REC --&gt;|派生 OLAP| SR BIZ --&gt; MINIO CASE --&gt; MINIO TASK --&gt; MINIO classDef edge fill:#ffd9b3,stroke:#cc6600; classDef infra fill:#e1d5e7,stroke:#9673a6; classDef core fill:#cce5ff,stroke:#0066cc; classDef biz fill:#d5e8d4,stroke:#82b366; classDef compute fill:#fff2cc,stroke:#d6b656; classDef bus fill:#f8cecc,stroke:#b85450; classDef store fill:#f0f0f0,stroke:#666; class GATEWAY edge; class CONSUL,USER_PROFILE,WATCHDOG infra; class CASE,TASK,EXT core; class REC,GR,TRJ,CONT,REPORT biz; class AI,CHAT,MCP,CE compute; class NATSJS bus; class PG,ES,SR,NEO,QD,MINIO store;关键时序图# %%{init: {&#39;theme&#39;:&#39;base&#39;,&#39;themeVariables&#39;:{&#39;fontFamily&#39;:&#39;Segoe UI, Microsoft YaHei, sans-serif&#39;,&#39;fontSize&#39;:&#39;13px&#39;}}}%% sequenceDiagram autonumber actor U as 用户·浏览器 participant GW as 网关 Gateway participant US as user-server U-&gt;&gt;GW: 登录（账号 / 密码） GW-&gt;&gt;US: 转发校验凭据 US--&gt;&gt;GW: JWT（签名）＋ ① 系统级权限 GW--&gt;&gt;U: 返回 JWT 与 ①② note over U: ① 系统级权限 → 渲染可见页面 / 可用功能%%{init: {&#39;theme&#39;:&#39;base&#39;,&#39;themeVariables&#39;:{&#39;fontFamily&#39;:&#39;Segoe UI, Microsoft YaHei, sans-serif&#39;,&#39;fontSize&#39;:&#39;13px&#39;}}}%% sequenceDiagram autonumber actor U as 用户·浏览器 participant GW as 网关 Gateway participant CS as case-server participant DB as PostgreSQL U-&gt;&gt;GW: GET /cases?cursor=..&amp;size=20（带 JWT） GW-&gt;&gt;GW: 验签 JWT，取出 ① 系统级权限 ＋ ② dataScope &#43; home_org_code（信令牌） GW-&gt;&gt;CS: 转发（注入 X-User-Id ＋ dataScope ＋ home_org_code） note over CS: 按机构编码规则（省2市2县2类别2顺序4）解析 home_org_code&lt;br/&gt;取末非零段 → 得本单位前缀（无需回 user-server、无需另存 level）&lt;br/&gt;基线 = 我创建/负责 ∪ case_grant(user_id=我)；按 dataScope 追加机构分支 alt dataScope = 本人 CS-&gt;&gt;DB: 基线 &#43; keyset else dataScope = 本单位 CS-&gt;&gt;DB: 基线 ∪ org_code = :my_code &#43; keyset else dataScope = 本单位及下级 CS-&gt;&gt;DB: 基线 ∪ org_code LIKE :prefix||&#39;%&#39;（左锚定 → btree 区间扫描）&#43; keyset end DB--&gt;&gt;CS: 一页案件（按时间倒序） CS--&gt;&gt;U: 列表 ＋ 下一页游标%%{init: {&#39;theme&#39;:&#39;base&#39;,&#39;themeVariables&#39;:{&#39;fontFamily&#39;:&#39;Segoe UI, Microsoft YaHei, sans-serif&#39;,&#39;fontSize&#39;:&#39;13px&#39;}}}%% sequenceDiagram autonumber actor U as 用户·浏览器 participant GW as 网关 Gateway participant CS as case-server participant DB as PostgreSQL U-&gt;&gt;GW: 打开案件 case_id（带 JWT） GW-&gt;&gt;CS: 取案件（注入 X-User-Id ） note over CS: 用令牌 ②前缀（信前端） &#43; 本地 创建者/负责人 &#43; case_grant(我,本案) 判可见&lt;br/&gt;都不命中 → 403（直接拼 case_id 也越不过） CS-&gt;&gt;DB: 取 case 行 ＋ case_grant(我,本案) DB--&gt;&gt;CS: case ＋ 我对本案的 level CS--&gt;&gt;U: 案件详情 ＋ creator_id ＋ 我对本案的 level（read/write） note over U: 仅 UI：高亮 / 置灰写按钮（真正写在阶段四再判）%%{init: {&#39;theme&#39;:&#39;base&#39;,&#39;themeVariables&#39;:{&#39;fontFamily&#39;:&#39;Segoe UI, Microsoft YaHei, sans-serif&#39;,&#39;fontSize&#39;:&#39;13px&#39;}}}%% sequenceDiagram autonumber actor OP as 操作者·浏览器 participant GW as 网关 Gateway participant IS as identity-service&lt;br/&gt;(User / Scope 模块) participant DB as PostgreSQL note over OP,DB: ===== 第一部分 · 按警号查目标用户 &#43; 创建分享授权（ShareGrant）===== note over OP: 已进入某案件，case_id 已知 OP-&gt;&gt;GW: 输入目标「警号」查询（GET /users?keyword=警号） GW-&gt;&gt;IS: ListUsers(keyword)（注入操作者 X-User-Id） note over IS: keyword 模糊匹配 username / real_name / police_no&lt;br/&gt;（无&#34;精确警号&#34;专用接口） IS-&gt;&gt;DB: 按 keyword 模糊查 user DB--&gt;&gt;IS: 命中用户 IS--&gt;&gt;OP: 用户列表（user_id / 姓名 / 警号 / 任职单位） OP-&gt;&gt;GW: 对本案创建分享授权（POST /share-grants）&lt;br/&gt;{grantee_user_id, resource_type:&#34;case&#34;, resource_id:case_id, access_level:&#34;write&#34;, reason, expires_at} GW-&gt;&gt;IS: CreateShareGrant（注入 X-User-Id → grantor） note over IS: grantor = ctx X-User-Id；biz 仅校验 access_level∈{read,write}&lt;br/&gt;无&#34;操作者 admin / 子树&#34;校验（鉴权止于网关 BearerAuth） IS-&gt;&gt;DB: Upsert share_grant（事务 &#43; 行锁 FOR UPDATE） note over DB: 幂等键 = (grantee_user_id, resource_type, resource_id) 的未过期记录&lt;br/&gt;命中→更新（access_level 取 write 优先，回写新 grantor / reason / expires_at）；否则插入 DB--&gt;&gt;IS: grant_id IS--&gt;&gt;OP: 分享授权成功（grant_id） note over OP,DB: ===== 第二部分 · 调整目标用户授权（identity-service 实际写操作，二选一）===== note over OP,IS: 代码无 home_org_code / 无&#34;改组织机构代码&#34;提权；以下为实际可用的授权调整写操作 alt 提升数据边界 · SetDataScope OP-&gt;&gt;GW: PUT /users/{user_id}/data-scope { scope_type:&#34;dept_and_sub&#34; } GW-&gt;&gt;IS: SetDataScope（注入 X-User-Id） note over IS: biz 仅校验 scope_type∈{self,dept,dept_and_sub}&lt;br/&gt;无操作者角色 / 子树校验 IS-&gt;&gt;DB: 覆盖式更新该用户数据边界 DB--&gt;&gt;IS: ok IS--&gt;&gt;OP: 数据边界已更新（→ dept_and_sub） else 加入单位（任职） · AddUserDept OP-&gt;&gt;GW: POST /users/{user_id}/depts { dept_code:目标单位 } GW-&gt;&gt;IS: AddUserDept（注入 X-User-Id） note over IS: 解析 dept_code → dept_id；biz 不校验操作者权限 IS-&gt;&gt;DB: 新增 user↔dept 任职一行（多对多） DB--&gt;&gt;IS: dept_id IS--&gt;&gt;OP: 已加入单位（dept_id） endER 图（完整字段版）# erDiagram user { int64 id PK varchar username &#34;未删范围内唯一&#34; varchar police_no &#34;警号·未删范围内唯一·必填&#34; varchar password_hash varchar real_name varchar phone varchar email varchar avatar_url varchar status &#34;enabled/disabled&#34; bool force_change_password timestamp last_login_at timestamp created_at timestamp updated_at timestamp deleted_at &#34;软删·NULL=未删&#34; } dept { int64 id PK int64 parent_id &#34;父单位·顶级=0&#34; varchar name varchar code &#34;全库唯一&#34; int sort_order varchar path &#34;物化路径·如/1/5/12/&#34; varchar status &#34;enabled/disabled&#34; timestamp created_at timestamp updated_at } role { int64 id PK varchar name varchar code &#34;全库唯一&#34; smallint type &#34;1=系统/2=业务&#34; varchar description varchar status &#34;enabled/disabled&#34; varchar inherited_scope_type &#34;高权限角色可=all&#34; } permission { int64 id PK varchar service_id &#34;注册服务标识&#34; varchar parent_code &#34;父权限编码·树形&#34; varchar name varchar code &#34;全库唯一·跨服务不重复&#34; int sort_order varchar status &#34;enabled/disabled&#34; bool deprecated varchar version timestamp registered_at } user_dept { int64 id PK int64 user_id FK &#34;唯一(user_id,dept_id)&#34; int64 dept_id FK &#34;唯一(user_id,dept_id)&#34; timestamp created_at } user_role { int64 id PK int64 user_id FK int64 role_id FK } role_permission { int64 id PK int64 role_id FK int64 permission_id FK } user_data_scope { int64 id PK int64 user_id FK &#34;唯一·一人一档&#34; varchar scope_type &#34;self/dept/dept_and_sub&#34; } share_grant { int64 id PK int64 grantor_user_id FK &#34;授权方&#34; int64 grantee_user_id FK &#34;被授权方&#34; varchar resource_type &#34;业务侧不透明&#34; int64 resource_id &#34;业务侧不透明&#34; varchar access_level &#34;read/write&#34; varchar reason &#34;授权原因枚举&#34; timestamp expires_at &#34;NULL=永久&#34; timestamp created_at } user_last_seen { int64 user_id PK &#34;=user.id&#34; timestamp last_seen_at int64 current_dept_id &#34;当前单位·无则0&#34; varchar client_ip } user ||--o{ user_dept : &#34;1:N 任职&#34; dept ||--o{ user_dept : &#34;1:N 容纳&#34; user ||--o{ user_role : &#34;1:N 拥有&#34; role ||--o{ user_role : &#34;1:N 被分配&#34; role ||--o{ role_permission : &#34;1:N 授权&#34; permission ||--o{ role_permission : &#34;1:N 被授权&#34; user ||--o| user_data_scope : &#34;1:1 数据边界&#34; user ||--o| user_last_seen : &#34;1:1 在线统计&#34; user ||--o{ share_grant : &#34;1:N 授出(grantor)&#34; user ||--o{ share_grant : &#34;1:N 收到(grantee)&#34; dept ||--o{ dept : &#34;自引用 parent_id&#43;path&#34; permission ||--o{ permission : &#34;自引用 parent_code&#34; dept |o..o{ user_last_seen : &#34;current_dept_id 弱关联(可为0)&#34;">
+<meta name="description" content="">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2e3440">
-<meta name="color-scheme" content="light dark"><meta property="og:url" content="https://chain-code.github.io/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E6%9E%B6%E6%9E%84%E6%80%BB%E8%A7%88/">
+<meta name="color-scheme" content="light dark"><meta property="og:url" content="https://chain-code.github.io/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA/%E7%9B%B8%E5%85%B3%E9%97%AE%E9%A2%98/">
 	<meta property="og:site_name" content="Soulmate">
-	<meta property="og:title" content="架构总览">
-	<meta property="og:description" content="容器视图(系统分层)# %%{init: {&#34;flowchart&#34;: {&#34;nodeSpacing&#34;: 28, &#34;rankSpacing&#34;: 60, &#34;curve&#34;: &#34;basis&#34;}} }%% flowchart TD subgraph CLIENT[&#34;1. 客户端层&#34;] direction TB FE_WEB[&#34;Web 前端 单一应用&lt;br/&gt;含取证 &#43; 数据分析两模块&#34;] FE_API[&#34;第三方 API Client&lt;br/&gt;实验室对接&#34;] end subgraph EDGE[&#34;2. 接入层&#34;] direction TB GATEWAY[&#34;gateway-bff&lt;br/&gt;Traefik &#43; WebSocket Hub &#43; 聚合查询&lt;br/&gt;TLS / JWT / 限流 / 路由&lt;br/&gt;内置许可校验（进程内读 dongle）&#34;] end subgraph PLATFORM[&#34;3. 平台基础服务层（user-profile / watchdog &#43; Consul 第三方）&#34;] direction TB CONSUL[&#34;Consul 第三方&lt;br/&gt;服务发现 &#43; KV 配置 &#43; 健康检查&#34;] USER_PROFILE[&#34;user-profile-service&lt;br/&gt;JWT 签发 &#43; JWKS &#43; 用户资料 &#43; 案件 ACL&#34;] WATCHDOG[&#34;watchdog-service&lt;br/&gt;核心服务在线巡查&lt;br/&gt;健康检查 &#43; 异常告警&#34;] end subgraph CORE[&#34;4. 核心域 3 个&#34;] direction TB CASE[&#34;case-service&lt;br/&gt;案件 &#43; 检材 &#43; 数据源元数据&#34;] TASK[&#34;task-service&lt;br/&gt;任务调度 &#43; 插件注册 &#43; 报表生成调度&#34;] EXT[&#34;evidence-extract-service&lt;br/&gt;取证原始数据 SoR&lt;br/&gt;静态 type ~50 &#43; 动态 type 注册&#34;] end subgraph BIZ[&#34;5. 业务派生域 5 个&#34;] direction TB REC[&#34;records-service&lt;br/&gt;资金 &#43; 话单 OLAP 派生&#34;] GR[&#34;graph-service&lt;br/&gt;实体图谱 派生&#34;] TRJ[&#34;trajectory-service&lt;br/&gt;轨迹 &#43; 行程 派生&#34;] CONT[&#34;content-service&lt;br/&gt;全文检索 派生&#34;] REPORT[&#34;report-service&lt;br/&gt;报告导出 跨业务聚合 PDF/Excel/BCP&#34;] end subgraph COMPUTE[&#34;6. AI 与计算层 4 个&#34;] direction TB AI[&#34;ai-service&lt;br/&gt;LLM / 嵌入 / RAG / OCR&#34;] CHAT[&#34;chat-service&lt;br/&gt;多轮对话 &#43; Assistants API&lt;br/&gt;持久化会话&#34;] MCP[&#34;mcp-service&lt;br/&gt;MCP 协议代理&lt;br/&gt;暴露平台工具给 LLM 客户端&#34;] CE[&#34;compute-engine&lt;br/&gt;Python Pandas case-scoped&#34;] end subgraph BUS[&#34;7. 消息总线&#34;] direction TB NATSJS[&#34;NATS JetStream&lt;br/&gt;领域事件 &#43; 进度推送&#34;] end subgraph STORE[&#34;8. 共享有状态服务&#34;] direction TB PG[(&#34;PostgreSQL&lt;br/&gt;OLTP&#34;)] ES[(&#34;ElasticSearch&lt;br/&gt;全文检索&#34;)] SR[(&#34;StarRocks&lt;br/&gt;OLAP&#34;)] NEO[(&#34;Neo4j&lt;br/&gt;图&#34;)] QD[(&#34;Qdrant&lt;br/&gt;向量&#34;)] MINIO[(&#34;MinIO&lt;br/&gt;对象存储 含 report-output&#34;)] end FE_WEB --&gt; GATEWAY FE_API --&gt; GATEWAY GATEWAY --&gt; USER_PROFILE GATEWAY --&gt; CASE GATEWAY --&gt; TASK GATEWAY --&gt; EXT GATEWAY --&gt; REC GATEWAY --&gt; GR GATEWAY --&gt; TRJ GATEWAY --&gt; CONT GATEWAY --&gt; REPORT GATEWAY --&gt; AI GATEWAY --&gt; CHAT TASK --&gt;|ExecuteReportTask 报表类任务委派| REPORT REPORT --&gt;|gRPC 拉数据| REC REPORT --&gt;|gRPC 拉数据| GR REPORT --&gt;|gRPC 拉数据| TRJ REPORT --&gt;|gRPC 拉数据| CONT REPORT -.UpdateTaskProgress 回调.-&gt; TASK CHAT --&gt;|调 LLM| AI CHAT --&gt;|工具调用| MCP MCP --&gt;|gRPC 调业务工具| BIZ MCP --&gt;|gRPC 调业务工具| EXT TASK --&gt;|插件结果 SoR 写入| EXT EXT --&gt;|extract.TYPE.created 事件| NATSJS NATSJS --&gt;|订阅派生加工| BIZ BIZ --&gt;|gRPC| COMPUTE TASK --&gt; CE CORE &lt;--&gt;|事件| NATSJS BIZ &lt;--&gt;|事件| NATSJS COMPUTE --&gt;|进度| NATSJS NATSJS --&gt; GATEWAY USER_PROFILE --&gt; PG WATCHDOG -.心跳检查.-&gt; CORE WATCHDOG -.告警事件.-&gt; NATSJS CONSUL -.KV 存储 内置 raft.- CONSUL CASE --&gt; PG TASK --&gt; PG EXT --&gt;|case 分库 SoR| PG BIZ --&gt; PG GR --&gt;|持有 schema| NEO AI --&gt;|持有 collection| QD CONT --&gt;|派生索引| ES REC --&gt;|派生 OLAP| SR BIZ --&gt; MINIO CASE --&gt; MINIO TASK --&gt; MINIO classDef edge fill:#ffd9b3,stroke:#cc6600; classDef infra fill:#e1d5e7,stroke:#9673a6; classDef core fill:#cce5ff,stroke:#0066cc; classDef biz fill:#d5e8d4,stroke:#82b366; classDef compute fill:#fff2cc,stroke:#d6b656; classDef bus fill:#f8cecc,stroke:#b85450; classDef store fill:#f0f0f0,stroke:#666; class GATEWAY edge; class CONSUL,USER_PROFILE,WATCHDOG infra; class CASE,TASK,EXT core; class REC,GR,TRJ,CONT,REPORT biz; class AI,CHAT,MCP,CE compute; class NATSJS bus; class PG,ES,SR,NEO,QD,MINIO store;关键时序图# %%{init: {&#39;theme&#39;:&#39;base&#39;,&#39;themeVariables&#39;:{&#39;fontFamily&#39;:&#39;Segoe UI, Microsoft YaHei, sans-serif&#39;,&#39;fontSize&#39;:&#39;13px&#39;}}}%% sequenceDiagram autonumber actor U as 用户·浏览器 participant GW as 网关 Gateway participant US as user-server U-&gt;&gt;GW: 登录（账号 / 密码） GW-&gt;&gt;US: 转发校验凭据 US--&gt;&gt;GW: JWT（签名）＋ ① 系统级权限 GW--&gt;&gt;U: 返回 JWT 与 ①② note over U: ① 系统级权限 → 渲染可见页面 / 可用功能%%{init: {&#39;theme&#39;:&#39;base&#39;,&#39;themeVariables&#39;:{&#39;fontFamily&#39;:&#39;Segoe UI, Microsoft YaHei, sans-serif&#39;,&#39;fontSize&#39;:&#39;13px&#39;}}}%% sequenceDiagram autonumber actor U as 用户·浏览器 participant GW as 网关 Gateway participant CS as case-server participant DB as PostgreSQL U-&gt;&gt;GW: GET /cases?cursor=..&amp;size=20（带 JWT） GW-&gt;&gt;GW: 验签 JWT，取出 ① 系统级权限 ＋ ② dataScope &#43; home_org_code（信令牌） GW-&gt;&gt;CS: 转发（注入 X-User-Id ＋ dataScope ＋ home_org_code） note over CS: 按机构编码规则（省2市2县2类别2顺序4）解析 home_org_code&lt;br/&gt;取末非零段 → 得本单位前缀（无需回 user-server、无需另存 level）&lt;br/&gt;基线 = 我创建/负责 ∪ case_grant(user_id=我)；按 dataScope 追加机构分支 alt dataScope = 本人 CS-&gt;&gt;DB: 基线 &#43; keyset else dataScope = 本单位 CS-&gt;&gt;DB: 基线 ∪ org_code = :my_code &#43; keyset else dataScope = 本单位及下级 CS-&gt;&gt;DB: 基线 ∪ org_code LIKE :prefix||&#39;%&#39;（左锚定 → btree 区间扫描）&#43; keyset end DB--&gt;&gt;CS: 一页案件（按时间倒序） CS--&gt;&gt;U: 列表 ＋ 下一页游标%%{init: {&#39;theme&#39;:&#39;base&#39;,&#39;themeVariables&#39;:{&#39;fontFamily&#39;:&#39;Segoe UI, Microsoft YaHei, sans-serif&#39;,&#39;fontSize&#39;:&#39;13px&#39;}}}%% sequenceDiagram autonumber actor U as 用户·浏览器 participant GW as 网关 Gateway participant CS as case-server participant DB as PostgreSQL U-&gt;&gt;GW: 打开案件 case_id（带 JWT） GW-&gt;&gt;CS: 取案件（注入 X-User-Id ） note over CS: 用令牌 ②前缀（信前端） &#43; 本地 创建者/负责人 &#43; case_grant(我,本案) 判可见&lt;br/&gt;都不命中 → 403（直接拼 case_id 也越不过） CS-&gt;&gt;DB: 取 case 行 ＋ case_grant(我,本案) DB--&gt;&gt;CS: case ＋ 我对本案的 level CS--&gt;&gt;U: 案件详情 ＋ creator_id ＋ 我对本案的 level（read/write） note over U: 仅 UI：高亮 / 置灰写按钮（真正写在阶段四再判）%%{init: {&#39;theme&#39;:&#39;base&#39;,&#39;themeVariables&#39;:{&#39;fontFamily&#39;:&#39;Segoe UI, Microsoft YaHei, sans-serif&#39;,&#39;fontSize&#39;:&#39;13px&#39;}}}%% sequenceDiagram autonumber actor OP as 操作者·浏览器 participant GW as 网关 Gateway participant IS as identity-service&lt;br/&gt;(User / Scope 模块) participant DB as PostgreSQL note over OP,DB: ===== 第一部分 · 按警号查目标用户 &#43; 创建分享授权（ShareGrant）===== note over OP: 已进入某案件，case_id 已知 OP-&gt;&gt;GW: 输入目标「警号」查询（GET /users?keyword=警号） GW-&gt;&gt;IS: ListUsers(keyword)（注入操作者 X-User-Id） note over IS: keyword 模糊匹配 username / real_name / police_no&lt;br/&gt;（无&#34;精确警号&#34;专用接口） IS-&gt;&gt;DB: 按 keyword 模糊查 user DB--&gt;&gt;IS: 命中用户 IS--&gt;&gt;OP: 用户列表（user_id / 姓名 / 警号 / 任职单位） OP-&gt;&gt;GW: 对本案创建分享授权（POST /share-grants）&lt;br/&gt;{grantee_user_id, resource_type:&#34;case&#34;, resource_id:case_id, access_level:&#34;write&#34;, reason, expires_at} GW-&gt;&gt;IS: CreateShareGrant（注入 X-User-Id → grantor） note over IS: grantor = ctx X-User-Id；biz 仅校验 access_level∈{read,write}&lt;br/&gt;无&#34;操作者 admin / 子树&#34;校验（鉴权止于网关 BearerAuth） IS-&gt;&gt;DB: Upsert share_grant（事务 &#43; 行锁 FOR UPDATE） note over DB: 幂等键 = (grantee_user_id, resource_type, resource_id) 的未过期记录&lt;br/&gt;命中→更新（access_level 取 write 优先，回写新 grantor / reason / expires_at）；否则插入 DB--&gt;&gt;IS: grant_id IS--&gt;&gt;OP: 分享授权成功（grant_id） note over OP,DB: ===== 第二部分 · 调整目标用户授权（identity-service 实际写操作，二选一）===== note over OP,IS: 代码无 home_org_code / 无&#34;改组织机构代码&#34;提权；以下为实际可用的授权调整写操作 alt 提升数据边界 · SetDataScope OP-&gt;&gt;GW: PUT /users/{user_id}/data-scope { scope_type:&#34;dept_and_sub&#34; } GW-&gt;&gt;IS: SetDataScope（注入 X-User-Id） note over IS: biz 仅校验 scope_type∈{self,dept,dept_and_sub}&lt;br/&gt;无操作者角色 / 子树校验 IS-&gt;&gt;DB: 覆盖式更新该用户数据边界 DB--&gt;&gt;IS: ok IS--&gt;&gt;OP: 数据边界已更新（→ dept_and_sub） else 加入单位（任职） · AddUserDept OP-&gt;&gt;GW: POST /users/{user_id}/depts { dept_code:目标单位 } GW-&gt;&gt;IS: AddUserDept（注入 X-User-Id） note over IS: 解析 dept_code → dept_id；biz 不校验操作者权限 IS-&gt;&gt;DB: 新增 user↔dept 任职一行（多对多） DB--&gt;&gt;IS: dept_id IS--&gt;&gt;OP: 已加入单位（dept_id） endER 图（完整字段版）# erDiagram user { int64 id PK varchar username &#34;未删范围内唯一&#34; varchar police_no &#34;警号·未删范围内唯一·必填&#34; varchar password_hash varchar real_name varchar phone varchar email varchar avatar_url varchar status &#34;enabled/disabled&#34; bool force_change_password timestamp last_login_at timestamp created_at timestamp updated_at timestamp deleted_at &#34;软删·NULL=未删&#34; } dept { int64 id PK int64 parent_id &#34;父单位·顶级=0&#34; varchar name varchar code &#34;全库唯一&#34; int sort_order varchar path &#34;物化路径·如/1/5/12/&#34; varchar status &#34;enabled/disabled&#34; timestamp created_at timestamp updated_at } role { int64 id PK varchar name varchar code &#34;全库唯一&#34; smallint type &#34;1=系统/2=业务&#34; varchar description varchar status &#34;enabled/disabled&#34; varchar inherited_scope_type &#34;高权限角色可=all&#34; } permission { int64 id PK varchar service_id &#34;注册服务标识&#34; varchar parent_code &#34;父权限编码·树形&#34; varchar name varchar code &#34;全库唯一·跨服务不重复&#34; int sort_order varchar status &#34;enabled/disabled&#34; bool deprecated varchar version timestamp registered_at } user_dept { int64 id PK int64 user_id FK &#34;唯一(user_id,dept_id)&#34; int64 dept_id FK &#34;唯一(user_id,dept_id)&#34; timestamp created_at } user_role { int64 id PK int64 user_id FK int64 role_id FK } role_permission { int64 id PK int64 role_id FK int64 permission_id FK } user_data_scope { int64 id PK int64 user_id FK &#34;唯一·一人一档&#34; varchar scope_type &#34;self/dept/dept_and_sub&#34; } share_grant { int64 id PK int64 grantor_user_id FK &#34;授权方&#34; int64 grantee_user_id FK &#34;被授权方&#34; varchar resource_type &#34;业务侧不透明&#34; int64 resource_id &#34;业务侧不透明&#34; varchar access_level &#34;read/write&#34; varchar reason &#34;授权原因枚举&#34; timestamp expires_at &#34;NULL=永久&#34; timestamp created_at } user_last_seen { int64 user_id PK &#34;=user.id&#34; timestamp last_seen_at int64 current_dept_id &#34;当前单位·无则0&#34; varchar client_ip } user ||--o{ user_dept : &#34;1:N 任职&#34; dept ||--o{ user_dept : &#34;1:N 容纳&#34; user ||--o{ user_role : &#34;1:N 拥有&#34; role ||--o{ user_role : &#34;1:N 被分配&#34; role ||--o{ role_permission : &#34;1:N 授权&#34; permission ||--o{ role_permission : &#34;1:N 被授权&#34; user ||--o| user_data_scope : &#34;1:1 数据边界&#34; user ||--o| user_last_seen : &#34;1:1 在线统计&#34; user ||--o{ share_grant : &#34;1:N 授出(grantor)&#34; user ||--o{ share_grant : &#34;1:N 收到(grantee)&#34; dept ||--o{ dept : &#34;自引用 parent_id&#43;path&#34; permission ||--o{ permission : &#34;自引用 parent_code&#34; dept |o..o{ user_last_seen : &#34;current_dept_id 弱关联(可为0)&#34;">
+	<meta property="og:title" content="相关问题">
 	<meta property="og:locale" content="zh_CN">
 	<meta property="og:type" content="article">
 		<meta property="article:section" content="docs">
 
 
-	<meta itemprop="name" content="架构总览">
-	<meta itemprop="description" content="容器视图(系统分层)# %%{init: {&#34;flowchart&#34;: {&#34;nodeSpacing&#34;: 28, &#34;rankSpacing&#34;: 60, &#34;curve&#34;: &#34;basis&#34;}} }%% flowchart TD subgraph CLIENT[&#34;1. 客户端层&#34;] direction TB FE_WEB[&#34;Web 前端 单一应用&lt;br/&gt;含取证 &#43; 数据分析两模块&#34;] FE_API[&#34;第三方 API Client&lt;br/&gt;实验室对接&#34;] end subgraph EDGE[&#34;2. 接入层&#34;] direction TB GATEWAY[&#34;gateway-bff&lt;br/&gt;Traefik &#43; WebSocket Hub &#43; 聚合查询&lt;br/&gt;TLS / JWT / 限流 / 路由&lt;br/&gt;内置许可校验（进程内读 dongle）&#34;] end subgraph PLATFORM[&#34;3. 平台基础服务层（user-profile / watchdog &#43; Consul 第三方）&#34;] direction TB CONSUL[&#34;Consul 第三方&lt;br/&gt;服务发现 &#43; KV 配置 &#43; 健康检查&#34;] USER_PROFILE[&#34;user-profile-service&lt;br/&gt;JWT 签发 &#43; JWKS &#43; 用户资料 &#43; 案件 ACL&#34;] WATCHDOG[&#34;watchdog-service&lt;br/&gt;核心服务在线巡查&lt;br/&gt;健康检查 &#43; 异常告警&#34;] end subgraph CORE[&#34;4. 核心域 3 个&#34;] direction TB CASE[&#34;case-service&lt;br/&gt;案件 &#43; 检材 &#43; 数据源元数据&#34;] TASK[&#34;task-service&lt;br/&gt;任务调度 &#43; 插件注册 &#43; 报表生成调度&#34;] EXT[&#34;evidence-extract-service&lt;br/&gt;取证原始数据 SoR&lt;br/&gt;静态 type ~50 &#43; 动态 type 注册&#34;] end subgraph BIZ[&#34;5. 业务派生域 5 个&#34;] direction TB REC[&#34;records-service&lt;br/&gt;资金 &#43; 话单 OLAP 派生&#34;] GR[&#34;graph-service&lt;br/&gt;实体图谱 派生&#34;] TRJ[&#34;trajectory-service&lt;br/&gt;轨迹 &#43; 行程 派生&#34;] CONT[&#34;content-service&lt;br/&gt;全文检索 派生&#34;] REPORT[&#34;report-service&lt;br/&gt;报告导出 跨业务聚合 PDF/Excel/BCP&#34;] end subgraph COMPUTE[&#34;6. AI 与计算层 4 个&#34;] direction TB AI[&#34;ai-service&lt;br/&gt;LLM / 嵌入 / RAG / OCR&#34;] CHAT[&#34;chat-service&lt;br/&gt;多轮对话 &#43; Assistants API&lt;br/&gt;持久化会话&#34;] MCP[&#34;mcp-service&lt;br/&gt;MCP 协议代理&lt;br/&gt;暴露平台工具给 LLM 客户端&#34;] CE[&#34;compute-engine&lt;br/&gt;Python Pandas case-scoped&#34;] end subgraph BUS[&#34;7. 消息总线&#34;] direction TB NATSJS[&#34;NATS JetStream&lt;br/&gt;领域事件 &#43; 进度推送&#34;] end subgraph STORE[&#34;8. 共享有状态服务&#34;] direction TB PG[(&#34;PostgreSQL&lt;br/&gt;OLTP&#34;)] ES[(&#34;ElasticSearch&lt;br/&gt;全文检索&#34;)] SR[(&#34;StarRocks&lt;br/&gt;OLAP&#34;)] NEO[(&#34;Neo4j&lt;br/&gt;图&#34;)] QD[(&#34;Qdrant&lt;br/&gt;向量&#34;)] MINIO[(&#34;MinIO&lt;br/&gt;对象存储 含 report-output&#34;)] end FE_WEB --&gt; GATEWAY FE_API --&gt; GATEWAY GATEWAY --&gt; USER_PROFILE GATEWAY --&gt; CASE GATEWAY --&gt; TASK GATEWAY --&gt; EXT GATEWAY --&gt; REC GATEWAY --&gt; GR GATEWAY --&gt; TRJ GATEWAY --&gt; CONT GATEWAY --&gt; REPORT GATEWAY --&gt; AI GATEWAY --&gt; CHAT TASK --&gt;|ExecuteReportTask 报表类任务委派| REPORT REPORT --&gt;|gRPC 拉数据| REC REPORT --&gt;|gRPC 拉数据| GR REPORT --&gt;|gRPC 拉数据| TRJ REPORT --&gt;|gRPC 拉数据| CONT REPORT -.UpdateTaskProgress 回调.-&gt; TASK CHAT --&gt;|调 LLM| AI CHAT --&gt;|工具调用| MCP MCP --&gt;|gRPC 调业务工具| BIZ MCP --&gt;|gRPC 调业务工具| EXT TASK --&gt;|插件结果 SoR 写入| EXT EXT --&gt;|extract.TYPE.created 事件| NATSJS NATSJS --&gt;|订阅派生加工| BIZ BIZ --&gt;|gRPC| COMPUTE TASK --&gt; CE CORE &lt;--&gt;|事件| NATSJS BIZ &lt;--&gt;|事件| NATSJS COMPUTE --&gt;|进度| NATSJS NATSJS --&gt; GATEWAY USER_PROFILE --&gt; PG WATCHDOG -.心跳检查.-&gt; CORE WATCHDOG -.告警事件.-&gt; NATSJS CONSUL -.KV 存储 内置 raft.- CONSUL CASE --&gt; PG TASK --&gt; PG EXT --&gt;|case 分库 SoR| PG BIZ --&gt; PG GR --&gt;|持有 schema| NEO AI --&gt;|持有 collection| QD CONT --&gt;|派生索引| ES REC --&gt;|派生 OLAP| SR BIZ --&gt; MINIO CASE --&gt; MINIO TASK --&gt; MINIO classDef edge fill:#ffd9b3,stroke:#cc6600; classDef infra fill:#e1d5e7,stroke:#9673a6; classDef core fill:#cce5ff,stroke:#0066cc; classDef biz fill:#d5e8d4,stroke:#82b366; classDef compute fill:#fff2cc,stroke:#d6b656; classDef bus fill:#f8cecc,stroke:#b85450; classDef store fill:#f0f0f0,stroke:#666; class GATEWAY edge; class CONSUL,USER_PROFILE,WATCHDOG infra; class CASE,TASK,EXT core; class REC,GR,TRJ,CONT,REPORT biz; class AI,CHAT,MCP,CE compute; class NATSJS bus; class PG,ES,SR,NEO,QD,MINIO store;关键时序图# %%{init: {&#39;theme&#39;:&#39;base&#39;,&#39;themeVariables&#39;:{&#39;fontFamily&#39;:&#39;Segoe UI, Microsoft YaHei, sans-serif&#39;,&#39;fontSize&#39;:&#39;13px&#39;}}}%% sequenceDiagram autonumber actor U as 用户·浏览器 participant GW as 网关 Gateway participant US as user-server U-&gt;&gt;GW: 登录（账号 / 密码） GW-&gt;&gt;US: 转发校验凭据 US--&gt;&gt;GW: JWT（签名）＋ ① 系统级权限 GW--&gt;&gt;U: 返回 JWT 与 ①② note over U: ① 系统级权限 → 渲染可见页面 / 可用功能%%{init: {&#39;theme&#39;:&#39;base&#39;,&#39;themeVariables&#39;:{&#39;fontFamily&#39;:&#39;Segoe UI, Microsoft YaHei, sans-serif&#39;,&#39;fontSize&#39;:&#39;13px&#39;}}}%% sequenceDiagram autonumber actor U as 用户·浏览器 participant GW as 网关 Gateway participant CS as case-server participant DB as PostgreSQL U-&gt;&gt;GW: GET /cases?cursor=..&amp;size=20（带 JWT） GW-&gt;&gt;GW: 验签 JWT，取出 ① 系统级权限 ＋ ② dataScope &#43; home_org_code（信令牌） GW-&gt;&gt;CS: 转发（注入 X-User-Id ＋ dataScope ＋ home_org_code） note over CS: 按机构编码规则（省2市2县2类别2顺序4）解析 home_org_code&lt;br/&gt;取末非零段 → 得本单位前缀（无需回 user-server、无需另存 level）&lt;br/&gt;基线 = 我创建/负责 ∪ case_grant(user_id=我)；按 dataScope 追加机构分支 alt dataScope = 本人 CS-&gt;&gt;DB: 基线 &#43; keyset else dataScope = 本单位 CS-&gt;&gt;DB: 基线 ∪ org_code = :my_code &#43; keyset else dataScope = 本单位及下级 CS-&gt;&gt;DB: 基线 ∪ org_code LIKE :prefix||&#39;%&#39;（左锚定 → btree 区间扫描）&#43; keyset end DB--&gt;&gt;CS: 一页案件（按时间倒序） CS--&gt;&gt;U: 列表 ＋ 下一页游标%%{init: {&#39;theme&#39;:&#39;base&#39;,&#39;themeVariables&#39;:{&#39;fontFamily&#39;:&#39;Segoe UI, Microsoft YaHei, sans-serif&#39;,&#39;fontSize&#39;:&#39;13px&#39;}}}%% sequenceDiagram autonumber actor U as 用户·浏览器 participant GW as 网关 Gateway participant CS as case-server participant DB as PostgreSQL U-&gt;&gt;GW: 打开案件 case_id（带 JWT） GW-&gt;&gt;CS: 取案件（注入 X-User-Id ） note over CS: 用令牌 ②前缀（信前端） &#43; 本地 创建者/负责人 &#43; case_grant(我,本案) 判可见&lt;br/&gt;都不命中 → 403（直接拼 case_id 也越不过） CS-&gt;&gt;DB: 取 case 行 ＋ case_grant(我,本案) DB--&gt;&gt;CS: case ＋ 我对本案的 level CS--&gt;&gt;U: 案件详情 ＋ creator_id ＋ 我对本案的 level（read/write） note over U: 仅 UI：高亮 / 置灰写按钮（真正写在阶段四再判）%%{init: {&#39;theme&#39;:&#39;base&#39;,&#39;themeVariables&#39;:{&#39;fontFamily&#39;:&#39;Segoe UI, Microsoft YaHei, sans-serif&#39;,&#39;fontSize&#39;:&#39;13px&#39;}}}%% sequenceDiagram autonumber actor OP as 操作者·浏览器 participant GW as 网关 Gateway participant IS as identity-service&lt;br/&gt;(User / Scope 模块) participant DB as PostgreSQL note over OP,DB: ===== 第一部分 · 按警号查目标用户 &#43; 创建分享授权（ShareGrant）===== note over OP: 已进入某案件，case_id 已知 OP-&gt;&gt;GW: 输入目标「警号」查询（GET /users?keyword=警号） GW-&gt;&gt;IS: ListUsers(keyword)（注入操作者 X-User-Id） note over IS: keyword 模糊匹配 username / real_name / police_no&lt;br/&gt;（无&#34;精确警号&#34;专用接口） IS-&gt;&gt;DB: 按 keyword 模糊查 user DB--&gt;&gt;IS: 命中用户 IS--&gt;&gt;OP: 用户列表（user_id / 姓名 / 警号 / 任职单位） OP-&gt;&gt;GW: 对本案创建分享授权（POST /share-grants）&lt;br/&gt;{grantee_user_id, resource_type:&#34;case&#34;, resource_id:case_id, access_level:&#34;write&#34;, reason, expires_at} GW-&gt;&gt;IS: CreateShareGrant（注入 X-User-Id → grantor） note over IS: grantor = ctx X-User-Id；biz 仅校验 access_level∈{read,write}&lt;br/&gt;无&#34;操作者 admin / 子树&#34;校验（鉴权止于网关 BearerAuth） IS-&gt;&gt;DB: Upsert share_grant（事务 &#43; 行锁 FOR UPDATE） note over DB: 幂等键 = (grantee_user_id, resource_type, resource_id) 的未过期记录&lt;br/&gt;命中→更新（access_level 取 write 优先，回写新 grantor / reason / expires_at）；否则插入 DB--&gt;&gt;IS: grant_id IS--&gt;&gt;OP: 分享授权成功（grant_id） note over OP,DB: ===== 第二部分 · 调整目标用户授权（identity-service 实际写操作，二选一）===== note over OP,IS: 代码无 home_org_code / 无&#34;改组织机构代码&#34;提权；以下为实际可用的授权调整写操作 alt 提升数据边界 · SetDataScope OP-&gt;&gt;GW: PUT /users/{user_id}/data-scope { scope_type:&#34;dept_and_sub&#34; } GW-&gt;&gt;IS: SetDataScope（注入 X-User-Id） note over IS: biz 仅校验 scope_type∈{self,dept,dept_and_sub}&lt;br/&gt;无操作者角色 / 子树校验 IS-&gt;&gt;DB: 覆盖式更新该用户数据边界 DB--&gt;&gt;IS: ok IS--&gt;&gt;OP: 数据边界已更新（→ dept_and_sub） else 加入单位（任职） · AddUserDept OP-&gt;&gt;GW: POST /users/{user_id}/depts { dept_code:目标单位 } GW-&gt;&gt;IS: AddUserDept（注入 X-User-Id） note over IS: 解析 dept_code → dept_id；biz 不校验操作者权限 IS-&gt;&gt;DB: 新增 user↔dept 任职一行（多对多） DB--&gt;&gt;IS: dept_id IS--&gt;&gt;OP: 已加入单位（dept_id） endER 图（完整字段版）# erDiagram user { int64 id PK varchar username &#34;未删范围内唯一&#34; varchar police_no &#34;警号·未删范围内唯一·必填&#34; varchar password_hash varchar real_name varchar phone varchar email varchar avatar_url varchar status &#34;enabled/disabled&#34; bool force_change_password timestamp last_login_at timestamp created_at timestamp updated_at timestamp deleted_at &#34;软删·NULL=未删&#34; } dept { int64 id PK int64 parent_id &#34;父单位·顶级=0&#34; varchar name varchar code &#34;全库唯一&#34; int sort_order varchar path &#34;物化路径·如/1/5/12/&#34; varchar status &#34;enabled/disabled&#34; timestamp created_at timestamp updated_at } role { int64 id PK varchar name varchar code &#34;全库唯一&#34; smallint type &#34;1=系统/2=业务&#34; varchar description varchar status &#34;enabled/disabled&#34; varchar inherited_scope_type &#34;高权限角色可=all&#34; } permission { int64 id PK varchar service_id &#34;注册服务标识&#34; varchar parent_code &#34;父权限编码·树形&#34; varchar name varchar code &#34;全库唯一·跨服务不重复&#34; int sort_order varchar status &#34;enabled/disabled&#34; bool deprecated varchar version timestamp registered_at } user_dept { int64 id PK int64 user_id FK &#34;唯一(user_id,dept_id)&#34; int64 dept_id FK &#34;唯一(user_id,dept_id)&#34; timestamp created_at } user_role { int64 id PK int64 user_id FK int64 role_id FK } role_permission { int64 id PK int64 role_id FK int64 permission_id FK } user_data_scope { int64 id PK int64 user_id FK &#34;唯一·一人一档&#34; varchar scope_type &#34;self/dept/dept_and_sub&#34; } share_grant { int64 id PK int64 grantor_user_id FK &#34;授权方&#34; int64 grantee_user_id FK &#34;被授权方&#34; varchar resource_type &#34;业务侧不透明&#34; int64 resource_id &#34;业务侧不透明&#34; varchar access_level &#34;read/write&#34; varchar reason &#34;授权原因枚举&#34; timestamp expires_at &#34;NULL=永久&#34; timestamp created_at } user_last_seen { int64 user_id PK &#34;=user.id&#34; timestamp last_seen_at int64 current_dept_id &#34;当前单位·无则0&#34; varchar client_ip } user ||--o{ user_dept : &#34;1:N 任职&#34; dept ||--o{ user_dept : &#34;1:N 容纳&#34; user ||--o{ user_role : &#34;1:N 拥有&#34; role ||--o{ user_role : &#34;1:N 被分配&#34; role ||--o{ role_permission : &#34;1:N 授权&#34; permission ||--o{ role_permission : &#34;1:N 被授权&#34; user ||--o| user_data_scope : &#34;1:1 数据边界&#34; user ||--o| user_last_seen : &#34;1:1 在线统计&#34; user ||--o{ share_grant : &#34;1:N 授出(grantor)&#34; user ||--o{ share_grant : &#34;1:N 收到(grantee)&#34; dept ||--o{ dept : &#34;自引用 parent_id&#43;path&#34; permission ||--o{ permission : &#34;自引用 parent_code&#34; dept |o..o{ user_last_seen : &#34;current_dept_id 弱关联(可为0)&#34;">
-	<meta itemprop="wordCount" content="1086">
+	<meta itemprop="name" content="相关问题">
 
-<title>架构总览 • Soulmate</title>
+<title>相关问题 • Soulmate</title>
 <link rel="icon" href="/favicon.png" >
 <link rel="manifest" href="/manifest.json">
-<link rel="canonical" href="https://chain-code.github.io/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E6%9E%B6%E6%9E%84%E6%80%BB%E8%A7%88/">
+<link rel="canonical" href="https://chain-code.github.io/docs/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA/%E7%9B%B8%E5%85%B3%E9%97%AE%E9%A2%98/">
 <link rel="stylesheet" href="/book.min.4d77e98d764f495b145946ef9260681bab38aaf7bc01f96a6f61a3a0fea19dbf.css" integrity="sha256-TXfpjXZPSVsUWUbvkmBoG6s4qve8Aflqb2GjoP6hnb8=" crossorigin="anonymous">
 
 
 
-  <script defer type="module" src="/en.search.min.e2ea4840ba1569d9594db9478b0db3461be5e8d4b529c9e35869766416826ad1.js" integrity="sha256-4upIQLoVadlZTblHiw2zRhvl6NS1KcnjWGl2ZBaCatE=" crossorigin="anonymous"></script>
+  <script defer type="module" src="/en.search.min.53da40697d54d40299432d6824c2235551c08065a849615a9b5f8e5e71dd385c.js" integrity="sha256-U9pAaX1U1AKZQy1oJMIjVVHAgGWoSWFam1&#43;OXnHdOFw=" crossorigin="anonymous"></script>
 
   
 </head>
@@ -2197,7 +2194,7 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <input type="checkbox" id="section-9a7f6e2c4fb8b1e0ded24840bd9e2fe2" class="toggle" checked />
+    <input type="checkbox" id="section-9a7f6e2c4fb8b1e0ded24840bd9e2fe2" class="toggle"  />
     <label for="section-9a7f6e2c4fb8b1e0ded24840bd9e2fe2" class="flex">
       <a role="button" class="">
         后端与架构</a>
@@ -2231,34 +2228,6 @@ https://github.com/alex-shpak/hugo-book
   
     <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/" class="">
       系统架构基础</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E6%95%B4%E4%BD%93%E6%9E%B6%E6%9E%84-ai%E7%BB%84%E4%BB%B6%E4%B8%8Emcp/" class="">
-      demo架构</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E6%9E%B6%E6%9E%84%E6%80%BB%E8%A7%88/" class="active">
-      架构总览</a>
   
 
         </li>
@@ -2728,7 +2697,7 @@ https://github.com/alex-shpak/hugo-book
   
 
   
-    <input type="checkbox" id="section-d398d60ba694485ca992bbdf4a35212d" class="toggle"  />
+    <input type="checkbox" id="section-d398d60ba694485ca992bbdf4a35212d" class="toggle" checked />
     <label for="section-d398d60ba694485ca992bbdf4a35212d" class="flex">
       <a role="button" class="">
         人工智能</a>
@@ -2779,6 +2748,8 @@ https://github.com/alex-shpak/hugo-book
   
 
         </li>
+      
+    
       
     
       
@@ -4094,6 +4065,20 @@ https://github.com/alex-shpak/hugo-book
   
 
   
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/wsl%E4%BD%BF%E7%94%A8-%E7%BD%91%E7%BB%9C-%E7%AB%AF%E5%8F%A3%E6%98%A0%E5%B0%84%E8%AE%B0%E5%BD%95/" class="">
+      WSL使用/网络/端口映射记录</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
     <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/%E6%8C%82%E8%BD%BD-windows-%E5%85%B1%E4%BA%AB%E7%9B%AE%E5%BD%95%E5%88%B0-linux/" class="">
       挂载 Windows 共享目录到 Linux</a>
   
@@ -4264,6 +4249,20 @@ https://github.com/alex-shpak/hugo-book
   
     <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/%E5%90%8C%E6%97%B6%E4%BD%BF%E7%94%A8github%E5%92%8Cgitlab/" class="">
       同时使用github和gitlab</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/%E5%B8%B8%E7%94%A8%E8%84%9A%E6%9C%AC%E5%90%88%E9%9B%86/" class="">
+      常用脚本合集</a>
   
 
         </li>
@@ -4462,7 +4461,7 @@ https://github.com/alex-shpak/hugo-book
     <img src="/icons/menu.svg" class="book-icon" alt="Menu" />
   </label>
 
-  <h3>架构总览</h3>
+  <h3>相关问题</h3>
 
   <label for="toc-control">
     
@@ -4476,17 +4475,7 @@ https://github.com/alex-shpak/hugo-book
   <aside class="hidden">
     
   
-<nav id="TableOfContents">
-  <ul>
-    <li>
-      <ul>
-        <li><a href="#容器视图系统分层">容器视图(系统分层)</a></li>
-        <li><a href="#关键时序图">关键时序图</a></li>
-        <li><a href="#er-图完整字段版">ER 图（完整字段版）</a></li>
-      </ul>
-    </li>
-  </ul>
-</nav>
+<nav id="TableOfContents"></nav>
 
 
 
@@ -4497,331 +4486,7 @@ https://github.com/alex-shpak/hugo-book
 
       
       
-  <article class="markdown book-article"><h2 id="容器视图系统分层">容器视图(系统分层)<a class="anchor" href="#%e5%ae%b9%e5%99%a8%e8%a7%86%e5%9b%be%e7%b3%bb%e7%bb%9f%e5%88%86%e5%b1%82">#</a></h2>
-<pre class="mermaid">%%{init: {&#34;flowchart&#34;: {&#34;nodeSpacing&#34;: 28, &#34;rankSpacing&#34;: 60, &#34;curve&#34;: &#34;basis&#34;}} }%%
-flowchart TD
-    subgraph CLIENT[&#34;1. 客户端层&#34;]
-        direction TB
-        FE_WEB[&#34;Web 前端 单一应用&lt;br/&gt;含取证 + 数据分析两模块&#34;]
-        FE_API[&#34;第三方 API Client&lt;br/&gt;实验室对接&#34;]
-    end
-
-    subgraph EDGE[&#34;2. 接入层&#34;]
-        direction TB
-        GATEWAY[&#34;gateway-bff&lt;br/&gt;Traefik + WebSocket Hub + 聚合查询&lt;br/&gt;TLS / JWT / 限流 / 路由&lt;br/&gt;内置许可校验（进程内读 dongle）&#34;]
-    end
-
-    subgraph PLATFORM[&#34;3. 平台基础服务层（user-profile / watchdog + Consul 第三方）&#34;]
-        direction TB
-        CONSUL[&#34;Consul 第三方&lt;br/&gt;服务发现 + KV 配置 + 健康检查&#34;]
-        USER_PROFILE[&#34;user-profile-service&lt;br/&gt;JWT 签发 + JWKS + 用户资料 + 案件 ACL&#34;]
-        WATCHDOG[&#34;watchdog-service&lt;br/&gt;核心服务在线巡查&lt;br/&gt;健康检查 + 异常告警&#34;]
-    end
-
-    subgraph CORE[&#34;4. 核心域 3 个&#34;]
-        direction TB
-        CASE[&#34;case-service&lt;br/&gt;案件 + 检材 + 数据源元数据&#34;]
-        TASK[&#34;task-service&lt;br/&gt;任务调度 + 插件注册 + 报表生成调度&#34;]
-        EXT[&#34;evidence-extract-service&lt;br/&gt;取证原始数据 SoR&lt;br/&gt;静态 type ~50 + 动态 type 注册&#34;]
-    end
-
-    subgraph BIZ[&#34;5. 业务派生域 5 个&#34;]
-        direction TB
-        REC[&#34;records-service&lt;br/&gt;资金 + 话单 OLAP 派生&#34;]
-        GR[&#34;graph-service&lt;br/&gt;实体图谱 派生&#34;]
-        TRJ[&#34;trajectory-service&lt;br/&gt;轨迹 + 行程 派生&#34;]
-        CONT[&#34;content-service&lt;br/&gt;全文检索 派生&#34;]
-        REPORT[&#34;report-service&lt;br/&gt;报告导出 跨业务聚合 PDF/Excel/BCP&#34;]
-    end
-
-    subgraph COMPUTE[&#34;6. AI 与计算层 4 个&#34;]
-        direction TB
-        AI[&#34;ai-service&lt;br/&gt;LLM / 嵌入 / RAG / OCR&#34;]
-        CHAT[&#34;chat-service&lt;br/&gt;多轮对话 + Assistants API&lt;br/&gt;持久化会话&#34;]
-        MCP[&#34;mcp-service&lt;br/&gt;MCP 协议代理&lt;br/&gt;暴露平台工具给 LLM 客户端&#34;]
-        CE[&#34;compute-engine&lt;br/&gt;Python Pandas case-scoped&#34;]
-    end
-
-    subgraph BUS[&#34;7. 消息总线&#34;]
-        direction TB
-        NATSJS[&#34;NATS JetStream&lt;br/&gt;领域事件 + 进度推送&#34;]
-    end
-
-    subgraph STORE[&#34;8. 共享有状态服务&#34;]
-        direction TB
-        PG[(&#34;PostgreSQL&lt;br/&gt;OLTP&#34;)]
-        ES[(&#34;ElasticSearch&lt;br/&gt;全文检索&#34;)]
-        SR[(&#34;StarRocks&lt;br/&gt;OLAP&#34;)]
-        NEO[(&#34;Neo4j&lt;br/&gt;图&#34;)]
-        QD[(&#34;Qdrant&lt;br/&gt;向量&#34;)]
-        MINIO[(&#34;MinIO&lt;br/&gt;对象存储 含 report-output&#34;)]
-    end
-
-    FE_WEB --&gt; GATEWAY
-    FE_API --&gt; GATEWAY
-
-    GATEWAY --&gt; USER_PROFILE
-    GATEWAY --&gt; CASE
-    GATEWAY --&gt; TASK
-    GATEWAY --&gt; EXT
-    GATEWAY --&gt; REC
-    GATEWAY --&gt; GR
-    GATEWAY --&gt; TRJ
-    GATEWAY --&gt; CONT
-    GATEWAY --&gt; REPORT
-    GATEWAY --&gt; AI
-    GATEWAY --&gt; CHAT
-
-    TASK --&gt;|ExecuteReportTask 报表类任务委派| REPORT
-    REPORT --&gt;|gRPC 拉数据| REC
-    REPORT --&gt;|gRPC 拉数据| GR
-    REPORT --&gt;|gRPC 拉数据| TRJ
-    REPORT --&gt;|gRPC 拉数据| CONT
-    REPORT -.UpdateTaskProgress 回调.-&gt; TASK
-
-    CHAT --&gt;|调 LLM| AI
-    CHAT --&gt;|工具调用| MCP
-    MCP --&gt;|gRPC 调业务工具| BIZ
-    MCP --&gt;|gRPC 调业务工具| EXT
-
-    TASK --&gt;|插件结果 SoR 写入| EXT
-    EXT --&gt;|extract.TYPE.created 事件| NATSJS
-    NATSJS --&gt;|订阅派生加工| BIZ
-    BIZ --&gt;|gRPC| COMPUTE
-    TASK --&gt; CE
-
-    CORE &lt;--&gt;|事件| NATSJS
-    BIZ &lt;--&gt;|事件| NATSJS
-    COMPUTE --&gt;|进度| NATSJS
-    NATSJS --&gt; GATEWAY
-
-    USER_PROFILE --&gt; PG
-    WATCHDOG -.心跳检查.-&gt; CORE
-    WATCHDOG -.告警事件.-&gt; NATSJS
-    CONSUL -.KV 存储 内置 raft.- CONSUL
-    CASE --&gt; PG
-    TASK --&gt; PG
-    EXT --&gt;|case 分库 SoR| PG
-    BIZ --&gt; PG
-    GR --&gt;|持有 schema| NEO
-    AI --&gt;|持有 collection| QD
-    CONT --&gt;|派生索引| ES
-    REC --&gt;|派生 OLAP| SR
-    BIZ --&gt; MINIO
-    CASE --&gt; MINIO
-    TASK --&gt; MINIO
-
-    classDef edge fill:#ffd9b3,stroke:#cc6600;
-    classDef infra fill:#e1d5e7,stroke:#9673a6;
-    classDef core fill:#cce5ff,stroke:#0066cc;
-    classDef biz fill:#d5e8d4,stroke:#82b366;
-    classDef compute fill:#fff2cc,stroke:#d6b656;
-    classDef bus fill:#f8cecc,stroke:#b85450;
-    classDef store fill:#f0f0f0,stroke:#666;
-    class GATEWAY edge;
-    class CONSUL,USER_PROFILE,WATCHDOG infra;
-    class CASE,TASK,EXT core;
-    class REC,GR,TRJ,CONT,REPORT biz;
-    class AI,CHAT,MCP,CE compute;
-    class NATSJS bus;
-    class PG,ES,SR,NEO,QD,MINIO store;</pre><script src="/mermaid.min.js"></script><script>mermaid.initialize({"flowchart":{"useMaxWidth":true},"theme":"default"})</script><h2 id="关键时序图">关键时序图<a class="anchor" href="#%e5%85%b3%e9%94%ae%e6%97%b6%e5%ba%8f%e5%9b%be">#</a></h2>
-<pre class="mermaid">%%{init: {&#39;theme&#39;:&#39;base&#39;,&#39;themeVariables&#39;:{&#39;fontFamily&#39;:&#39;Segoe UI, Microsoft YaHei, sans-serif&#39;,&#39;fontSize&#39;:&#39;13px&#39;}}}%%
-sequenceDiagram
-  autonumber
-  actor U as 用户·浏览器
-  participant GW as 网关 Gateway
-  participant US as user-server
-
-  U-&gt;&gt;GW: 登录（账号 / 密码）
-  GW-&gt;&gt;US: 转发校验凭据
-  US--&gt;&gt;GW: JWT（签名）＋ ① 系统级权限 
-  GW--&gt;&gt;U: 返回 JWT 与 ①②
-  note over U: ① 系统级权限 → 渲染可见页面 / 可用功能</pre><pre class="mermaid">%%{init: {&#39;theme&#39;:&#39;base&#39;,&#39;themeVariables&#39;:{&#39;fontFamily&#39;:&#39;Segoe UI, Microsoft YaHei, sans-serif&#39;,&#39;fontSize&#39;:&#39;13px&#39;}}}%%
-sequenceDiagram
-  autonumber
-  actor U as 用户·浏览器
-  participant GW as 网关 Gateway
-  participant CS as case-server
-  participant DB as PostgreSQL
-
-  U-&gt;&gt;GW: GET /cases?cursor=..&amp;size=20（带 JWT）
-  GW-&gt;&gt;GW: 验签 JWT，取出 ① 系统级权限 ＋ ② dataScope + home_org_code（信令牌）
-  GW-&gt;&gt;CS: 转发（注入 X-User-Id ＋ dataScope ＋ home_org_code）
-  note over CS: 按机构编码规则（省2市2县2类别2顺序4）解析 home_org_code&lt;br/&gt;取末非零段 → 得本单位前缀（无需回 user-server、无需另存 level）&lt;br/&gt;基线 = 我创建/负责 ∪ case_grant(user_id=我)；按 dataScope 追加机构分支
-  alt dataScope = 本人
-    CS-&gt;&gt;DB: 基线 + keyset
-  else dataScope = 本单位
-    CS-&gt;&gt;DB: 基线 ∪ org_code = :my_code + keyset
-  else dataScope = 本单位及下级
-    CS-&gt;&gt;DB: 基线 ∪ org_code LIKE :prefix||&#39;%&#39;（左锚定 → btree 区间扫描）+ keyset
-  end
-  DB--&gt;&gt;CS: 一页案件（按时间倒序）
-  CS--&gt;&gt;U: 列表 ＋ 下一页游标</pre><pre class="mermaid">%%{init: {&#39;theme&#39;:&#39;base&#39;,&#39;themeVariables&#39;:{&#39;fontFamily&#39;:&#39;Segoe UI, Microsoft YaHei, sans-serif&#39;,&#39;fontSize&#39;:&#39;13px&#39;}}}%%
-sequenceDiagram
-  autonumber
-  actor U as 用户·浏览器
-  participant GW as 网关 Gateway
-  participant CS as case-server
-  participant DB as PostgreSQL
-
-  U-&gt;&gt;GW: 打开案件 case_id（带 JWT）
-  GW-&gt;&gt;CS: 取案件（注入 X-User-Id ）
-  note over CS: 用令牌 ②前缀（信前端） + 本地 创建者/负责人 + case_grant(我,本案) 判可见&lt;br/&gt;都不命中 → 403（直接拼 case_id 也越不过）
-  CS-&gt;&gt;DB: 取 case 行 ＋ case_grant(我,本案)
-  DB--&gt;&gt;CS: case ＋ 我对本案的 level
-  CS--&gt;&gt;U: 案件详情 ＋ creator_id ＋ 我对本案的 level（read/write）
-  note over U: 仅 UI：高亮 / 置灰写按钮（真正写在阶段四再判）</pre><pre class="mermaid">%%{init: {&#39;theme&#39;:&#39;base&#39;,&#39;themeVariables&#39;:{&#39;fontFamily&#39;:&#39;Segoe UI, Microsoft YaHei, sans-serif&#39;,&#39;fontSize&#39;:&#39;13px&#39;}}}%%
-sequenceDiagram
-  autonumber
-  actor OP as 操作者·浏览器
-  participant GW as 网关 Gateway
-  participant IS as identity-service&lt;br/&gt;(User / Scope 模块)
-  participant DB as PostgreSQL
-
-  note over OP,DB: ===== 第一部分 · 按警号查目标用户 + 创建分享授权（ShareGrant）=====
-  note over OP: 已进入某案件，case_id 已知
-  OP-&gt;&gt;GW: 输入目标「警号」查询（GET /users?keyword=警号）
-  GW-&gt;&gt;IS: ListUsers(keyword)（注入操作者 X-User-Id）
-  note over IS: keyword 模糊匹配 username / real_name / police_no&lt;br/&gt;（无&#34;精确警号&#34;专用接口）
-  IS-&gt;&gt;DB: 按 keyword 模糊查 user
-  DB--&gt;&gt;IS: 命中用户
-  IS--&gt;&gt;OP: 用户列表（user_id / 姓名 / 警号 / 任职单位）
-
-  OP-&gt;&gt;GW: 对本案创建分享授权（POST /share-grants）&lt;br/&gt;{grantee_user_id, resource_type:&#34;case&#34;, resource_id:case_id, access_level:&#34;write&#34;, reason, expires_at}
-  GW-&gt;&gt;IS: CreateShareGrant（注入 X-User-Id → grantor）
-  note over IS: grantor = ctx X-User-Id；biz 仅校验 access_level∈{read,write}&lt;br/&gt;无&#34;操作者 admin / 子树&#34;校验（鉴权止于网关 BearerAuth）
-  IS-&gt;&gt;DB: Upsert share_grant（事务 + 行锁 FOR UPDATE）
-  note over DB: 幂等键 = (grantee_user_id, resource_type, resource_id) 的未过期记录&lt;br/&gt;命中→更新（access_level 取 write 优先，回写新 grantor / reason / expires_at）；否则插入
-  DB--&gt;&gt;IS: grant_id
-  IS--&gt;&gt;OP: 分享授权成功（grant_id）
-
-  note over OP,DB: ===== 第二部分 · 调整目标用户授权（identity-service 实际写操作，二选一）=====
-  note over OP,IS: 代码无 home_org_code / 无&#34;改组织机构代码&#34;提权；以下为实际可用的授权调整写操作
-  alt 提升数据边界 · SetDataScope
-    OP-&gt;&gt;GW: PUT /users/{user_id}/data-scope { scope_type:&#34;dept_and_sub&#34; }
-    GW-&gt;&gt;IS: SetDataScope（注入 X-User-Id）
-    note over IS: biz 仅校验 scope_type∈{self,dept,dept_and_sub}&lt;br/&gt;无操作者角色 / 子树校验
-    IS-&gt;&gt;DB: 覆盖式更新该用户数据边界
-    DB--&gt;&gt;IS: ok
-    IS--&gt;&gt;OP: 数据边界已更新（→ dept_and_sub）
-  else 加入单位（任职） · AddUserDept
-    OP-&gt;&gt;GW: POST /users/{user_id}/depts { dept_code:目标单位 }
-    GW-&gt;&gt;IS: AddUserDept（注入 X-User-Id）
-    note over IS: 解析 dept_code → dept_id；biz 不校验操作者权限
-    IS-&gt;&gt;DB: 新增 user↔dept 任职一行（多对多）
-    DB--&gt;&gt;IS: dept_id
-    IS--&gt;&gt;OP: 已加入单位（dept_id）
-  end</pre><h2 id="er-图完整字段版">ER 图（完整字段版）<a class="anchor" href="#er-%e5%9b%be%e5%ae%8c%e6%95%b4%e5%ad%97%e6%ae%b5%e7%89%88">#</a></h2>
-<pre class="mermaid">erDiagram
-    user {
-        int64 id PK
-        varchar username &#34;未删范围内唯一&#34;
-        varchar police_no &#34;警号·未删范围内唯一·必填&#34;
-        varchar password_hash
-        varchar real_name
-        varchar phone
-        varchar email
-        varchar avatar_url
-        varchar status &#34;enabled/disabled&#34;
-        bool force_change_password
-        timestamp last_login_at
-        timestamp created_at
-        timestamp updated_at
-        timestamp deleted_at &#34;软删·NULL=未删&#34;
-    }
-
-    dept {
-        int64 id PK
-        int64 parent_id &#34;父单位·顶级=0&#34;
-        varchar name
-        varchar code &#34;全库唯一&#34;
-        int sort_order
-        varchar path &#34;物化路径·如/1/5/12/&#34;
-        varchar status &#34;enabled/disabled&#34;
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    role {
-        int64 id PK
-        varchar name
-        varchar code &#34;全库唯一&#34;
-        smallint type &#34;1=系统/2=业务&#34;
-        varchar description
-        varchar status &#34;enabled/disabled&#34;
-        varchar inherited_scope_type &#34;高权限角色可=all&#34;
-    }
-
-    permission {
-        int64 id PK
-        varchar service_id &#34;注册服务标识&#34;
-        varchar parent_code &#34;父权限编码·树形&#34;
-        varchar name
-        varchar code &#34;全库唯一·跨服务不重复&#34;
-        int sort_order
-        varchar status &#34;enabled/disabled&#34;
-        bool deprecated
-        varchar version
-        timestamp registered_at
-    }
-
-    user_dept {
-        int64 id PK
-        int64 user_id FK &#34;唯一(user_id,dept_id)&#34;
-        int64 dept_id FK &#34;唯一(user_id,dept_id)&#34;
-        timestamp created_at
-    }
-
-    user_role {
-        int64 id PK
-        int64 user_id FK
-        int64 role_id FK
-    }
-
-    role_permission {
-        int64 id PK
-        int64 role_id FK
-        int64 permission_id FK
-    }
-
-    user_data_scope {
-        int64 id PK
-        int64 user_id FK &#34;唯一·一人一档&#34;
-        varchar scope_type &#34;self/dept/dept_and_sub&#34;
-    }
-
-    share_grant {
-        int64 id PK
-        int64 grantor_user_id FK &#34;授权方&#34;
-        int64 grantee_user_id FK &#34;被授权方&#34;
-        varchar resource_type &#34;业务侧不透明&#34;
-        int64 resource_id &#34;业务侧不透明&#34;
-        varchar access_level &#34;read/write&#34;
-        varchar reason &#34;授权原因枚举&#34;
-        timestamp expires_at &#34;NULL=永久&#34;
-        timestamp created_at
-    }
-
-    user_last_seen {
-        int64 user_id PK &#34;=user.id&#34;
-        timestamp last_seen_at
-        int64 current_dept_id &#34;当前单位·无则0&#34;
-        varchar client_ip
-    }
-
-    user ||--o{ user_dept : &#34;1:N 任职&#34;
-    dept ||--o{ user_dept : &#34;1:N 容纳&#34;
-    user ||--o{ user_role : &#34;1:N 拥有&#34;
-    role ||--o{ user_role : &#34;1:N 被分配&#34;
-    role ||--o{ role_permission : &#34;1:N 授权&#34;
-    permission ||--o{ role_permission : &#34;1:N 被授权&#34;
-    user ||--o| user_data_scope : &#34;1:1 数据边界&#34;
-    user ||--o| user_last_seen : &#34;1:1 在线统计&#34;
-    user ||--o{ share_grant : &#34;1:N 授出(grantor)&#34;
-    user ||--o{ share_grant : &#34;1:N 收到(grantee)&#34;
-    dept ||--o{ dept : &#34;自引用 parent_id+path&#34;
-    permission ||--o{ permission : &#34;自引用 parent_code&#34;
-    dept |o..o{ user_last_seen : &#34;current_dept_id 弱关联(可为0)&#34;</pre></article>
+  <article class="markdown book-article"></article>
  
       
 
@@ -4839,31 +4504,10 @@ sequenceDiagram
 
 </div>
 
-<div class="flex flex-wrap justify-between">
-    <span>
-    
-      <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E6%95%B4%E4%BD%93%E6%9E%B6%E6%9E%84-ai%E7%BB%84%E4%BB%B6%E4%B8%8Emcp/" class="flex align-center">
-        <img src="/icons/backward.svg" class="book-icon" alt="Backward" />
-        <span>demo架构</span>
-      </a>
-    
-    </span>
-    <span>
-    
-      <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E9%9B%B6%E6%8B%B7%E8%B4%9Dzero-copy%E4%B8%8E-mmap-%E5%86%85%E5%AD%98%E6%98%A0%E5%B0%84/" class="flex align-center">
-        <span>零拷贝（Zero-Copy）与 mmap 内存映射</span>
-        <img src="/icons/forward.svg" class="book-icon" alt="Forward" />
-      </a>
-    
-    </span>
-  </div>
+
 
  
         
-  
-  <div class="book-comments">
-
-</div>
   
  
         
@@ -4886,17 +4530,7 @@ sequenceDiagram
     <div class="book-toc-content">
       
   
-<nav id="TableOfContents">
-  <ul>
-    <li>
-      <ul>
-        <li><a href="#容器视图系统分层">容器视图(系统分层)</a></li>
-        <li><a href="#关键时序图">关键时序图</a></li>
-        <li><a href="#er-图完整字段版">ER 图（完整字段版）</a></li>
-      </ul>
-    </li>
-  </ul>
-</nav>
+<nav id="TableOfContents"></nav>
 
 
 

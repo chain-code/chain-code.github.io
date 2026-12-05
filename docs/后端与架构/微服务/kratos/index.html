@@ -29,7 +29,7 @@ Gin / Echo 解决的是&#34;怎么处理一个 HTTP 请求&#34;：路由、参�
 	<meta itemprop="description" content="1. Kratos 是什么# 1.1 定位# Kratos 是 bilibili 开源的 Go 微服务框架。注意&#34;微服务框架&#34;和&#34;Web 框架&#34;的区别：
 Gin / Echo 解决的是&#34;怎么处理一个 HTTP 请求&#34;：路由、参数绑定、写响应。 Kratos 解决的是&#34;怎么构造和治理一个服务&#34;：API 契约（proto 单一事实源）、HTTP/gRPC 双协议、配置、日志、错误模型、服务注册发现、负载均衡、限流熔断、链路追踪、依赖注入、 优雅启停。HTTP 处理只是它 transport/http 一个子模块的事。 一句话：Gin 大致对标 Kratos 的 transport/http 子集；Kratos 是&#34;框架 &#43; 工程规范 &#43; 治理组件&#34;的整套方案。
 1.2 设计哲学# 面向接口设计：核心能力全部抽象为小接口（transport.Server、registry.Registrar、 log.Logger、config.Source、encoding.Codec……），框架只依赖接口，实现可插拔。 换注册中心（Consul/etcd/Nacos）、换日志库（zap/logrus）都不动业务代码。 标准库优先：HTTP 底座就是 net/http，上下文就是 context.Context，不发明私有 Context 大杂烩（对比 Gin，见 §6.4）。 proto 为单一事实源：API、错误码、（标准布局下的）配置结构都用 protobuf 定义， 代码生成保证契约与实现不漂移。 显式装配：依赖注入用 google/wire 编译期生成代码，不用运行时反射容器； 所有依赖关系在 wire_gen.go 里可读、可断点。 1.3 核心组件地图# 组件 包 干什么 App 生命周期 kratos kratos.New(...) 组装多个 Server，统一启停、信号处理、注册注销 传输层 transport/http、transport/grpc HTTP（net/http &#43; gorilla/mux）与 gRPC 服务器/客户端 中间件 middleware/* 洋葱模型；recovery、logging、tracing、metrics、validate、ratelimit、metadata、selector 编码 encoding Codec 注册表：json/proto/xml/yaml/form，按 Content-Type 选取 错误 errors code/reason/message/metadata 四元组错误模型，HTTP/gRPC 互映 配置 config 多源（file/env/远端）合并、Scan 到结构体、Watch 热更新 日志 log 极小 Logger 接口 &#43; With/Helper/Filter 组合器 注册发现 registry Registrar/Discovery 接口；contrib 提供 consul/etcd/nacos 等实现 负载均衡 selector random / wrr / p2c（默认），可挂 NodeFilter 元数据 metadata 服务间透传（x-md-global-* 等 header/metadata 前缀） 脚手架 cmd/kratos kratos new / proto add / proto client / proto server / run / upgrade 1.4 在本工作区的位置# 本仓三个 Go 服务都用 Kratos，但只取运行时骨架，不套标准分层（原因见 §4.7）：">
-	<meta itemprop="wordCount" content="2603">
+	<meta itemprop="wordCount" content="2939">
 
 <title>kratos • Soulmate</title>
 <link rel="icon" href="/favicon.png" >
@@ -39,7 +39,7 @@ Gin / Echo 解决的是&#34;怎么处理一个 HTTP 请求&#34;：路由、参�
 
 
 
-  <script defer type="module" src="/en.search.min.e2ea4840ba1569d9594db9478b0db3461be5e8d4b529c9e35869766416826ad1.js" integrity="sha256-4upIQLoVadlZTblHiw2zRhvl6NS1KcnjWGl2ZBaCatE=" crossorigin="anonymous"></script>
+  <script defer type="module" src="/en.search.min.53da40697d54d40299432d6824c2235551c08065a849615a9b5f8e5e71dd385c.js" integrity="sha256-U9pAaX1U1AKZQy1oJMIjVVHAgGWoSWFam1&#43;OXnHdOFw=" crossorigin="anonymous"></script>
 
   
 </head>
@@ -2250,34 +2250,6 @@ Gin / Echo 解决的是&#34;怎么处理一个 HTTP 请求&#34;：路由、参�
   
 
   
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E6%95%B4%E4%BD%93%E6%9E%B6%E6%9E%84-ai%E7%BB%84%E4%BB%B6%E4%B8%8Emcp/" class="">
-      demo架构</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E6%9E%B6%E6%9E%84%E6%80%BB%E8%A7%88/" class="">
-      架构总览</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
     <a href="/docs/%E5%90%8E%E7%AB%AF%E4%B8%8E%E6%9E%B6%E6%9E%84/%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80/%E9%9B%B6%E6%8B%B7%E8%B4%9Dzero-copy%E4%B8%8E-mmap-%E5%86%85%E5%AD%98%E6%98%A0%E5%B0%84/" class="">
       零拷贝（Zero-Copy）与 mmap 内存映射</a>
   
@@ -2786,6 +2758,8 @@ Gin / Echo 解决的是&#34;怎么处理一个 HTTP 请求&#34;：路由、参�
   
 
         </li>
+      
+    
       
     
       
@@ -4101,6 +4075,20 @@ Gin / Echo 解决的是&#34;怎么处理一个 HTTP 请求&#34;：路由、参�
   
 
   
+    <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/wsl%E4%BD%BF%E7%94%A8-%E7%BD%91%E7%BB%9C-%E7%AB%AF%E5%8F%A3%E6%98%A0%E5%B0%84%E8%AE%B0%E5%BD%95/" class="">
+      WSL使用/网络/端口映射记录</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
     <a href="/docs/%E8%BF%90%E7%BB%B4%E4%B8%8E%E9%83%A8%E7%BD%B2/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/%E6%8C%82%E8%BD%BD-windows-%E5%85%B1%E4%BA%AB%E7%9B%AE%E5%BD%95%E5%88%B0-linux/" class="">
       挂载 Windows 共享目录到 Linux</a>
   
@@ -4271,6 +4259,20 @@ Gin / Echo 解决的是&#34;怎么处理一个 HTTP 请求&#34;：路由、参�
   
     <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/%E5%90%8C%E6%97%B6%E4%BD%BF%E7%94%A8github%E5%92%8Cgitlab/" class="">
       同时使用github和gitlab</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/docs/%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%95%88%E7%8E%87/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/%E5%B8%B8%E7%94%A8%E8%84%9A%E6%9C%AC%E5%90%88%E9%9B%86/" class="">
+      常用脚本合集</a>
   
 
         </li>
@@ -4557,6 +4559,16 @@ Gin / Echo 解决的是&#34;怎么处理一个 HTTP 请求&#34;：路由、参�
           </ul>
         </li>
         <li><a href="#8-参考资料">8. 参考资料</a></li>
+        <li><a href="#9-项目实战本平台怎么用-kratos">9. 项目实战：本平台怎么用 Kratos</a>
+          <ul>
+            <li><a href="#91-用在哪新服务-kratos老服务-gin">9.1 用在哪：新服务 Kratos，老服务 Gin</a></li>
+            <li><a href="#92-中间件栈各服务实际挂了什么">9.2 中间件栈：各服务实际挂了什么</a></li>
+            <li><a href="#93-双协议落地以及编码上的刻意偏离">9.3 双协议落地，以及编码上的刻意偏离</a></li>
+            <li><a href="#94-服务发现把-consul-封装包成-kratos-的-registry-接口">9.4 服务发现：把 Consul 封装包成 Kratos 的 registry 接口</a></li>
+            <li><a href="#95-踩过的坑">9.5 踩过的坑</a></li>
+            <li><a href="#96-小结">9.6 小结</a></li>
+          </ul>
+        </li>
       </ul>
     </li>
   </ul>
@@ -4667,8 +4679,8 @@ Context 大杂烩（对比 Gin，见 §6.4）。</li>
 （user/role/dept/scope/auth）。</li>
 <li><code>task-service</code> / <code>plugin-service</code>：<code>kratos.New</code> + wire + <code>internal/server</code>、<code>internal/conf</code>
 保留，业务按职责分包；配置用 viper（<code>internal/bootstrap</code>）而非 conf.proto；
-proto 契约集中放在独立的 <strong>gmrpc 仓</strong>（相当于把标准布局的 <code>api/</code> 抽成公共仓），
-NATS/Consul 封装在 <strong>gmkit 仓</strong>。</li>
+proto 契约集中放在独立的<strong>契约仓</strong>（相当于把标准布局的 <code>api/</code> 抽成公共仓），
+NATS/Consul 封装在<strong>公共库</strong>。</li>
 <li><code>plugin-service/internal/server/agent.go</code> 的 Agent 实现了 <code>transport.Server</code> 接口挂进
 <code>kratos.Server(...)</code>——这是&quot;任何后台组件都能纳入 Kratos 生命周期&quot;的现成例子（§5.1）。</li>
 </ul>
@@ -4828,7 +4840,7 @@ NATS/Consul 封装在 <strong>gmkit 仓</strong>。</li>
 </span></span><span style="display:flex;"><span>├── third_party/              # googleapis 等 proto 依赖
 </span></span><span style="display:flex;"><span>├── Makefile
 </span></span><span style="display:flex;"><span>└── go.mod</span></span></code></pre></div><blockquote class='book-hint '>
-<p>本仓差异：<code>api/</code> 的角色由独立的 <strong>gmrpc 仓</strong>承担（多服务共享契约，与 identity-service
+<p>本仓差异：<code>api/</code> 的角色由独立的<strong>契约仓</strong>承担（多服务共享契约，与 identity-service
 同一惯例）；<code>internal/conf</code> 保留但用 mapstructure/viper 而非 conf.proto。</p>
 </blockquote><h3 id="32-一次请求的旅程标准分层下">3.2 一次请求的旅程（标准分层下）<a class="anchor" href="#32-%e4%b8%80%e6%ac%a1%e8%af%b7%e6%b1%82%e7%9a%84%e6%97%85%e7%a8%8b%e6%a0%87%e5%87%86%e5%88%86%e5%b1%82%e4%b8%8b">#</a></h3>
 <div class="highlight"><pre tabindex="0" style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Client
@@ -5039,7 +5051,7 @@ header、endpoint）。按路由选择性挂中间件用 <code>selector.Server(.
 （EWMA 加权的时延、在途请求数 inflight、成功率），选轻的那个。优点：接近全局最优
 又只要 O(1)，天然避免 wrr 在节点抖动时的羊群效应。内置另有 random、wrr 可换，
 还能加 NodeFilter（按 version/metadata 过滤做灰度）。</li>
-<li>本仓现实：<strong>服务发现只走 Consul</strong>（用户裁定，无地址直连路径）；gmkit 封装了
+<li>本仓现实：<strong>服务发现只走 Consul</strong>（用户裁定，无地址直连路径）；公共库封装了
 按名发现的 gRPC/HTTP 客户端，plugin-service 以每节点服务名 <code>plugin-service-&lt;node_id&gt;</code>
 注册实现&quot;定向到节点&quot;的路由。</li>
 </ul>
@@ -5402,6 +5414,110 @@ internal 按职责或领域分包即可——框架机制与目录约定是两�
 <code>task-service/internal/</code>（职责分包变体）</li>
 </ul>
 <hr>
+<h2 id="9-项目实战本平台怎么用-kratos">9. 项目实战：本平台怎么用 Kratos<a class="anchor" href="#9-%e9%a1%b9%e7%9b%ae%e5%ae%9e%e6%88%98%e6%9c%ac%e5%b9%b3%e5%8f%b0%e6%80%8e%e4%b9%88%e7%94%a8-kratos">#</a></h2>
+<p>前面几章讲的是 Kratos 本身。这一章收口到一个真实的内网微服务平台：哪些服务用了 Kratos、中间件栈实际挂了什么、我们做了哪些刻意偏离、以及踩过的坑。§1.4 和 §4.7 已讲过「只取骨架、不套标准分层」的取舍，这里不重复，只补落地细节。服务名保留（当角色名），不含产品名与现场信息。</p>
+<h3 id="91-用在哪新服务-kratos老服务-gin">9.1 用在哪：新服务 Kratos，老服务 Gin<a class="anchor" href="#91-%e7%94%a8%e5%9c%a8%e5%93%aa%e6%96%b0%e6%9c%8d%e5%8a%a1-kratos%e8%80%81%e6%9c%8d%e5%8a%a1-gin">#</a></h3>
+<pre tabindex="0"><code>         浏览器 ─▶ 网关(Traefik) ─▶ ┌─ master        (Gin，老服务，无 Kratos)
+                                    ├─ storage-service(Gin，老服务)
+                                    ├─ task-service   (Kratos：HTTP /task、/fs + gRPC)
+                                    ├─ identity-service(Kratos：HTTP /auth… + gRPC)
+                                    ├─ tag-service    (Kratos：HTTP + gRPC)
+                                    └─ plugin-service (Kratos 骨架：gRPC + 自定义 Agent)
+                 服务间 ─▶ gRPC（discovery:/// 按名发现，走 Consul）───┘</code></pre><p>分界很清楚：<strong>新拆出来的 Go 服务用 Kratos</strong>（双协议、proto 契约、wire）；<strong>老服务 master/storage 仍是 Gin</strong>，两者经网关统一对外，互调走 gRPC。所以本平台是 Kratos 与 Gin <strong>长期共存</strong>，不是二选一（§6.9）。</p>
+<h3 id="92-中间件栈各服务实际挂了什么">9.2 中间件栈：各服务实际挂了什么<a class="anchor" href="#92-%e4%b8%ad%e9%97%b4%e4%bb%b6%e6%a0%88%e5%90%84%e6%9c%8d%e5%8a%a1%e5%ae%9e%e9%99%85%e6%8c%82%e4%ba%86%e4%bb%80%e4%b9%88">#</a></h3>
+<p>把三个 Kratos 服务的 server 装配拉平看（实测读码）：</p>
+<table>
+	<thead>
+			<tr>
+					<th>服务</th>
+					<th>gRPC server 中间件</th>
+					<th>HTTP server 额外</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>task-service</td>
+					<td>recovery → 日志 → <code>validate.Validator()</code></td>
+					<td>同链 + 自定义 JSON 编解码（见 §9.3）</td>
+			</tr>
+			<tr>
+					<td>identity-service</td>
+					<td>recovery → 日志 → <code>metadata.Server()</code> → <code>protovalidate</code></td>
+					<td>再加一个 filter：把网关注入的 <code>X-User-Id</code> 放进 ctx</td>
+			</tr>
+			<tr>
+					<td>plugin-service</td>
+					<td>只有 <code>recovery</code>（含 StreamMiddleware）</td>
+					<td>基本不对外，以 gRPC + Agent 为主</td>
+			</tr>
+	</tbody>
+</table>
+<p>一个贯穿全平台的关键点：<strong>Kratos 这一层不做鉴权</strong>。recovery/日志/校验都有，但没有认证中间件。认证统一在网关（Traefik 的 jwtauth 插件验 JWT、注入 <code>X-User-*</code>），后端只读网关注入的身份头（identity-service 那个 filter 就是干这个）。这条边界要和网关章节（<code>traefik.md</code>）一起看——也意味着<strong>绕过网关直连 Kratos 服务端口，这些身份头可以伪造</strong>，所以后端端口必须靠网络隔离收口，不能对全内网裸奔。</p>
+<h3 id="93-双协议落地以及编码上的刻意偏离">9.3 双协议落地，以及编码上的刻意偏离<a class="anchor" href="#93-%e5%8f%8c%e5%8d%8f%e8%ae%ae%e8%90%bd%e5%9c%b0%e4%bb%a5%e5%8f%8a%e7%bc%96%e7%a0%81%e4%b8%8a%e7%9a%84%e5%88%bb%e6%84%8f%e5%81%8f%e7%a6%bb">#</a></h3>
+<p>§5.3 讲了「一份 proto、两个 transport」，契约放在独立的<strong>契约仓</strong>（相当于标准布局 <code>api/</code> 抽成公共仓）。落地时有一个<strong>刻意的偏离</strong>值得记：</p>
+<ul>
+<li><strong>gRPC 与 NATS 消息</strong>：用 Kratos 默认的 <code>protojson</code>——字段名 lowerCamelCase（<code>task_id</code>→<code>taskId</code>）、int64 编成字符串。这是框架默认，新增发布点自动与其它服务一致。</li>
+<li><strong>task-service 的对外 HTTP 面</strong>：<strong>换掉了 Kratos 默认 codec</strong>，改用标准库 <code>encoding/json</code> 的自定义 codec——字段名取 <code>.pb.go</code> 上的 json tag（snake_case）、int64 是数字。</li>
+</ul>
+<p>为什么同一个服务两套编码：对外 HTTP 要对齐<strong>旧 master 与插件 SDK 的既有约定</strong>（它们吃 snake_case、数字 int64），不能因为换框架就破坏前端和老插件；而 gRPC/NATS 是服务内部与新链路，取框架默认最省心。这正是 §5.7「encoding 是可替换的全局 Codec 注册表」的实战用法——Kratos 允许你按 Content-Type 注册自己的编解码器，不必迁就框架默认。</p>
+<h3 id="94-服务发现把-consul-封装包成-kratos-的-registry-接口">9.4 服务发现：把 Consul 封装包成 Kratos 的 registry 接口<a class="anchor" href="#94-%e6%9c%8d%e5%8a%a1%e5%8f%91%e7%8e%b0%e6%8a%8a-consul-%e5%b0%81%e8%a3%85%e5%8c%85%e6%88%90-kratos-%e7%9a%84-registry-%e6%8e%a5%e5%8f%a3">#</a></h3>
+<p>§5.6 讲了 Kratos 的 <code>Registrar</code>/<code>Discovery</code> 抽象。本平台没有直接用社区的 consul-contrib，而是：</p>
+<ul>
+<li><strong>公共库</strong>封装了一套「直接 HTTP 注册到中心 Consul + TTL 心跳」的 Consul 原语（不跑本地 agent，细节见 <code>consul.md</code> 实战章）。</li>
+<li>task-service 在 <code>internal/bootstrap</code> 里写了一个 registrar，把这套封装<strong>适配成 Kratos 的 <code>registry.Registrar</code> 接口</strong>，再 <code>kratos.Registrar(...)</code> 挂上去——于是 Kratos 的生命周期（Run 时 Register、Stop 时 Deregister，§5.1）照常生效，底层却是自己的 Consul 封装。</li>
+<li>调用方按名发现：gRPC 的 endpoint 写 <code>discovery:///identity-service</code>，Kratos 的 resolver 订阅 Consul 的实例变化、p2c 负载均衡。</li>
+<li><strong>定向到某个节点</strong>：plugin-service 以「每节点一个服务名」<code>plugin-service-&lt;node_id&gt;</code> 注册，调用方按这个名字发现，就能把请求定向到指定执行节点。</li>
+</ul>
+<p>这体现了 Kratos registry 的价值：<strong>接口是框架的，实现可以完全是你自己的</strong>，业务代码和生命周期都不用改。</p>
+<h3 id="95-踩过的坑">9.5 踩过的坑<a class="anchor" href="#95-%e8%b8%a9%e8%bf%87%e7%9a%84%e5%9d%91">#</a></h3>
+<ul>
+<li><strong>默认超时太短，长调用被框架截断。</strong> Kratos 的 server/client 默认超时是 1s 量级。远程挂载这类长耗时 RPC 如果不在 conf 里显式把 <code>Timeout</code> 调大，会被框架层直接截断——曾经是一个排查了很久的「既有 bug」。各服务的 server 装配里都应从配置读 <code>Timeout</code> 并显式设置（<code>kgrpc.Timeout(c.Timeout)</code>）。</li>
+<li><strong>HTTP 解码依赖 Content-Type。</strong> Kratos HTTP 按请求的 <code>Content-Type</code> 子类型选 codec。调用方不带或带错 <code>Content-Type</code>，会落不到预期的解码器、参数解析失败。对接老客户端时尤其要注意。</li>
+<li><strong>配置用 viper 代替 conf.proto，布尔默认值要显式。</strong> 本平台没用标准布局的 conf.proto，改用 viper（§4.5/§5.5）。教训：布尔配置项一定要 <code>SetDefault</code> 并用 <code>*bool</code> 区分「没配」和「配成 false」，否则「默认启用」的开关会因为零值被悄悄关掉。</li>
+<li><strong>能力/注册信息刷新要增量。</strong> 执行节点上报变化时，早期把全部注册信息整体重报，撞上 Consul 请求 deadline、整夜不收敛。Kratos 的 registry 本身没问题，问题在上层「一有变化就全量」的用法——保活和刷新都应增量。</li>
+</ul>
+<h3 id="96-小结">9.6 小结<a class="anchor" href="#96-%e5%b0%8f%e7%bb%93">#</a></h3>
+<table>
+	<thead>
+			<tr>
+					<th>机制</th>
+					<th>本平台落地</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>双协议</td>
+					<td>一份 proto（契约仓）生成 HTTP+gRPC；同一 service 注册两个 server</td>
+			</tr>
+			<tr>
+					<td>编码</td>
+					<td>gRPC/NATS 用 protojson；task-service 对外 HTTP 换标准库 json 对齐旧约定</td>
+			</tr>
+			<tr>
+					<td>中间件</td>
+					<td>recovery + 日志 + 校验；<strong>鉴权不在此层，在网关</strong>，后端只读注入的身份头</td>
+			</tr>
+			<tr>
+					<td>registry</td>
+					<td>自己的 Consul 封装适配成 Kratos <code>registry.Registrar</code>；<code>discovery:///</code> 按名发现 + p2c</td>
+			</tr>
+			<tr>
+					<td>定向路由</td>
+					<td>plugin-service 以 <code>plugin-service-&lt;node_id&gt;</code> 每节点注册</td>
+			</tr>
+			<tr>
+					<td>分层</td>
+					<td>新服务只取骨架（cmd+wire+server+conf），按职责/领域分包，不强套 biz/data/service（§4.7）</td>
+			</tr>
+			<tr>
+					<td>配置</td>
+					<td>viper 替代 conf.proto；布尔项须显式默认</td>
+			</tr>
+	</tbody>
+</table>
+<blockquote class='book-hint '>
+<p>一句话：本平台把 Kratos 当「双协议运行时骨架 + 可插拔的 registry/codec/middleware」来用，而不是照搬它的标准分层；框架提供接口，实现（Consul 发现、JSON 编码、鉴权边界）都按平台自己的约定来。</p>
+</blockquote><hr>
 <p><em>文档生成于 2026-07（基于 Kratos v2.x）。框架细节以官方文档与源码为准；
 若 Kratos 后续大版本变更（如路由实现、默认负载均衡算法调整），请更新本文对应章节。</em></p>
 </article>
@@ -5543,6 +5659,16 @@ internal 按职责或领域分包即可——框架机制与目录约定是两�
           </ul>
         </li>
         <li><a href="#8-参考资料">8. 参考资料</a></li>
+        <li><a href="#9-项目实战本平台怎么用-kratos">9. 项目实战：本平台怎么用 Kratos</a>
+          <ul>
+            <li><a href="#91-用在哪新服务-kratos老服务-gin">9.1 用在哪：新服务 Kratos，老服务 Gin</a></li>
+            <li><a href="#92-中间件栈各服务实际挂了什么">9.2 中间件栈：各服务实际挂了什么</a></li>
+            <li><a href="#93-双协议落地以及编码上的刻意偏离">9.3 双协议落地，以及编码上的刻意偏离</a></li>
+            <li><a href="#94-服务发现把-consul-封装包成-kratos-的-registry-接口">9.4 服务发现：把 Consul 封装包成 Kratos 的 registry 接口</a></li>
+            <li><a href="#95-踩过的坑">9.5 踩过的坑</a></li>
+            <li><a href="#96-小结">9.6 小结</a></li>
+          </ul>
+        </li>
       </ul>
     </li>
   </ul>
